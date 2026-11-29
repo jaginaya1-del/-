@@ -166,7 +166,7 @@ function draw(exporting=false){
   let titleLines=wrapLines(title,maxW);
   let longest=Math.max(...titleLines.map(t=>ctx.measureText(t).width));
   if(longest>maxW){fs=fs*maxW/longest;ctx.font=`900 ${fs}px ${FONT}`;titleLines=wrapLines(title,maxW);longest=Math.max(...titleLines.map(t=>ctx.measureText(t).width))}
-  const titleStep=fs*1.06,titleBaseline=titleY-(titleLines.length>1?.02*H:0);
+  const titleStep=fs*1.06,titleBaseline=titleY-(titleLines.length-1)*titleStep/2;
   let titleW=0;
   titleLines.forEach((line,i)=>{titleW=Math.max(titleW,paint(line,titleX,titleBaseline+i*titleStep,fs,'left',900))});
   if(title.trim())addBox('title',titleX,titleBaseline-fs*.86,titleW,titleLines.length*titleStep+fs*.2);
