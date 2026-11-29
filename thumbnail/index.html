@@ -95,24 +95,30 @@ function setRatio(){
 function cover(){if(!img)return;const scale=Math.max(c.width/img.width,c.height/img.height)*zoom;return {w:img.width*scale,h:img.height*scale,x:(c.width-img.width*scale)/2+ox,y:(c.height-img.height*scale)/2+oy}}
 function addBox(key,x,y,width,height){textBoxes[key]={x,y,width,height}}
 
-/* 글자 폭에 맞춰 줄바꿈: 띄어쓰기 우선, 한 단어가 너무 길면 글자 단위로 */
+/* 글자 폭에 맞춰 줄바꿈: 띄어쓰기 우선, 한 단어가 너무 길면 고르게 나눠 줄바꿈 */
 function wrapLines(text,max){
   const out=[];
   for(const paragraph of text.split(/\r?\n/)){
-    if(!paragraph){out.push('');continue}
+    const words=paragraph.split(/\s+/).filter(Boolean);
+    if(!words.length){out.push('');continue}
     let line='';
-    for(const word of paragraph.split(/(\s+)/)){
-      if(!word)continue;
-      if(word.trim()===''){if(line)line+=' ';continue}
-      if(ctx.measureText(line+word).width<=max){line+=word;continue}
-      if(line.trim()){out.push(line.trimEnd());line=''}
+    for(const word of words){
+      const cand=line?line+' '+word:word;
+      if(ctx.measureText(cand).width<=max){line=cand;continue}
+      if(line){out.push(line);line=''}
       if(ctx.measureText(word).width<=max){line=word;continue}
-      for(const ch of word){
-        if(line&&ctx.measureText(line+ch).width>max){out.push(line);line=ch}
-        else line+=ch;
+      const total=ctx.measureText(word).width;
+      const parts=Math.max(2,Math.ceil(total/max));
+      const per=Math.ceil(word.length/parts);
+      let i=0;
+      while(i<word.length){
+        let chunk=word.slice(i,i+per);
+        while(chunk.length>1&&ctx.measureText(chunk).width>max)chunk=chunk.slice(0,-1);
+        i+=chunk.length;
+        if(i<word.length)out.push(chunk);else line=chunk;
       }
     }
-    out.push(line);
+    if(line)out.push(line);
   }
   return out.length?out:[''];
 }
@@ -162,11 +168,19 @@ function draw(exporting=false){
   const title=$('#title').value,titleX=layers.title.x*W,titleY=layers.title.y*H;
   const maxW=Math.max(120*s,frameRight-pad-6*s);
   let fs=102*s*titleScale;
+  let titleLines=[],titleStep=fs*1.06,titleBaseline=titleY;
+  for(let pass=0;pass<10;pass++){
+    ctx.font=`900 ${fs}px ${FONT}`;
+    titleLines=wrapLines(title,maxW);
+    titleStep=fs*1.06;
+    titleBaseline=titleY-(titleLines.length-1)*titleStep/2;
+    const half=(titleLines.length-1)*titleStep/2+fs*.3;
+    const room=H*.91-6*s-titleY;
+    if(half<=room||fs<=40*s)break;
+    fs=Math.max(40*s,fs*room/half*.99);
+  }
   ctx.font=`900 ${fs}px ${FONT}`;
-  let titleLines=wrapLines(title,maxW);
-  let longest=Math.max(...titleLines.map(t=>ctx.measureText(t).width));
-  if(longest>maxW){fs=fs*maxW/longest;ctx.font=`900 ${fs}px ${FONT}`;titleLines=wrapLines(title,maxW);longest=Math.max(...titleLines.map(t=>ctx.measureText(t).width))}
-  const titleStep=fs*1.06,titleBaseline=titleY-(titleLines.length-1)*titleStep/2;
+  titleStep=fs*1.06;titleBaseline=titleY-(titleLines.length-1)*titleStep/2;
   let titleW=0;
   titleLines.forEach((line,i)=>{titleW=Math.max(titleW,paint(line,titleX,titleBaseline+i*titleStep,fs,'left',900))});
   if(title.trim())addBox('title',titleX,titleBaseline-fs*.86,titleW,titleLines.length*titleStep+fs*.2);
