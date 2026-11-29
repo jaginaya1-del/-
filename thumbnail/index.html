@@ -67,7 +67,7 @@ input[type=file]{width:100%;font-size:13px}
 <div class="divider"></div>
 <h3>글씨 다듬기</h3>
 <div class="group"><label>큰 제목 글씨 크기</label><div class="range"><input id="titlescale" type="range" min="60" max="200" step="5" value="100"><output id="titlescaleOut">100%</output></div></div>
-<div class="group"><label>글씨 외곽선 두께 (검정)</label><div class="range"><input id="outline" type="range" min="0" max="12" step="0.5" value="4"><output id="outlineOut">4.0px</output></div></div>
+<div class="group"><label>글씨 외곽선 두께 (검정)</label><div class="range"><input id="outline" type="range" min="0" max="8" step="0.5" value="4"><output id="outlineOut">4.0px</output></div><small class="accent">글씨가 작을수록 외곽선도 함께 얇아져요.</small></div>
 
 <div class="divider"></div>
 <div class="group"><label>사진 확대</label><div class="range"><input id="zoom" type="range" min="1" max="3" step="0.01" value="1"><output id="zoomOut">1.00×</output></div></div>
@@ -133,7 +133,7 @@ function draw(exporting=false){
   const frameRight=W*.93;
   if($('#frame').checked){ctx.strokeStyle='rgba(255,255,255,.86)';ctx.lineWidth=2.2*s;ctx.beginPath();ctx.moveTo(pad,H*.085);ctx.lineTo(W*.76,H*.085);ctx.moveTo(pad,H*.085);ctx.lineTo(pad,H*.91);ctx.moveTo(frameRight,H*.14);ctx.lineTo(frameRight,H*.91);ctx.lineTo(W*.46,H*.91);ctx.stroke()}
 
-  const outline=Number($('#outline').value)*s;      // 바깥으로 번지는 두께(px, 1080 기준)
+  const outline=Number($('#outline').value);        // 큰 제목 100px 글씨 기준 외곽선 두께(px), 글씨 크기에 비례
   const titleScale=Number($('#titlescale').value)/100;
   ctx.textBaseline='alphabetic';
   ctx.lineJoin='round';ctx.miterLimit=2;
@@ -145,7 +145,7 @@ function draw(exporting=false){
     ctx.textAlign=align;
     if(outline>0){
       ctx.save();ctx.shadowBlur=0;ctx.shadowColor='transparent';
-      ctx.strokeStyle='#000';ctx.lineWidth=outline*2;
+      ctx.strokeStyle='#000';ctx.lineWidth=Math.max(.8,size*outline/50);
       ctx.strokeText(text,x,y);
       ctx.restore();
     }
