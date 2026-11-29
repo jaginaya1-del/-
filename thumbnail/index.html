@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#354c3a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="흥장군 썸네일">
+<link rel="manifest" href="./manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<title>흥장군 썸네일 만들기</title>
+<style>
+:root{font-family:"Noto Sans KR",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;color:#26231f;background:#f6f3ee}
+*{box-sizing:border-box}
+body{margin:0;padding:24px}
+.app{max-width:1160px;margin:auto}
+.head{display:flex;align-items:end;justify-content:space-between;gap:16px;margin-bottom:20px}
+.head h1{font-size:26px;margin:0 0 6px}
+.head p{margin:0;color:#6f6a63;font-size:14px}
+.layout{display:grid;grid-template-columns:minmax(300px,1fr) 390px;gap:22px;align-items:start}
+.preview{background:#27231f;border-radius:16px;padding:14px;box-shadow:0 12px 35px #3328191c}
+.stage{width:100%;aspect-ratio:1/1;position:relative;overflow:hidden;background:#6d6258;touch-action:none;cursor:grab}
+.stage:active{cursor:grabbing}
+canvas{display:block;width:100%;height:100%}
+.hint{color:#d9d2c8;font-size:12px;text-align:center;padding:10px 0 0}
+.panel{background:#fff;border:1px solid #e9e3da;border-radius:16px;padding:20px;box-shadow:0 8px 24px #392c1710}
+.panel h2{font-size:16px;margin:0 0 14px}
+.panel h3{font-size:12px;margin:0 0 10px;color:#8a8379;font-weight:700;letter-spacing:.02em}
+.group{margin-bottom:17px}
+.group label{display:block;font-size:12px;font-weight:700;color:#716b63;margin-bottom:7px}
+.row{display:flex;gap:9px}
+.row>*{flex:1}
+input[type=text],select,textarea{width:100%;border:1px solid #ded8cf;border-radius:8px;padding:10px 11px;font:inherit;font-size:14px;background:#fff;color:#292622}
+textarea{resize:vertical;min-height:68px;line-height:1.5}
+input[type=file]{width:100%;font-size:13px}
+.range{display:flex;align-items:center;gap:10px}
+.range input{flex:1}
+.range output{font-size:12px;color:#777;width:44px;text-align:right}
+.btn{border:0;border-radius:9px;padding:12px 14px;font:inherit;font-weight:700;cursor:pointer}
+.primary{background:#354c3a;color:#fff;width:100%}
+.secondary{background:#eee9e1;color:#403a32}
+.actions{display:flex;gap:8px}
+.actions .btn{flex:1}
+.check{display:flex!important;align-items:center;gap:8px;color:#403b34!important;font-size:13px!important}
+.check input{accent-color:#455a45}
+.note{font-size:12px;color:#827b72;line-height:1.55;margin-top:12px}
+.divider{height:1px;background:#eee9e1;margin:16px 0}
+.accent{color:#49614a}
+@media(max-width:850px){body{padding:14px}.layout{grid-template-columns:1fr}.panel{order:2}.head{display:block}.head p{margin-top:6px}}
+</style>
+</head>
+<body><main class="app">
+<header class="head"><div><h1>흥장군 썸네일 만들기</h1><p>사진을 올리고 문구를 바꿔 나만의 블로그 썸네일을 저장하세요.</p></div></header>
+<div class="layout"><section class="preview"><div class="stage" id="stage"><canvas id="canvas" width="1080" height="1080"></canvas></div><div class="hint">미리보기에서 글씨를 끌면 글씨가 이동하고, 빈 곳을 끌면 사진이 움직여요</div></section>
+<section class="panel">
+<h2>사진과 글 편집</h2>
+<div class="group"><label for="file">배경 사진</label><input id="file" type="file" accept="image/*"></div>
+<div class="group"><label for="ratio">썸네일 비율</label><select id="ratio"><option value="1">정사각형 1:1 (1080×1080)</option><option value="1.5">가로형 3:2 (1200×800)</option><option value="1.7778">가로형 16:9 (1280×720)</option></select></div>
+<div class="group"><label for="brand">오른쪽 위 작은 이름</label><input id="brand" type="text" value="흥장군의 일상들" maxlength="28"></div>
+<div class="group"><label for="eyebrow">큰 제목 위 문구</label><textarea id="eyebrow" rows="2" maxlength="64">오늘의 달콤한 기록</textarea></div>
+<div class="group"><label for="title">큰 제목</label><textarea id="title" rows="2" maxlength="48">라망도르의 하루</textarea><small class="accent">엔터로 줄을 나누고, 미리보기에서 글씨를 끌어 위치를 옮겨보세요.</small></div>
+<div class="group"><label for="bottom">아래쪽 설명</label><input id="bottom" type="text" value="카페와 산책, 달콤한 일상" maxlength="40"></div>
+
+<div class="divider"></div>
+<h3>글씨 다듬기</h3>
+<div class="group"><label>큰 제목 글씨 크기</label><div class="range"><input id="titlescale" type="range" min="60" max="200" step="5" value="100"><output id="titlescaleOut">100%</output></div></div>
+<div class="group"><label>글씨 외곽선 두께 (검정)</label><div class="range"><input id="outline" type="range" min="0" max="12" step="0.5" value="4"><output id="outlineOut">4.0px</output></div></div>
+
+<div class="divider"></div>
+<div class="group"><label>사진 확대</label><div class="range"><input id="zoom" type="range" min="1" max="3" step="0.01" value="1"><output id="zoomOut">1.00×</output></div></div>
+<div class="group"><label>사진 어둡기</label><div class="range"><input id="shade" type="range" min="0" max="70" value="30"><output id="shadeOut">30%</output></div></div>
+<label class="check"><input id="frame" type="checkbox" checked> 얇은 흰색 테두리 표시</label>
+<div class="divider"></div><div class="actions"><button class="btn secondary" id="reset">처음처럼</button><button class="btn primary" id="download">PNG 저장</button></div>
+<p class="note">사진이 없을 때는 예시 배경으로 미리 볼 수 있어요. 완성한 이미지는 PNG로 내려받을 수 있고, 미리보기에서 각 글씨와 사진을 직접 끌어 위치를 조정할 수 있습니다.</p>
+</section></div></main>
+<script>
+const c=document.querySelector('#canvas'),ctx=c.getContext('2d'),stage=document.querySelector('#stage');
+const $=s=>document.querySelector(s);
+const FONT='"Noto Sans KR",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
+const RATIOS={1:[1080,1080],1.5:[1200,800],1.7778:[1280,720]};
+let img=null,zoom=1,ox=0,oy=0,drag=null,ratio=1,selectedText=null;
+const baseLayers=()=>({brand:{x:.939,y:.112},eyebrow:{x:.061,y:.69},title:{x:.061,y:.785},bottom:{x:.061,y:.89}});
+let layers=baseLayers(),textBoxes={};
+
+function setRatio(){
+  ratio=Number($('#ratio').value);
+  const dim=RATIOS[ratio]||RATIOS[1];
+  c.width=dim[0];c.height=dim[1];
+  stage.style.aspectRatio=dim[0]+' / '+dim[1];
+  draw();
+}
+function cover(){if(!img)return;const scale=Math.max(c.width/img.width,c.height/img.height)*zoom;return {w:img.width*scale,h:img.height*scale,x:(c.width-img.width*scale)/2+ox,y:(c.height-img.height*scale)/2+oy}}
+function addBox(key,x,y,width,height){textBoxes[key]={x,y,width,height}}
+
+/* 글자 폭에 맞춰 줄바꿈: 띄어쓰기 우선, 한 단어가 너무 길면 글자 단위로 */
+function wrapLines(text,max){
+  const out=[];
+  for(const paragraph of text.split(/\r?\n/)){
+    if(!paragraph){out.push('');continue}
+    let line='';
+    for(const word of paragraph.split(/(\s+)/)){
+      if(!word)continue;
+      if(word.trim()===''){if(line)line+=' ';continue}
+      if(ctx.measureText(line+word).width<=max){line+=word;continue}
+      if(line.trim()){out.push(line.trimEnd());line=''}
+      if(ctx.measureText(word).width<=max){line=word;continue}
+      for(const ch of word){
+        if(line&&ctx.measureText(line+ch).width>max){out.push(line);line=ch}
+        else line+=ch;
+      }
+    }
+    out.push(line);
+  }
+  return out.length?out:[''];
+}
+
+function draw(exporting=false){
+  const W=c.width,H=c.height;ctx.clearRect(0,0,W,H);textBoxes={};
+  if(img){const p=cover();ctx.drawImage(img,p.x,p.y,p.w,p.h)}
+  else{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#697c78');g.addColorStop(.48,'#7b6755');g.addColorStop(1,'#342c25');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#ffffffaa';ctx.textAlign='center';ctx.font='600 34px '+FONT;ctx.fillText('사진을 올려서 시작하세요',W/2,H/2)}
+  const shade=Number($('#shade').value)/100;ctx.fillStyle=`rgba(12,10,9,${shade})`;ctx.fillRect(0,0,W,H);
+
+  const s=W/1080,pad=66*s;
+  const frameRight=W*.93;
+  if($('#frame').checked){ctx.strokeStyle='rgba(255,255,255,.86)';ctx.lineWidth=2.2*s;ctx.beginPath();ctx.moveTo(pad,H*.085);ctx.lineTo(W*.76,H*.085);ctx.moveTo(pad,H*.085);ctx.lineTo(pad,H*.91);ctx.moveTo(frameRight,H*.14);ctx.lineTo(frameRight,H*.91);ctx.lineTo(W*.46,H*.91);ctx.stroke()}
+
+  const outline=Number($('#outline').value)*s;      // 바깥으로 번지는 두께(px, 1080 기준)
+  const titleScale=Number($('#titlescale').value)/100;
+  ctx.textBaseline='alphabetic';
+  ctx.lineJoin='round';ctx.miterLimit=2;
+
+  /* 검정 외곽선 → 흰 글씨 순서로 그림 */
+  function paint(text,x,y,size,align,weight){
+    if(!text)return 0;
+    ctx.font=`${weight} ${size}px ${FONT}`;
+    ctx.textAlign=align;
+    if(outline>0){
+      ctx.save();ctx.shadowBlur=0;ctx.shadowColor='transparent';
+      ctx.strokeStyle='#000';ctx.lineWidth=outline*2;
+      ctx.strokeText(text,x,y);
+      ctx.restore();
+    }
+    ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=6*s;ctx.shadowOffsetY=2*s;
+    ctx.fillStyle='#fff';ctx.fillText(text,x,y);
+    ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.shadowColor='transparent';
+    return ctx.measureText(text).width;
+  }
+
+  const brand=$('#brand').value.trim(),brandX=layers.brand.x*W,brandY=layers.brand.y*H,brandFs=22*s;
+  const brandW=paint(brand,brandX,brandY,brandFs,'right',700);
+  if(brand)addBox('brand',brandX-brandW,brandY-brandFs*1.05,brandW,brandFs*1.5);
+
+  const eyebrow=$('#eyebrow').value,eyebrowX=layers.eyebrow.x*W,eyebrowY=layers.eyebrow.y*H,eyebrowFs=34*s,eyebrowStep=40*s;
+  const eyebrowLines=eyebrow.split(/\r?\n/);let eyebrowW=0;
+  eyebrowLines.forEach((line,i)=>{eyebrowW=Math.max(eyebrowW,paint(line,eyebrowX,eyebrowY+i*eyebrowStep,eyebrowFs,'left',700))});
+  if(eyebrow.trim())addBox('eyebrow',eyebrowX,eyebrowY-eyebrowFs*1.05,Math.max(180*s,eyebrowW),eyebrowLines.length*eyebrowStep+6*s);
+
+  /* 큰 제목: 흰색 프레임 안쪽 폭까지 사용, 크기 슬라이더로 키움 */
+  const title=$('#title').value,titleX=layers.title.x*W,titleY=layers.title.y*H;
+  const maxW=Math.max(120*s,frameRight-pad-6*s);
+  let fs=102*s*titleScale;
+  ctx.font=`900 ${fs}px ${FONT}`;
+  let titleLines=wrapLines(title,maxW);
+  let longest=Math.max(...titleLines.map(t=>ctx.measureText(t).width));
+  if(longest>maxW){fs=fs*maxW/longest;ctx.font=`900 ${fs}px ${FONT}`;titleLines=wrapLines(title,maxW);longest=Math.max(...titleLines.map(t=>ctx.measureText(t).width))}
+  const titleStep=fs*1.06,titleBaseline=titleY-(titleLines.length>1?.02*H:0);
+  let titleW=0;
+  titleLines.forEach((line,i)=>{titleW=Math.max(titleW,paint(line,titleX,titleBaseline+i*titleStep,fs,'left',900))});
+  if(title.trim())addBox('title',titleX,titleBaseline-fs*.86,titleW,titleLines.length*titleStep+fs*.2);
+
+  const bottom=$('#bottom').value,bottomX=layers.bottom.x*W,bottomY=layers.bottom.y*H,bottomFs=27*s;
+  const bottomW=paint(bottom,bottomX,bottomY,bottomFs,'left',500);
+  if(bottom)addBox('bottom',bottomX,bottomY-bottomFs*1.05,bottomW,bottomFs*1.4);
+
+  if(!exporting&&selectedText&&textBoxes[selectedText]){const b=textBoxes[selectedText];ctx.save();ctx.shadowBlur=0;ctx.shadowColor='transparent';ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2*s;ctx.setLineDash([8*s,6*s]);ctx.strokeRect(b.x-5*s,b.y-4*s,b.width+10*s,b.height+8*s);ctx.restore()}
+  ctx.shadowBlur=0;ctx.shadowColor='transparent';
+}
+
+$('#file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;zoom=1;ox=oy=0;$('#zoom').value=1;$('#zoomOut').value='1.00×';draw();URL.revokeObjectURL(u)};im.src=u});
+['brand','eyebrow','title','bottom','shade','frame','outline','titlescale'].forEach(id=>$('#'+id).addEventListener('input',()=>{
+  if(id==='shade')$('#shadeOut').value=$('#shade').value+'%';
+  if(id==='outline')$('#outlineOut').value=Number($('#outline').value).toFixed(1)+'px';
+  if(id==='titlescale')$('#titlescaleOut').value=$('#titlescale').value+'%';
+  draw();
+}));
+$('#zoom').addEventListener('input',e=>{zoom=Number(e.target.value);$('#zoomOut').value=zoom.toFixed(2)+'×';draw()});
+$('#ratio').addEventListener('change',setRatio);
+
+function pointOnCanvas(e){const r=c.getBoundingClientRect();return{x:(e.clientX-r.left)*c.width/r.width,y:(e.clientY-r.top)*c.height/r.height}}
+function hitText(p){for(const key of ['bottom','title','eyebrow','brand']){const b=textBoxes[key];if(b&&p.x>=b.x-10&&p.x<=b.x+b.width+10&&p.y>=b.y-10&&p.y<=b.y+b.height+10)return key}return null}
+stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);const p=pointOnCanvas(e),hit=hitText(p);if(hit){selectedText=hit;drag={type:'text',key:hit,x:p.x,y:p.y,startX:layers[hit].x,startY:layers[hit].y}}else{selectedText=null;drag={type:'photo',x:e.clientX,y:e.clientY,ox,oy}}draw()});
+stage.addEventListener('pointermove',e=>{if(!drag)return;if(drag.type==='text'){const p=pointOnCanvas(e);layers[drag.key].x=Math.max(.02,Math.min(.98,drag.startX+(p.x-drag.x)/c.width));layers[drag.key].y=Math.max(.04,Math.min(.96,drag.startY+(p.y-drag.y)/c.height))}else{const r=c.getBoundingClientRect();ox=drag.ox+(e.clientX-drag.x)*c.width/r.width;oy=drag.oy+(e.clientY-drag.y)*c.height/r.height}draw()});
+function stopDrag(){drag=null}stage.addEventListener('pointerup',stopDrag);stage.addEventListener('pointercancel',stopDrag);
+stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(1,Math.min(3,zoom+(e.deltaY<0?.05:-.05)));$('#zoom').value=zoom;$('#zoomOut').value=zoom.toFixed(2)+'×';draw()},{passive:false});
+$('#reset').onclick=()=>{img=null;ox=oy=0;zoom=1;layers=baseLayers();selectedText=null;$('#file').value='';$('#zoom').value=1;$('#zoomOut').value='1.00×';$('#brand').value='흥장군의 일상들';$('#eyebrow').value='오늘의 달콤한 기록';$('#title').value='라망도르의 하루';$('#bottom').value='카페와 산책, 달콤한 일상';$('#shade').value=30;$('#shadeOut').value='30%';$('#outline').value=4;$('#outlineOut').value='4.0px';$('#titlescale').value=100;$('#titlescaleOut').value='100%';$('#frame').checked=true;draw()};
+$('#download').onclick=()=>{draw(true);const a=document.createElement('a');a.download='흥장군_블로그_썸네일.png';a.href=c.toDataURL('image/png');a.click();draw()};
+stage.style.aspectRatio='1080 / 1080';
+document.fonts.load('900 100px "Noto Sans KR"').then(()=>draw()).catch(()=>draw());
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
+draw();
+</script>
+</body></html>

@@ -1,0 +1,10 @@
+{
+  "name": "흥장군 썸네일 만들기",
+  "short_name": "흥장군 썸네일",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f6f3ee",
+  "theme_color": "#354c3a",
+  "lang": "ko"
+}
