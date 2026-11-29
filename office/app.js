@@ -1355,6 +1355,103 @@
     }
   });
 
+  /* ---------------- 클립보드 사진 붙여넣기 (Ctrl+V · ⌘V) ---------------- */
+
+  /* 이름 없는 클립보드 사진에 clipboard-20261129-143257.png 같은 이름을 붙인다 */
+  function clipboardFileNames(files) {
+    const d = new Date();
+    const base = 'clipboard-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) +
+      '-' + pad(d.getHours()) + pad(d.getMinutes()) + pad(d.getSeconds());
+
+    return files.map(function (f, i) {
+      if (String(f.name || '').trim()) return f;
+      const type = /^image\//i.test(f.type || '') ? f.type : 'image/png';
+      const ext = /webp/i.test(type) ? 'webp' : (/gif/i.test(type) ? 'gif' : 'png');
+      const label = base + (files.length > 1 ? '-' + (i + 1) : '') + '.' + ext;
+      try {
+        return new File([f], label, { type: type, lastModified: Date.now() });
+      } catch (err) {
+        return f;
+      }
+    });
+  }
+
+  /* 클립보드에서 이미지 파일만 골라낸다 — items 우선, 없으면 files(모바일·일부 브라우저) */
+  function clipboardImageFiles(cd) {
+    const out = [];
+    if (!cd) return out;
+
+    if (cd.items && cd.items.length) {
+      for (let i = 0; i < cd.items.length; i++) {
+        const it = cd.items[i];
+        if (!it || it.kind !== 'file' || !/^image\//i.test(it.type || '')) continue;
+        const f = it.getAsFile ? it.getAsFile() : null;
+        if (f) out.push(f);
+      }
+    }
+
+    if (!out.length && cd.files && cd.files.length) {
+      for (let i = 0; i < cd.files.length; i++) {
+        const f = cd.files[i];
+        if (f && (/^image\//i.test(f.type || '') || /\.(jpe?g|png|webp|gif|heic|heif)$/i.test(f.name || ''))) out.push(f);
+      }
+    }
+    return out;
+  }
+
+  /* 사진과 함께 온 글(텍스트+이미지)은 커서 자리에 넣는다 — 줄바꿈은 한 칸으로 */
+  function insertPlainText(input, text) {
+    const clean = String(text || '').replace(/\r\n?/g, '\n').replace(/\n+/g, ' ').trim();
+    if (!clean) return;
+    try {
+      const start = input.selectionStart == null ? input.value.length : input.selectionStart;
+      const end = input.selectionEnd == null ? start : input.selectionEnd;
+      input.setRangeText(clean, start, end, 'end');
+    } catch (err) {
+      input.value = input.value + clean;
+    }
+  }
+
+  /* 붙여넣기 — 사진은 📷 버튼과 똑같이 압축·미리보기 트레이로 들어간다 */
+  async function pasteFromClipboard(e) {
+    const cd = e.clipboardData || window.clipboardData;
+    const files = clipboardImageFiles(cd);
+    if (!files.length) return false;            // 사진이 없으면 평소 텍스트 붙여넣기 그대로
+
+    e.preventDefault();                          // 파일명·data URL 이 입력창에 섞이지 않게
+
+    const plain = cd && cd.getData ? String(cd.getData('text/plain') || '') : '';
+    if (plain.trim() && !/^data:image\//i.test(plain.trim())) insertPlainText($('msgInput'), plain);
+
+    const input = $('msgInput');
+    if (input && input.focus) input.focus();
+
+    const before = state.photos.length;
+    await addPhotos(clipboardFileNames(files));
+    const added = state.photos.length - before;
+    if (added > 0) toast('클립보드 사진 ' + added + '장을 붙였어요 — 보내기를 누르면 전송돼요');
+    return true;
+  }
+
+  function editableEl(el) {
+    if (!el) return false;
+    const tag = String(el.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return true;
+    return !!el.isContentEditable;
+  }
+
+  /* 입력창 안에서 Ctrl+V·⌘V */
+  $('msgInput').addEventListener('paste', function (e) { pasteFromClipboard(e); });
+
+  /* 입력창 밖을 보고 있어도 채팅 화면이면 붙여넣기를 받아 준다 */
+  document.addEventListener('paste', function (e) {
+    const input = $('msgInput');
+    if (!input || e.target === input) return;           // 입력창은 위에서 처리
+    if (state.busy || state.view !== 'chat') return;
+    if (editableEl(e.target) || editableEl(document.activeElement)) return;
+    pasteFromClipboard(e);
+  });
+
   /* 사진 크게 보기 + 지휘실 상태 변경 */
   $('msgList').addEventListener('click', async (e) => {
     const cbtn = e.target.closest('.code-copy');
