@@ -4,13 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#354c3a">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="흥장군 썸네일">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+<link rel="manifest" href="./manifest.webmanifest?v=20261129b">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261129b">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261129b">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=20261129b">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261129b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -233,5 +235,6 @@ stage.style.aspectRatio='1080 / 1080';
 document.fonts.load('900 100px "Noto Sans KR"').then(()=>draw()).catch(()=>draw());
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
 draw();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=20261129b').catch(()=>{});}
 </script>
 </body></html>
