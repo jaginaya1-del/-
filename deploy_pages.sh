@@ -16,7 +16,10 @@ for f in $FILES; do
   cp "$f" "$TMP/site/$f"
 done
 for d in $DIRS; do
-  [ -d "$d" ] && cp -R "$d" "$TMP/site/"
+  if [ -d "$d" ]; then
+    rm -rf "$TMP/site/$d"
+    cp -R "$d" "$TMP/site/"
+  fi
 done
 
 cd "$TMP/site"
