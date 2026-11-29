@@ -1429,7 +1429,12 @@
     const before = state.photos.length;
     await addPhotos(clipboardFileNames(files));
     const added = state.photos.length - before;
-    if (added > 0) toast('클립보드 사진 ' + added + '장을 붙였어요 — 보내기를 누르면 전송돼요');
+    if (!added) return true;
+    if (added < files.length) {
+      toast('사진은 최대 ' + MAX_PHOTOS + '장 — 클립보드 사진 ' + added + '장만 붙였어요');
+    } else {
+      toast('클립보드 사진 ' + added + '장을 붙였어요 — 보내기를 누르면 전송돼요');
+    }
     return true;
   }
 
