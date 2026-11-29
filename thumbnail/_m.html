@@ -2,5 +2,9 @@
 <html lang="ko"><head><meta charset="utf-8"><title>모바일 확인용(임시)</title>
 <style>body{margin:0;background:#ddd;display:flex;gap:12px;padding:12px;font:12px sans-serif}iframe{width:390px;height:844px;border:1px solid #999;background:#fff}</style>
 </head><body>
-<iframe src="./"></iframe>
+<iframe id="f" src="./"></iframe>
+<script>
+const y=Number(new URLSearchParams(location.search).get('y')||0);
+document.getElementById('f').addEventListener('load',()=>setTimeout(()=>{try{document.getElementById('f').contentWindow.scrollTo(0,y)}catch(e){}},800));
+</script>
 </body></html>
