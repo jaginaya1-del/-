@@ -159,11 +159,6 @@ function draw(exporting=false){
   const brandW=paint(brand,brandX,brandY,brandFs,'right',700);
   if(brand)addBox('brand',brandX-brandW,brandY-brandFs*1.05,brandW,brandFs*1.5);
 
-  const eyebrow=$('#eyebrow').value,eyebrowX=layers.eyebrow.x*W,eyebrowY=layers.eyebrow.y*H,eyebrowFs=34*s,eyebrowStep=40*s;
-  const eyebrowLines=eyebrow.split(/\r?\n/);let eyebrowW=0;
-  eyebrowLines.forEach((line,i)=>{eyebrowW=Math.max(eyebrowW,paint(line,eyebrowX,eyebrowY+i*eyebrowStep,eyebrowFs,'left',700))});
-  if(eyebrow.trim())addBox('eyebrow',eyebrowX,eyebrowY-eyebrowFs*1.05,Math.max(180*s,eyebrowW),eyebrowLines.length*eyebrowStep+6*s);
-
   /* 큰 제목: 흰색 프레임 안쪽 폭까지 사용, 크기 슬라이더로 키움 */
   const title=$('#title').value,titleX=layers.title.x*W,titleY=layers.title.y*H;
   const maxW=Math.max(120*s,frameRight-pad-6*s);
@@ -188,6 +183,21 @@ function draw(exporting=false){
   }else{titleLines=best.lines;titleStep=best.step}
   ctx.font=`900 ${fs}px ${FONT}`;
   titleBaseline=titleY-(titleLines.length-1)*titleStep/2;
+
+  /* 제목이 커지면 위 문구를 위로 밀어 겹치지 않게 (프레임 위쪽까지만) */
+  const eyebrow=$('#eyebrow').value,eyebrowX=layers.eyebrow.x*W,eyebrowY=layers.eyebrow.y*H,eyebrowFs=34*s,eyebrowStep=40*s;
+  const eyebrowLines=eyebrow.split(/\r?\n/);
+  let eyebrowShift=0;
+  if(eyebrow.trim()){
+    const lastBase=eyebrowY+(eyebrowLines.length-1)*eyebrowStep;
+    const need=lastBase+eyebrowFs*.3+8*s-(titleBaseline-fs*.86);
+    const allow=Math.max(0,lastBase-(H*.085+eyebrowFs*1.25));
+    if(need>0)eyebrowShift=Math.min(need,allow);
+  }
+  let eyebrowW=0;
+  eyebrowLines.forEach((line,i)=>{eyebrowW=Math.max(eyebrowW,paint(line,eyebrowX,eyebrowY-eyebrowShift+i*eyebrowStep,eyebrowFs,'left',700))});
+  if(eyebrow.trim())addBox('eyebrow',eyebrowX,eyebrowY-eyebrowShift-eyebrowFs*1.05,Math.max(180*s,eyebrowW),eyebrowLines.length*eyebrowStep+6*s);
+
   let titleW=0;
   titleLines.forEach((line,i)=>{titleW=Math.max(titleW,paint(line,titleX,titleBaseline+i*titleStep,fs,'left',900))});
   if(title.trim())addBox('title',titleX,titleBaseline-fs*.86,titleW,titleLines.length*titleStep+fs*.2);
