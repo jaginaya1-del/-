@@ -167,20 +167,27 @@ function draw(exporting=false){
   /* 큰 제목: 흰색 프레임 안쪽 폭까지 사용, 크기 슬라이더로 키움 */
   const title=$('#title').value,titleX=layers.title.x*W,titleY=layers.title.y*H;
   const maxW=Math.max(120*s,frameRight-pad-6*s);
-  let fs=102*s*titleScale;
-  let titleLines=[],titleStep=fs*1.06,titleBaseline=titleY;
-  for(let pass=0;pass<10;pass++){
-    ctx.font=`900 ${fs}px ${FONT}`;
-    titleLines=wrapLines(title,maxW);
-    titleStep=fs*1.06;
-    titleBaseline=titleY-(titleLines.length-1)*titleStep/2;
-    const half=(titleLines.length-1)*titleStep/2+fs*.3;
-    const room=H*.91-6*s-titleY;
-    if(half<=room||fs<=40*s)break;
-    fs=Math.max(40*s,fs*room/half*.99);
-  }
+  let fsBase=102*s*titleScale;
+  let titleLines=[],titleStep=fsBase*1.06,titleBaseline=titleY,fs=fsBase;
+  const room=H*.91-6*s-titleY;
+  const layoutAt=size=>{
+    ctx.font=`900 ${size}px ${FONT}`;
+    const lines=wrapLines(title,maxW);
+    const step=size*1.06;
+    return {lines,step,half:(lines.length-1)*step/2+size*.3};
+  };
+  let best=layoutAt(fsBase);
+  if(best.half>room){
+    let lo=40*s,hi=fsBase,fit=null;
+    for(let i=0;i<14;i++){
+      const mid=(lo+hi)/2,L=layoutAt(mid);
+      if(L.half<=room){fit={fs:mid,...L};lo=mid}else hi=mid;
+    }
+    if(fit){fs=fit.fs;titleLines=fit.lines;titleStep=fit.step}
+    else{fs=40*s;const L=layoutAt(fs);titleLines=L.lines;titleStep=L.step}
+  }else{titleLines=best.lines;titleStep=best.step}
   ctx.font=`900 ${fs}px ${FONT}`;
-  titleStep=fs*1.06;titleBaseline=titleY-(titleLines.length-1)*titleStep/2;
+  titleBaseline=titleY-(titleLines.length-1)*titleStep/2;
   let titleW=0;
   titleLines.forEach((line,i)=>{titleW=Math.max(titleW,paint(line,titleX,titleBaseline+i*titleStep,fs,'left',900))});
   if(title.trim())addBox('title',titleX,titleBaseline-fs*.86,titleW,titleLines.length*titleStep+fs*.2);
