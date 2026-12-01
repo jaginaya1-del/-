@@ -224,7 +224,7 @@ footer b{color:var(--ink-2)}
 <footer>
   <p><b>신현상인회 통큰세일 참여업체 179곳</b> · 경기 광주시 신현동 일대(새말길·머루숯길·문형산길)</p>
   <p>업종은 공개 정보를 참고해 분류했습니다. 실제 영업 여부·영업시간은 매장에 확인해 주세요.</p>
-  <p>지도 버튼을 누르면 카카오맵·네이버지도에서 해당 매장을 검색합니다.</p>
+  <p>카카오맵은 매장 주소 위치로, 네이버지도는 매장 이름으로 바로 찾아갑니다.</p>
 </footer>
 
 <button id="top" type="button" aria-label="맨 위로">↑</button>
@@ -287,7 +287,10 @@ function render() {
   const q = state.q.trim();
   $('#list').innerHTML = list.map(it => {
     const c = CAT[it.c];
-    const target = encodeURIComponent(it.n + ' ' + it.a.replace(/\s*\(.*?\)\s*$/, ''));
+    const roadClean = it.a.replace(/\s*\(.*?\)\s*$/, '');
+    // 카카오맵은 상호 검색이 잘 안 잡혀(미등록 업체 많음) 주소로 찾고, 네이버지도는 상호+주소로 바로 매장을 찾는다.
+    const kakaoQ = encodeURIComponent('경기도 광주시 ' + roadClean);
+    const naverQ = encodeURIComponent(it.n + ' ' + roadClean);
     return '<article class="card">' +
       '<div class="card-top"><h2>' + highlight(it.n, q) + '</h2>' +
       '<span class="badge" style="color:' + c.fg + ';background:' + c.bg + '">' + esc(c.label) + '</span></div>' +
@@ -296,8 +299,8 @@ function render() {
         (it.j ? '<div class="jibun">지번 ' + highlight(it.j, q) + '</div>' : '') +
       '</div>' +
       '<div class="actions">' +
-        '<a class="mapbtn kakao" href="https://map.kakao.com/link/search/' + target + '" target="_blank" rel="noopener">' + NAV + '카카오맵</a>' +
-        '<a class="mapbtn naver" href="https://map.naver.com/p/search/' + target + '" target="_blank" rel="noopener">' + NAV + '네이버지도</a>' +
+        '<a class="mapbtn kakao" href="https://map.kakao.com/link/search/' + kakaoQ + '" target="_blank" rel="noopener" aria-label="' + esc(it.n) + ' 위치를 카카오맵에서 보기">' + NAV + '카카오맵</a>' +
+        '<a class="mapbtn naver" href="https://map.naver.com/p/search/' + naverQ + '" target="_blank" rel="noopener" aria-label="' + esc(it.n) + '을(를) 네이버지도에서 검색">' + NAV + '네이버지도</a>' +
       '</div></article>';
   }).join('');
 
