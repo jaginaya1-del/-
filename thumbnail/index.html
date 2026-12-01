@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="흥장군 썸네일">
-<link rel="manifest" href="./manifest.webmanifest?v=20261129b">
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261129b">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261129b">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=20261129b">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261129b">
+<link rel="manifest" href="./manifest.webmanifest?v=20261201a">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261201a">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261201a">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=20261201a">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261201a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -52,6 +52,8 @@ input[type=file]{width:100%;font-size:13px}
 .check{display:flex!important;align-items:center;gap:8px;color:#403b34!important;font-size:13px!important}
 .check input{accent-color:#455a45}
 .note{font-size:12px;color:#827b72;line-height:1.55;margin-top:12px}
+.sub{padding-left:14px;border-left:2px solid #eee9e1;margin:12px 0 4px}
+.linkbtn{border:0;background:none;padding:0;margin-top:8px;font:inherit;font-size:12px;font-weight:700;color:#49614a;text-decoration:underline;cursor:pointer}
 .divider{height:1px;background:#eee9e1;margin:16px 0}
 .accent{color:#49614a}
 @media(max-width:850px){body{padding:14px}.layout{grid-template-columns:1fr}.panel{order:2}.head{display:block}.head p{margin-top:6px}}
@@ -78,6 +80,17 @@ input[type=file]{width:100%;font-size:13px}
 <div class="group"><label>사진 확대</label><div class="range"><input id="zoom" type="range" min="1" max="3" step="0.01" value="1"><output id="zoomOut">1.00×</output></div></div>
 <div class="group"><label>사진 어둡기</label><div class="range"><input id="shade" type="range" min="0" max="70" value="30"><output id="shadeOut">30%</output></div></div>
 <label class="check"><input id="frame" type="checkbox" checked> 얇은 흰색 테두리 표시</label>
+
+<div class="divider"></div>
+<h3>비네팅 · 글씨 배경</h3>
+<div class="group"><label>비네팅 강도 (가장자리·아래쪽 어둡게)</label><div class="range"><input id="vignette" type="range" min="0" max="100" step="5" value="30"><output id="vignetteOut">30%</output></div><small class="accent">사진 모서리와 아래쪽이 자연스럽게 어두워져요. 0%면 효과 없음.</small></div>
+<label class="check"><input id="band" type="checkbox"> 검정 시스루 박스 (글씨 뒤 배경)</label>
+<div class="sub" id="bandCtl" hidden>
+<div class="group"><label>시스루 넓이</label><div class="range"><input id="bandW" type="range" min="20" max="100" step="1" value="100"><output id="bandWOut">100%</output></div></div>
+<div class="group"><label>시스루 길이(높이)</label><div class="range"><input id="bandH" type="range" min="10" max="80" step="1" value="30"><output id="bandHOut">30%</output></div></div>
+<div class="group"><label>시스루 진하기(불투명도)</label><div class="range"><input id="bandO" type="range" min="10" max="90" step="1" value="50"><output id="bandOOut">50%</output></div></div>
+<div class="group"><label>시스루 세로 위치</label><div class="range"><input id="bandY" type="range" min="0" max="100" step="1" value="74"><output id="bandYOut">74%</output></div><button type="button" class="linkbtn" id="bandFit">큰 제목 위치에 맞추기</button></div>
+</div>
 <div class="divider"></div><div class="actions"><button class="btn secondary" id="reset">처음처럼</button><button class="btn primary" id="download">PNG 저장</button></div>
 <p class="note">사진이 없을 때는 예시 배경으로 미리 볼 수 있어요. 완성한 이미지는 PNG로 내려받을 수 있고, 미리보기에서 각 글씨와 사진을 직접 끌어 위치를 조정할 수 있습니다.</p>
 </section></div></main>
@@ -99,6 +112,27 @@ function setRatio(){
 }
 function cover(){if(!img)return;const scale=Math.max(c.width/img.width,c.height/img.height)*zoom;return {w:img.width*scale,h:img.height*scale,x:(c.width-img.width*scale)/2+ox,y:(c.height-img.height*scale)/2+oy}}
 function addBox(key,x,y,width,height){textBoxes[key]={x,y,width,height}}
+
+/* 비네팅 — 타원형 방사형 그라데이션 + 하단 그라데이션 (다운로드 이미지에도 동일 적용) */
+function drawVignette(W,H,a){
+  if(a<=0)return;
+  ctx.save();
+  ctx.translate(W/2,H*.44);
+  ctx.scale(1,H/W);
+  const R=W*.92;
+  const g=ctx.createRadialGradient(0,0,W*.2,0,0,R);
+  g.addColorStop(0,'rgba(0,0,0,0)');
+  g.addColorStop(.45,`rgba(0,0,0,${(a*.10).toFixed(3)})`);
+  g.addColorStop(.75,`rgba(0,0,0,${(a*.40).toFixed(3)})`);
+  g.addColorStop(1,`rgba(0,0,0,${(a*.85).toFixed(3)})`);
+  ctx.fillStyle=g;
+  ctx.fillRect(-W/2,-W,W,W*2);
+  ctx.restore();
+  const b=ctx.createLinearGradient(0,H*.5,0,H);
+  b.addColorStop(0,'rgba(0,0,0,0)');
+  b.addColorStop(1,`rgba(0,0,0,${(a*.6).toFixed(3)})`);
+  ctx.fillStyle=b;ctx.fillRect(0,H*.5,W,H*.5);
+}
 
 /* 글자 폭에 맞춰 줄바꿈: 띄어쓰기 우선, 한 단어가 너무 길면 고르게 나눠 줄바꿈 */
 function wrapLines(text,max){
@@ -134,8 +168,19 @@ function draw(exporting=false){
   else{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#697c78');g.addColorStop(.48,'#7b6755');g.addColorStop(1,'#342c25');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#ffffffaa';ctx.textAlign='center';ctx.font='600 34px '+FONT;ctx.fillText('사진을 올려서 시작하세요',W/2,H/2)}
   const shade=Number($('#shade').value)/100;ctx.fillStyle=`rgba(12,10,9,${shade})`;ctx.fillRect(0,0,W,H);
 
+  /* 비네팅: 가운데는 밝게, 가장자리·모서리·아래쪽은 어둡게 */
+  drawVignette(W,H,Number($('#vignette').value)/100);
+
   const s=W/1080,pad=66*s;
   const frameRight=W*.93;
+  /* 검정 시스루 박스: 사진·비네팅 위, 글씨와 흰 테두리 아래 */
+  if($('#band').checked){
+    const bw=W*Number($('#bandW').value)/100;
+    const bh=H*Number($('#bandH').value)/100;
+    const by=H*Number($('#bandY').value)/100-bh/2;
+    ctx.fillStyle=`rgba(0,0,0,${Number($('#bandO').value)/100})`;
+    ctx.fillRect((W-bw)/2,by,bw,bh);
+  }
   if($('#frame').checked){ctx.strokeStyle='rgba(255,255,255,.86)';ctx.lineWidth=2.2*s;ctx.beginPath();ctx.moveTo(pad,H*.085);ctx.lineTo(W*.76,H*.085);ctx.moveTo(pad,H*.085);ctx.lineTo(pad,H*.91);ctx.moveTo(frameRight,H*.14);ctx.lineTo(frameRight,H*.91);ctx.lineTo(W*.46,H*.91);ctx.stroke()}
 
   const outline=Number($('#outline').value);        // 큰 제목 100px 글씨 기준 외곽선 두께(px), 글씨 크기에 비례
@@ -214,12 +259,28 @@ function draw(exporting=false){
 }
 
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;zoom=1;ox=oy=0;$('#zoom').value=1;$('#zoomOut').value='1.00×';draw();URL.revokeObjectURL(u)};im.src=u});
-['brand','eyebrow','title','bottom','shade','frame','outline','titlescale'].forEach(id=>$('#'+id).addEventListener('input',()=>{
-  if(id==='shade')$('#shadeOut').value=$('#shade').value+'%';
-  if(id==='outline')$('#outlineOut').value=Number($('#outline').value).toFixed(1)+'px';
-  if(id==='titlescale')$('#titlescaleOut').value=$('#titlescale').value+'%';
-  draw();
-}));
+function syncOutputs(){
+  $('#shadeOut').value=$('#shade').value+'%';
+  $('#outlineOut').value=Number($('#outline').value).toFixed(1)+'px';
+  $('#titlescaleOut').value=$('#titlescale').value+'%';
+  $('#vignetteOut').value=$('#vignette').value+'%';
+  $('#bandWOut').value=$('#bandW').value+'%';
+  $('#bandHOut').value=$('#bandH').value+'%';
+  $('#bandOOut').value=$('#bandO').value+'%';
+  $('#bandYOut').value=$('#bandY').value+'%';
+  $('#bandCtl').hidden=!$('#band').checked;
+}
+['brand','eyebrow','title','bottom','shade','frame','outline','titlescale','vignette','band','bandW','bandH','bandO','bandY'].forEach(id=>$('#'+id).addEventListener('input',()=>{syncOutputs();draw()}));
+/* 큰 제목 글씨 상자에 맞춰 시스루 박스 위치·크기 맞추기 */
+$('#bandFit').onclick=()=>{
+  const b=textBoxes.title;
+  if(!b)return;
+  $('#bandW').value=Math.min(100,Math.max(60,Math.round(b.width/c.width*100)+12));
+  $('#bandH').value=Math.min(80,Math.max(10,Math.round((b.height+c.height*.05)/c.height*100)));
+  $('#bandY').value=Math.min(100,Math.max(0,Math.round((b.y+b.height/2)/c.height*100)));
+  $('#band').checked=true;syncOutputs();draw();
+};
+syncOutputs();
 $('#zoom').addEventListener('input',e=>{zoom=Number(e.target.value);$('#zoomOut').value=zoom.toFixed(2)+'×';draw()});
 $('#ratio').addEventListener('change',setRatio);
 
@@ -229,12 +290,12 @@ stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);co
 stage.addEventListener('pointermove',e=>{if(!drag)return;if(drag.type==='text'){const p=pointOnCanvas(e);layers[drag.key].x=Math.max(.02,Math.min(.98,drag.startX+(p.x-drag.x)/c.width));layers[drag.key].y=Math.max(.04,Math.min(.96,drag.startY+(p.y-drag.y)/c.height))}else{const r=c.getBoundingClientRect();ox=drag.ox+(e.clientX-drag.x)*c.width/r.width;oy=drag.oy+(e.clientY-drag.y)*c.height/r.height}draw()});
 function stopDrag(){drag=null}stage.addEventListener('pointerup',stopDrag);stage.addEventListener('pointercancel',stopDrag);
 stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(1,Math.min(3,zoom+(e.deltaY<0?.05:-.05)));$('#zoom').value=zoom;$('#zoomOut').value=zoom.toFixed(2)+'×';draw()},{passive:false});
-$('#reset').onclick=()=>{img=null;ox=oy=0;zoom=1;layers=baseLayers();selectedText=null;$('#file').value='';$('#zoom').value=1;$('#zoomOut').value='1.00×';$('#brand').value='흥장군의 일상들';$('#eyebrow').value='오늘의 달콤한 기록';$('#title').value='라망도르의 하루';$('#bottom').value='카페와 산책, 달콤한 일상';$('#shade').value=30;$('#shadeOut').value='30%';$('#outline').value=4;$('#outlineOut').value='4.0px';$('#titlescale').value=100;$('#titlescaleOut').value='100%';$('#frame').checked=true;draw()};
+$('#reset').onclick=()=>{img=null;ox=oy=0;zoom=1;layers=baseLayers();selectedText=null;$('#file').value='';$('#zoom').value=1;$('#zoomOut').value='1.00×';$('#brand').value='흥장군의 일상들';$('#eyebrow').value='오늘의 달콤한 기록';$('#title').value='라망도르의 하루';$('#bottom').value='카페와 산책, 달콤한 일상';$('#shade').value=30;$('#shadeOut').value='30%';$('#outline').value=4;$('#outlineOut').value='4.0px';$('#titlescale').value=100;$('#titlescaleOut').value='100%';$('#frame').checked=true;$('#vignette').value=30;$('#band').checked=false;$('#bandW').value=100;$('#bandH').value=30;$('#bandO').value=50;$('#bandY').value=74;syncOutputs();draw()};
 $('#download').onclick=()=>{draw(true);const a=document.createElement('a');a.download='흥장군_블로그_썸네일.png';a.href=c.toDataURL('image/png');a.click();draw()};
 stage.style.aspectRatio='1080 / 1080';
 document.fonts.load('900 100px "Noto Sans KR"').then(()=>draw()).catch(()=>draw());
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
 draw();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=20261129b').catch(()=>{});}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=20261201a').catch(()=>{});}
 </script>
 </body></html>
