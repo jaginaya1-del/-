@@ -122,9 +122,9 @@ function drawVignette(W,H,a){
   const R=W*.92;
   const g=ctx.createRadialGradient(0,0,W*.2,0,0,R);
   g.addColorStop(0,'rgba(0,0,0,0)');
-  g.addColorStop(.45,`rgba(0,0,0,${(a*.10).toFixed(3)})`);
-  g.addColorStop(.75,`rgba(0,0,0,${(a*.40).toFixed(3)})`);
-  g.addColorStop(1,`rgba(0,0,0,${(a*.85).toFixed(3)})`);
+  g.addColorStop(.45,`rgba(0,0,0,${(a*.14).toFixed(3)})`);
+  g.addColorStop(.72,`rgba(0,0,0,${(a*.52).toFixed(3)})`);
+  g.addColorStop(1,`rgba(0,0,0,${(a*.95).toFixed(3)})`);
   ctx.fillStyle=g;
   ctx.fillRect(-W/2,-W,W,W*2);
   ctx.restore();
