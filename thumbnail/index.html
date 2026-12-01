@@ -95,7 +95,10 @@ input[type=file]{width:100%;font-size:13px}
 <p class="note">사진이 없을 때는 예시 배경으로 미리 볼 수 있어요. 완성한 이미지는 PNG로 내려받을 수 있고, 미리보기에서 각 글씨와 사진을 직접 끌어 위치를 조정할 수 있습니다.</p>
 </section></div></main>
 <script>
-const c=document.querySelector('#canvas'),ctx=c.getContext('2d'),stage=document.querySelector('#stage');
+const c=document.querySelector('#canvas'),mainCtx=c.getContext('2d'),stage=document.querySelector('#stage');
+let ctx=mainCtx;
+/* 매번 새 비트맵에 그린 뒤 한 번에 옮겨 그리기 (이전 그림 잔상이 남지 않게) */
+const off=document.createElement('canvas'),offCtx=off.getContext('2d');
 const $=s=>document.querySelector(s);
 const FONT='"Noto Sans KR",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 const RATIOS={1:[1080,1080],1.5:[1200,800],1.7778:[1280,720]};
@@ -163,7 +166,11 @@ function wrapLines(text,max){
 }
 
 function draw(exporting=false){
-  const W=c.width,H=c.height;ctx.clearRect(0,0,W,H);textBoxes={};
+  const W=c.width,H=c.height;
+  off.width=W;off.height=H;            // 비트맵과 캔버스 상태를 매번 초기화
+  const main=mainCtx;ctx=offCtx;
+  try{
+  ctx.clearRect(0,0,W,H);textBoxes={};
   if(img){const p=cover();ctx.drawImage(img,p.x,p.y,p.w,p.h)}
   else{const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,'#697c78');g.addColorStop(.48,'#7b6755');g.addColorStop(1,'#342c25');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.fillStyle='#ffffffaa';ctx.textAlign='center';ctx.font='600 34px '+FONT;ctx.fillText('사진을 올려서 시작하세요',W/2,H/2)}
   const shade=Number($('#shade').value)/100;ctx.fillStyle=`rgba(12,10,9,${shade})`;ctx.fillRect(0,0,W,H);
@@ -256,6 +263,12 @@ function draw(exporting=false){
 
   if(!exporting&&selectedText&&textBoxes[selectedText]){const b=textBoxes[selectedText];ctx.save();ctx.shadowBlur=0;ctx.shadowColor='transparent';ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2*s;ctx.setLineDash([8*s,6*s]);ctx.strokeRect(b.x-5*s,b.y-4*s,b.width+10*s,b.height+8*s);ctx.restore()}
   ctx.shadowBlur=0;ctx.shadowColor='transparent';
+  }finally{
+    ctx=main;
+    ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+    ctx.shadowBlur=0;ctx.shadowColor='transparent';ctx.shadowOffsetX=0;ctx.shadowOffsetY=0;
+    ctx.clearRect(0,0,W,H);ctx.drawImage(off,0,0);ctx.restore();
+  }
 }
 
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;const u=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;zoom=1;ox=oy=0;$('#zoom').value=1;$('#zoomOut').value='1.00×';draw();URL.revokeObjectURL(u)};im.src=u});
