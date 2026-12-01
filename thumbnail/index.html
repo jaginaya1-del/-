@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="흥장군 썸네일">
-<link rel="manifest" href="./manifest.webmanifest?v=20261201a">
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261201a">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261201a">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=20261201a">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261201a">
+<link rel="manifest" href="./manifest.webmanifest?v=20261201b">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261201b">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261201b">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=20261201b">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261201b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -26,6 +26,7 @@ body{margin:0;padding:24px}
 .head h1{font-size:26px;margin:0 0 6px}
 .head p{margin:0;color:#6f6a63;font-size:14px}
 .layout{display:grid;grid-template-columns:minmax(300px,1fr) 390px;gap:22px;align-items:start}
+@media(min-width:851px){.preview{position:sticky;top:20px}}
 .preview{background:#27231f;border-radius:16px;padding:14px;box-shadow:0 12px 35px #3328191c}
 .stage{width:100%;aspect-ratio:1/1;position:relative;overflow:hidden;background:#6d6258;touch-action:none;cursor:grab}
 .stage:active{cursor:grabbing}
@@ -56,7 +57,22 @@ input[type=file]{width:100%;font-size:13px}
 .linkbtn{border:0;background:none;padding:0;margin-top:8px;font:inherit;font-size:12px;font-weight:700;color:#49614a;text-decoration:underline;cursor:pointer}
 .divider{height:1px;background:#eee9e1;margin:16px 0}
 .accent{color:#49614a}
-@media(max-width:850px){body{padding:14px}.layout{grid-template-columns:1fr}.panel{order:2}.head{display:block}.head p{margin-top:6px}}
+/* 모바일·좁은 화면: 화면 높이에 맞춘 앱 레이아웃 — 미리보기는 상단 고정, 편집 패널만 스크롤 */
+@media(max-width:850px){
+  html,body{overscroll-behavior:none}
+  body{padding:0;height:100vh;height:100dvh;overflow:hidden}
+  .app{max-width:none;height:100%;display:flex;flex-direction:column;padding:calc(8px + env(safe-area-inset-top)) 10px 0}
+  .head{display:block;margin-bottom:8px}
+  .head h1{font-size:19px;margin:0 0 3px;line-height:1.25}
+  .head p{font-size:11.5px;margin:0;line-height:1.35}
+  .layout{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;align-items:stretch;gap:8px}
+  .preview{flex:0 0 auto;padding:10px;border-radius:14px;box-shadow:0 6px 18px #3328191c}
+  .stage{width:100%;margin:0 auto}
+  .hint{font-size:11px;padding:7px 0 0;line-height:1.35}
+  .panel{flex:1 1 auto;min-height:110px;min-width:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:16px 16px calc(18px + env(safe-area-inset-bottom));border-radius:14px}
+  .panel h2{font-size:15px;margin-bottom:12px}
+  .actions{position:sticky;bottom:0;background:#fff;padding:8px 0 4px;z-index:2}
+}
 </style>
 </head>
 <body><main class="app">
@@ -97,6 +113,7 @@ input[type=file]{width:100%;font-size:13px}
 <script>
 const c=document.querySelector('#canvas'),ctx=c.getContext('2d'),stage=document.querySelector('#stage');
 const $=s=>document.querySelector(s);
+const previewEl=document.querySelector('.preview'),hintEl=document.querySelector('.hint'),layoutEl=document.querySelector('.layout');
 const FONT='"Noto Sans KR",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 const RATIOS={1:[1080,1080],1.5:[1200,800],1.7778:[1280,720]};
 let img=null,zoom=1,ox=0,oy=0,drag=null,ratio=1,selectedText=null;
@@ -108,7 +125,27 @@ function setRatio(){
   const dim=RATIOS[ratio]||RATIOS[1];
   c.width=dim[0];c.height=dim[1];
   stage.style.aspectRatio=dim[0]+' / '+dim[1];
+  fitStage();
   draw();
+}
+
+/* 좁은 화면: 미리보기 캔버스가 비율을 지킨 채 남는 높이 안에 들어가도록 픽셀 크기로 맞춘다.
+   (고정된 미리보기 아래에서 편집 패널만 스크롤되므로, 어떤 비율이든 하단이 잘리지 않게 함) */
+const isMobile=()=>window.matchMedia('(max-width:850px)').matches;
+function fitStage(){
+  if(!isMobile()){stage.style.width='';stage.style.height='';return}
+  const dim=RATIOS[ratio]||RATIOS[1],r=dim[0]/dim[1];
+  const ps=getComputedStyle(previewEl);
+  const padX=parseFloat(ps.paddingLeft)+parseFloat(ps.paddingRight);
+  const padY=parseFloat(ps.paddingTop)+parseFloat(ps.paddingBottom);
+  const gap=parseFloat(getComputedStyle(layoutEl).rowGap)||0;
+  const availW=Math.max(120,previewEl.clientWidth-padX);
+  const layoutH=layoutEl.clientHeight||window.innerHeight;
+  const panelMin=Math.min(260,layoutH*.42);
+  const availH=layoutH-panelMin-padY-(hintEl?hintEl.offsetHeight:0)-gap;
+  const h=Math.max(110,Math.min(availW/r,availH));
+  stage.style.width=Math.round(h*r)+'px';
+  stage.style.height=Math.round(h)+'px';
 }
 function cover(){if(!img)return;const scale=Math.max(c.width/img.width,c.height/img.height)*zoom;return {w:img.width*scale,h:img.height*scale,x:(c.width-img.width*scale)/2+ox,y:(c.height-img.height*scale)/2+oy}}
 function addBox(key,x,y,width,height){textBoxes[key]={x,y,width,height}}
@@ -293,9 +330,16 @@ stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(1,Math.min(3
 $('#reset').onclick=()=>{img=null;ox=oy=0;zoom=1;layers=baseLayers();selectedText=null;$('#file').value='';$('#zoom').value=1;$('#zoomOut').value='1.00×';$('#brand').value='흥장군의 일상들';$('#eyebrow').value='오늘의 달콤한 기록';$('#title').value='라망도르의 하루';$('#bottom').value='카페와 산책, 달콤한 일상';$('#shade').value=30;$('#shadeOut').value='30%';$('#outline').value=4;$('#outlineOut').value='4.0px';$('#titlescale').value=100;$('#titlescaleOut').value='100%';$('#frame').checked=true;$('#vignette').value=30;$('#band').checked=false;$('#bandW').value=100;$('#bandH').value=30;$('#bandO').value=50;$('#bandY').value=74;syncOutputs();draw()};
 $('#download').onclick=()=>{draw(true);const a=document.createElement('a');a.download='흥장군_블로그_썸네일.png';a.href=c.toDataURL('image/png');a.click();draw()};
 stage.style.aspectRatio='1080 / 1080';
-document.fonts.load('900 100px "Noto Sans KR"').then(()=>draw()).catch(()=>draw());
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
+fitStage();
+let fitTimer=0;
+function queueFit(){clearTimeout(fitTimer);fitTimer=setTimeout(fitStage,60)}
+window.addEventListener('resize',queueFit);
+window.addEventListener('orientationchange',()=>setTimeout(fitStage,180));
+if(window.visualViewport)window.visualViewport.addEventListener('resize',queueFit);
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>queueFit());ro.observe(layoutEl);ro.observe(previewEl)}
+document.fonts.load('900 100px "Noto Sans KR"').then(()=>{fitStage();draw()}).catch(()=>{fitStage();draw()});
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitStage();draw()});
 draw();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=20261201a').catch(()=>{});}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=20261201b').catch(()=>{});}
 </script>
 </body></html>
