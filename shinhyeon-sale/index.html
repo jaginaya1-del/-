@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8a2f1c">
+<title>신현상인회 통큰세일 참여업체 찾기</title>
+<meta name="description" content="경기 광주시 신현동 신현상인회 통큰세일 참여업체 179곳을 이름·주소·업종으로 찾고 카카오맵·네이버지도로 바로 이동하세요.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#241f1c; --ink-2:#5b534d; --ink-3:#8a8078;
+  --paper:#fffaf4; --card:#ffffff; --line:#eee3d6;
+  --brand:#8a2f1c; --brand-2:#c0472a; --gold:#f0b429;
+  --radius:16px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  font-family:"Noto Sans KR",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);line-height:1.45;-webkit-text-size-adjust:100%}
+img,svg{display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* ── 헤더 ── */
+.hero{
+  background:linear-gradient(160deg,#8a2f1c 0%,#b23f22 55%,#d1602f 100%);
+  color:#fff;padding:20px 18px 26px;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;right:-60px;top:-70px;width:210px;height:210px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,rgba(255,214,150,.45),rgba(255,214,150,0) 70%);
+}
+.hero-in{max-width:960px;margin:0 auto;position:relative;z-index:1}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;letter-spacing:.02em;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+  padding:4px 10px;border-radius:999px;margin:0 0 10px;
+}
+.hero h1{margin:0;font-size:24px;line-height:1.25;font-weight:900;letter-spacing:-.02em}
+.hero h1 .accent{color:#ffd89a}
+.hero p.sub{margin:8px 0 0;font-size:13px;color:#ffe6d3}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.share-btn{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.34);color:#fff;
+  padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:700;
+}
+.share-btn:active{transform:scale(.97)}
+.stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.stat{
+  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);
+  border-radius:12px;padding:7px 11px;font-size:12px;color:#fff;
+}
+.stat b{font-size:15px;font-weight:900;color:#ffd89a;margin-right:3px}
+
+/* ── 검색·필터 ── */
+.controls{
+  position:sticky;top:0;z-index:20;background:rgba(255,250,244,.96);
+  backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--line);
+  padding:12px 14px 10px;
+}
+.controls-in{max-width:960px;margin:0 auto}
+.search-wrap{position:relative}
+.search-wrap svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--ink-3)}
+#q{
+  width:100%;appearance:none;border:1.5px solid var(--line);background:#fff;border-radius:14px;
+  padding:13px 44px 13px 42px;font-size:16px;font-weight:500;color:var(--ink);
+  box-shadow:0 2px 8px rgba(80,50,20,.05);
+}
+#q::placeholder{color:#b3a89e;font-weight:400}
+#q:focus{outline:none;border-color:var(--brand-2);box-shadow:0 0 0 3px rgba(192,71,42,.14)}
+.clear-q{
+  position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:#f0e7db;
+  color:var(--ink-2);width:28px;height:28px;border-radius:50%;font-size:15px;line-height:1;display:none;
+}
+.clear-q.on{display:block}
+
+.chips{display:flex;gap:7px;overflow-x:auto;padding:10px 2px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);
+  background:#fff;color:var(--ink-2);padding:8px 12px;border-radius:999px;font-size:13px;font-weight:700;
+  transition:.15s ease;
+}
+.chip .n{font-size:11.5px;font-weight:700;color:var(--ink-3);background:#f4ece2;border-radius:999px;padding:1px 6px}
+.chip[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:#fff;box-shadow:0 3px 10px rgba(138,47,28,.22)}
+.chip[aria-pressed="true"] .n{background:rgba(255,255,255,.24);color:#ffe3cf}
+.chips.roads{padding-top:8px}
+.chips.roads .chip{padding:6px 11px;font-size:12.5px;border-radius:10px;font-weight:700}
+.chips.roads .chip[aria-pressed="true"]{background:#2f4a3d;border-color:#2f4a3d;box-shadow:0 3px 10px rgba(47,74,61,.2)}
+
+.resultbar{
+  max-width:960px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:14px 16px 4px;
+}
+.resultbar p{margin:0;font-size:13px;color:var(--ink-2);font-weight:500}
+.resultbar b{color:var(--brand);font-weight:900}
+.reset{border:0;background:none;color:var(--ink-3);font-size:12.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;padding:4px}
+
+/* ── 카드 목록 ── */
+main{max-width:960px;margin:0 auto;padding:6px 14px calc(40px + var(--safe-b))}
+.grid{display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px}
+@media(min-width:620px){.grid{grid-template-columns:1fr 1fr}}
+@media(min-width:980px){.grid{grid-template-columns:1fr 1fr 1fr}}
+
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:13px 13px 11px;box-shadow:0 1px 2px rgba(80,50,20,.04);
+  display:flex;flex-direction:column;gap:8px;
+}
+.card-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.card h2{
+  margin:0;font-size:16px;font-weight:800;letter-spacing:-.01em;line-height:1.3;color:var(--ink);
+  word-break:keep-all;
+}
+.badge{
+  flex:0 0 auto;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;white-space:nowrap;
+  letter-spacing:-.01em;
+}
+.addr{display:flex;flex-direction:column;gap:2px}
+.addr .road{
+  font-size:13px;font-weight:600;color:var(--ink-2);display:flex;gap:5px;align-items:flex-start;
+  word-break:keep-all;
+}
+.addr .road svg{flex:0 0 auto;margin-top:2px;color:#b9a795}
+.addr .jibun{font-size:11.5px;color:var(--ink-3);padding-left:19px;word-break:keep-all}
+.actions{display:flex;gap:7px;margin-top:2px}
+.mapbtn{
+  flex:1 1 0;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border-radius:11px;padding:9px 6px;font-size:12.5px;font-weight:800;border:1px solid transparent;
+  transition:.12s ease;
+}
+.mapbtn:active{transform:scale(.98)}
+.kakao{background:#fee500;color:#3c1e1e;border-color:#f2d900}
+.naver{background:#03c75a;color:#fff;border-color:#03c75a}
+.hit{background:#fff3c4;border-radius:3px;color:inherit;padding:0 1px}
+
+.empty{
+  text-align:center;padding:54px 20px;color:var(--ink-2);
+  background:#fff;border:1px dashed var(--line);border-radius:var(--radius);margin-top:12px;
+}
+.empty strong{display:block;font-size:15px;color:var(--ink);margin-bottom:6px}
+.empty span{font-size:13px;color:var(--ink-3)}
+
+footer{
+  max-width:960px;margin:0 auto;padding:22px 18px calc(34px + var(--safe-b));
+  border-top:1px solid var(--line);margin-top:20px;
+}
+footer p{margin:0 0 6px;font-size:12px;color:var(--ink-3);line-height:1.6}
+footer b{color:var(--ink-2)}
+
+/* ── 토스트 / 맨 위로 ── */
+#toast{
+  position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translate(-50%,16px);
+  background:#241f1c;color:#fff;font-size:13px;font-weight:600;padding:11px 16px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.22s ease;z-index:60;max-width:86vw;text-align:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.24);
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#top{
+  position:fixed;right:14px;bottom:calc(18px + var(--safe-b));width:44px;height:44px;border-radius:50%;
+  border:1px solid var(--line);background:#fff;color:var(--brand);font-size:18px;font-weight:900;
+  box-shadow:0 6px 18px rgba(80,50,20,.16);display:none;z-index:50;
+}
+#top.on{display:grid;place-items:center}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-top">
+      <div>
+        <p class="eyebrow">경기 광주시 신현동 · 삼리단길 상인회</p>
+        <h1>신현상인회 <span class="accent">통큰세일</span><br>참여업체 찾기</h1>
+      </div>
+      <button class="share-btn" id="share" type="button" aria-label="이 페이지 주소 공유하기">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><path d="M12 16V4"/><path d="m7 9 5-5 5 5"/></svg>
+        공유
+      </button>
+    </div>
+    <p class="sub">우리 동네 통큰세일 참여 매장을 이름·주소·업종으로 찾아보세요.</p>
+    <div class="stats">
+      <span class="stat"><b>179</b>곳 참여</span>
+      <span class="stat"><b>8</b>개 업종</span>
+      <span class="stat">카카오맵·네이버지도 바로가기</span>
+    </div>
+  </div>
+</header>
+
+<div class="controls">
+  <div class="controls-in">
+    <div class="search-wrap">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m16.5 16.5 4 4"/></svg>
+      <input id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off"
+             placeholder="상호명·주소·건물명 검색 (예: 해오름타운)" aria-label="상호명, 주소, 건물명 검색">
+      <button class="clear-q" id="clearQ" type="button" aria-label="검색어 지우기">✕</button>
+    </div>
+    <div class="chips" id="catChips" role="group" aria-label="업종 필터"></div>
+    <div class="chips roads" id="roadChips" role="group" aria-label="도로명 필터"></div>
+  </div>
+</div>
+
+<div class="resultbar">
+  <p id="resultText"></p>
+  <button class="reset" id="reset" type="button">전체 보기</button>
+</div>
+
+<main>
+  <div class="grid" id="list" aria-live="polite"></div>
+  <div class="empty" id="empty" hidden>
+    <strong>검색 결과가 없습니다</strong>
+    <span>상호명이나 건물명을 짧게 입력하거나, 업종 필터를 ‘전체’로 바꿔 보세요.</span>
+  </div>
+</main>
+
+<footer>
+  <p><b>신현상인회 통큰세일 참여업체 179곳</b> · 경기 광주시 신현동 일대(새말길·머루숯길·문형산길)</p>
+  <p>업종은 공개 정보를 참고해 분류했습니다. 실제 영업 여부·영업시간은 매장에 확인해 주세요.</p>
+  <p>지도 버튼을 누르면 카카오맵·네이버지도에서 해당 매장을 검색합니다.</p>
+</footer>
+
+<button id="top" type="button" aria-label="맨 위로">↑</button>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+const DATA = {"total":179,"cats":[{"k":"food","label":"음식점","fg":"#D94F2B","bg":"#FDEDE7","n":54},{"k":"cafe","label":"카페·디저트","fg":"#A8641E","bg":"#FBF0E1","n":21},{"k":"mart","label":"마트·식품","fg":"#2E7D46","bg":"#E8F5EC","n":21},{"k":"beauty","label":"미용·뷰티","fg":"#B23A72","bg":"#FCEAF2","n":27},{"k":"active","label":"운동·교육","fg":"#2C6CB0","bg":"#E9F2FB","n":23},{"k":"medical","label":"병원·약국","fg":"#1E8C8C","bg":"#E4F5F5","n":4},{"k":"pet","label":"반려동물","fg":"#7A5AA8","bg":"#F1ECFA","n":5},{"k":"life","label":"생활·서비스","fg":"#5B6672","bg":"#EDF0F3","n":24}],"roads":[{"k":"새말길","label":"새말길","n":153},{"k":"머루숯길","label":"머루숯길","n":8},{"k":"문형산길","label":"문형산길","n":18}],"items":[{"n":"(사)영어도서관문화운동","c":"active","a":"새말길 45-1","j":"신현동 648-4번지 2층","r":"새말길"},{"n":"플로레스타 필라테스","c":"active","a":"새말길 81-14","j":"신현동 590-19번지 조강브릭스 B02호","r":"새말길"},{"n":"스튜디오 림","c":"life","a":"새말길 239","j":"신현동 524번지 럭키앤해피 203호","r":"새말길"},{"n":"금릉축산","c":"mart","a":"새말길 111","j":"신현동 586-1번지 1층","r":"새말길"},{"n":"벨라헤어","c":"beauty","a":"새말길 79","j":"신현동 590-35번지 그린뷰 A동 103호","r":"새말길"},{"n":"우림철물","c":"life","a":"새말길 95","j":"신현동 588-12번지 우림 상가 101호","r":"새말길"},{"n":"느티헤어","c":"beauty","a":"새말길152번길 9-44","j":"신현동 452-5번지 수연빌 1층 101호","r":"새말길"},{"n":"후라이드 참 잘하는 집","c":"food","a":"새말길 95","j":"신현동 588-12번지 103호","r":"새말길"},{"n":"신현약국","c":"medical","a":"새말길 75","j":"신현동 596-12번지 좌측동 1층 1호","r":"새말길"},{"n":"강천장어","c":"food","a":"새말길 262","j":"신현동 520번지","r":"새말길"},{"n":"헨리스홈","c":"life","a":"새말길 75","j":"신현동 596-12번지 596-16","r":"새말길"},{"n":"숲속 장어촌","c":"food","a":"새말길 230","j":"신현동 529번지","r":"새말길"},{"n":"새말","c":"food","a":"새말길 243","j":"신현동 523번지","r":"새말길"},{"n":"맛찜","c":"food","a":"머루숯길 59","j":"신현동 642-2번지 신현대주택 1층","r":"머루숯길"},{"n":"고귀한살롱","c":"beauty","a":"새말길 245","j":"신현동 523-2번지 A동 지1층 B04호 타운앤","r":"새말길"},{"n":"세븐일레븐경기광주현대점","c":"mart","a":"새말길 100","j":"신현동 399-3번지","r":"새말길"},{"n":"실비마차","c":"food","a":"문형산길47번길 75","j":"신현동 399-1번지","r":"문형산길"},{"n":"이마트24 오포신현타운점","c":"mart","a":"새말길 79","j":"신현동 590-35번지 1층","r":"새말길"},{"n":"YOU피부앤 바디라인","c":"beauty","a":"새말길 77","j":"신현동 590-4번지 그린뷰 B동 102호","r":"새말길"},{"n":"웰그린(무인복사)","c":"life","a":"새말길 78","j":"신현동 390-1번지","r":"새말길"},{"n":"마실","c":"beauty","a":"새말길 96","j":"신현동 392번지","r":"새말길"},{"n":"하얀사세탁소","c":"life","a":"새말길 139","j":"신현동 576-3번지 101호","r":"새말길"},{"n":"꿀벌","c":"cafe","a":"머루숯길 45","j":"신현동 654-10번지 1층","r":"머루숯길"},{"n":"이마트24광주신현타운점","c":"mart","a":"머루숯길 45","j":"신현동 654-10번지 1층","r":"머루숯길"},{"n":"살롱 드 벨","c":"beauty","a":"새말길 138","j":"신현동 405-10번지 101호","r":"새말길"},{"n":"300 로얄당구장","c":"active","a":"새말길 95","j":"신현동 588-12번지","r":"새말길"},{"n":"소목팩토리","c":"life","a":"새말길 146-3","j":"신현동 407-1번지","r":"새말길"},{"n":"더프라임치과의원","c":"medical","a":"새말길 64-2","j":"신현동 389번지 2층 신현상가","r":"새말길"},{"n":"집어묵다","c":"food","a":"새말길 94","j":"신현동 391번지 1층","r":"새말길"},{"n":"사띠요가","c":"active","a":"새말길 114","j":"신현동 401-5번지 4층","r":"새말길"},{"n":"아이템프로","c":"life","a":"문형산길 47번길 74-9, E동 E3호 (신현브리끄오포)","j":"","r":"문형산길"},{"n":"명성칸타빌레음악학원","c":"active","a":"새말길 73","j":"신현동 591-20번지 2층","r":"새말길"},{"n":"라라율리 (lalayuli)","c":"life","a":"새말길 133-1","j":"신현동 577-5번지 로뎀1차 101층 201호","r":"새말길"},{"n":"백년짬뽕","c":"food","a":"새말길 214-5","j":"신현동 466-1번지 1층","r":"새말길"},{"n":"엠케이(MK)골프아카데미","c":"active","a":"문형산길47번길 76","j":"신현동 398-36번지 3층","r":"문형산길"},{"n":"커피디지","c":"cafe","a":"새말길 239","j":"신현동 524번지 101호","r":"새말길"},{"n":"모모이야기","c":"life","a":"새말길 81-7","j":"신현동 590-28번지 갤럭시하우스 지층","r":"새말길"},{"n":"황대감 빈대떡","c":"food","a":"새말길 115","j":"신현동 585-5번지 1층 103호","r":"새말길"},{"n":"CROFFLE IN","c":"cafe","a":"새말길 101","j":"신현동 588-15번지 현대모닝사이드2차 1층 101호","r":"새말길"},{"n":"더헤어 민준","c":"beauty","a":"새말길 45-1","j":"신현동 648-4번지 104호","r":"새말길"},{"n":"산타프로헤어2호점","c":"beauty","a":"새말길 203-4","j":"신현동 538번지","r":"새말길"},{"n":"군산아귀.찜.탕","c":"food","a":"새말길 95","j":"신현동 588-12번지","r":"새말길"},{"n":"포마드","c":"beauty","a":"새말길 77","j":"신현동 590-4번지 그린뷰 B동 1층 104호","r":"새말길"},{"n":"민속주점","c":"food","a":"새말길 94, 102호","j":"신현동 391번지 102호","r":"새말길"},{"n":"카페인신현리","c":"cafe","a":"새말길 90","j":"신현동 390-6번지","r":"새말길"},{"n":"제이무용학원","c":"active","a":"새말길 73","j":"신현동 591-20번지 3층","r":"새말길"},{"n":"스시퀸","c":"food","a":"새말길 83","j":"신현동 590-3번지 1층","r":"새말길"},{"n":"오땡큐","c":"beauty","a":"새말길 81-7, 갤럭시하우스 B01호","j":"신현동 590-28번지 갤럭시하우스 B01호","r":"새말길"},{"n":"이성열 모터스","c":"life","a":"문형산길47번길 67","j":"신현동 397번지","r":"문형산길"},{"n":"CU 광주신현새말점","c":"mart","a":"새말길 239","j":"신현동 524번지 1층 103호","r":"새말길"},{"n":"SOUND TECH","c":"life","a":"새말길167번길 27","j":"신현동 558번지","r":"새말길"},{"n":"보드람치킨(광주신현점)","c":"food","a":"새말길 24","j":"신현동 388번지 1층 102호","r":"새말길"},{"n":"또봉이통닭","c":"food","a":"새말길 96","j":"신현동 392번지 1층","r":"새말길"},{"n":"CU 광주신현타운점","c":"mart","a":"문형산길157번길 12-1, 1층","j":"신현동 135-155번지 1층","r":"문형산길"},{"n":"GS25 광주샛별점","c":"mart","a":"새말길 138","j":"신현동 405-10번지 청솔타운 103, 104호","r":"새말길"},{"n":"운동장 PLAYGROUND","c":"active","a":"새말길 95","j":"신현동 588-12번지","r":"새말길"},{"n":"디자인스튜디오오리(주)","c":"life","a":"새말길167번길 15","j":"신현동 565-8번지","r":"새말길"},{"n":"팻펫아울렛","c":"pet","a":"새말길 137","j":"신현동 576번지","r":"새말길"},{"n":"디저트바이브","c":"cafe","a":"새말길 90, 1층","j":"신현동 390-6번지 1층","r":"새말길"},{"n":"착한한우 정육점","c":"mart","a":"새말길 109","j":"신현동 586-11번지 1층","r":"새말길"},{"n":"신현세탁소","c":"life","a":"새말길 239","j":"신현동 524번지 104호","r":"새말길"},{"n":"세븐일레븐 경기광주신현중앙점","c":"mart","a":"새말길 156","j":"신현동 450-1번지","r":"새말길"},{"n":"츄 스튜디오","c":"cafe","a":"새말길152번길 9-11","j":"신현동 449-1번지 츄스튜디오","r":"새말길"},{"n":"열정국밥","c":"food","a":"문형산길 144","j":"신현동 148-10번지 1층","r":"문형산길"},{"n":"새말길73","c":"food","a":"새말길 73","j":"신현동 591-20번지 1층","r":"새말길"},{"n":"펀 비어 킹","c":"food","a":"새말길 162","j":"신현동 450-5번지 1층 101호,102호","r":"새말길"},{"n":"우리할매 떡볶이","c":"food","a":"새말길 63","j":"신현동 591-45번지 A동 1층 102호","r":"새말길"},{"n":"원할머니보쌈족발경기광주신현배달","c":"food","a":"새말길 95","j":"신현동 588-12번지 1층 6호","r":"새말길"},{"n":"우모띠오 (HUMO TIO)","c":"food","a":"새말길 263 1동 지1층 비102호(비버리힐)","j":"신현동 521-10번지 비버리힐 1동 지1층 비102호","r":"새말길"},{"n":"치얼풀랜드(Cheerful Land)","c":"active","a":"새말길 139","j":"신현동 576-3번지 청솔상가 1층 104호 그림과공예","r":"새말길"},{"n":"경희올한의원","c":"medical","a":"새말길 64-2","j":"신현동 389번지 302호","r":"새말길"},{"n":"위썸네일","c":"beauty","a":"새말길 81-7","j":"신현동 590-28번지 갤럭시하우스 B층 1호","r":"새말길"},{"n":"신화 직화의 정석","c":"food","a":"새말길 57","j":"신현동 647-6번지 1층","r":"새말길"},{"n":"금릉할인마트 신현점","c":"mart","a":"새말길 111","j":"신현동 586-1번지 1층","r":"새말길"},{"n":"버블맨 24 셀프빨래방","c":"life","a":"새말길 151","j":"신현동 570-5번지","r":"새말길"},{"n":"그랜드뮤즈","c":"cafe","a":"새말길152번길 17","j":"신현동 436-2번지 1층","r":"새말길"},{"n":"네일하트","c":"beauty","a":"새말길 64-2, 1층 102호 (신현상가)","j":"신현동 389번지 1층 102호 (신현상가)","r":"새말길"},{"n":"소주가 나를 기다린다","c":"food","a":"새말길 123","j":"신현동 584번지 1층","r":"새말길"},{"n":"1박2일회포차처남네","c":"food","a":"새말길 140","j":"신현동 405-1번지","r":"새말길"},{"n":"민로아 영어","c":"active","a":"새말길 81-20","j":"신현동 590-24번지 쉬스마일 303호","r":"새말길"},{"n":"고슬","c":"cafe","a":"새말길 139","j":"신현동 576-3번지 103호","r":"새말길"},{"n":"신현포차","c":"food","a":"새말길 45-1, 1층","j":"신현동 648-4번지 1층","r":"새말길"},{"n":"이어 (IEOH)","c":"food","a":"새말길 57, 1층","j":"신현동 647-6번지 1층","r":"새말길"},{"n":"러브아트페인팅","c":"active","a":"새말길152번길 9-40","j":"신현동 452-2번지 이스트빌 103동 101호","r":"새말길"},{"n":"쭈꾸미가게","c":"food","a":"새말길 164","j":"신현동 450-4번지 1층","r":"새말길"},{"n":"이마트24 광주신현제일점","c":"mart","a":"새말길 203-4","j":"신현동 538번지 1층","r":"새말길"},{"n":"GS25 신현로드점","c":"mart","a":"새말길 64-2","j":"신현동 389번지 1층","r":"새말길"},{"n":"특별한횟집","c":"food","a":"새말길 94, 1층","j":"신현동 391번지 1층","r":"새말길"},{"n":"오포추어탕","c":"food","a":"새말길152번길 11","j":"신현동 445-2번지 1층","r":"새말길"},{"n":"카페슈샤","c":"cafe","a":"문형산길 163","j":"신현동 134-1번지","r":"문형산길"},{"n":"씨알비에듀 (CRB EDU)","c":"active","a":"새말길 24","j":"신현동 388번지 1층","r":"새말길"},{"n":"지코바신현점","c":"food","a":"새말길 164","j":"신현동 450-4번지 1층","r":"새말길"},{"n":"케이원짐 (K-1 GYM)","c":"active","a":"머루숯길 96, 2층","j":"신현동 596-16번지 2층","r":"머루숯길"},{"n":"연세모든의원","c":"medical","a":"새말길 75","j":"신현동 596-12번지 1층 2호","r":"새말길"},{"n":"엠에스지초중등보습학원","c":"active","a":"새말길 61","j":"신현동 591-47번지 3층","r":"새말길"},{"n":"따봉시래기 경기광주점","c":"food","a":"새말길 108","j":"신현동 399-13번지","r":"새말길"},{"n":"블레스","c":"cafe","a":"문형산길 146","j":"신현동 148-2번지","r":"문형산길"},{"n":"제이플로니쳐플라워","c":"life","a":"새말길 107","j":"신현동 586-6번지 B동 101호","r":"새말길"},{"n":"아리 브로우 (ARI BROW)","c":"beauty","a":"새말길 45-1","j":"신현동 648-4번지 2층 202호 일부","r":"새말길"},{"n":"데일리 헤어","c":"beauty","a":"새말길152번길 9-44","j":"신현동 452-5번지 수연빌 101호","r":"새말길"},{"n":"캐나다리딩베어스키즈어학원","c":"active","a":"새말길 24","j":"신현동 388번지 2층","r":"새말길"},{"n":"메가엠지씨커피 광주신현문화센터점","c":"cafe","a":"새말길 73","j":"신현동 591-20번지 1층 102,103호","r":"새말길"},{"n":"새말장군 숯불구이","c":"food","a":"새말길 115, 1층","j":"신현동 585-5번지 1층","r":"새말길"},{"n":"새말산장","c":"food","a":"새말길 242","j":"신현동 526-1번지 1층","r":"새말길"},{"n":"리버종합피트니스센터","c":"active","a":"새말길 24","j":"신현동 388번지 2층","r":"새말길"},{"n":"세븐일레븐 경기광주문형산점","c":"mart","a":"문형산길 147","j":"신현동 143-5번지 1층","r":"문형산길"},{"n":"몽상가들","c":"life","a":"머루숯길 60","j":"신현동 645-1번지 1층","r":"머루숯길"},{"n":"디디올","c":"life","a":"새말길 132","j":"신현동 405-2번지","r":"새말길"},{"n":"커피에반하다","c":"cafe","a":"새말길 165","j":"신현동 570-1번지 해오름타운 101동 104호","r":"새말길"},{"n":"퍼스트헤어","c":"beauty","a":"새말길 139","j":"신현동 576-3번지 1층 102호","r":"새말길"},{"n":"수아하다 필라테스","c":"active","a":"새말길 114","j":"신현동 401-5번지 201호","r":"새말길"},{"n":"족발상식 광주신현점","c":"food","a":"새말길 61, 블루밍 1층 103호","j":"신현동 591-47번지 블루밍 1층 103호","r":"새말길"},{"n":"힐아트헤어","c":"beauty","a":"새말길 147-6, G1층 102호","j":"신현동 570-20번지 G1층 102호","r":"새말길"},{"n":"유이 미용실","c":"beauty","a":"새말길 105","j":"신현동 586-7번지 1층 102호","r":"새말길"},{"n":"도마초밥","c":"food","a":"새말길 24","j":"신현동 388번지 1층","r":"새말길"},{"n":"직구판매센터","c":"life","a":"새말길 174-9","j":"신현동 456-36번지 파인빌리지 302동 301호","r":"새말길"},{"n":"라이트라이프","c":"food","a":"새말길 245","j":"신현동 523-2번지 에이동 지1층 비03호 (타운앤)","r":"새말길"},{"n":"카페인신현리 팩토리","c":"cafe","a":"새말길 92","j":"신현동 390-3번지 1층일부 및 옥외호, 새말길90 옥외영업장","r":"새말길"},{"n":"바람더하기","c":"life","a":"새말길167번길 26","j":"신현동 560번지 A동 402호","r":"새말길"},{"n":"라망도르 (La main d'or)","c":"cafe","a":"새말길 161","j":"신현동 570-74번지 해오름타운 103동 103호","r":"새말길"},{"n":"엔앤엔","c":"life","a":"문형산길157번길 23-14","j":"신현동 135-51번지 햇빛마을 10동 201호","r":"문형산길"},{"n":"반하다그루밍","c":"beauty","a":"새말길 77","j":"신현동 590-4번지 그린뷰 B동 1층 103호","r":"새말길"},{"n":"수다쟁이 미용실","c":"beauty","a":"새말길 159","j":"신현동 570-75번지 103호","r":"새말길"},{"n":"코스마트","c":"mart","a":"문형산길47번길 76","j":"신현동 398-36번지","r":"문형산길"},{"n":"왕대박참숯마루","c":"food","a":"새말길 147-3","j":"신현동 570-9번지 1층","r":"새말길"},{"n":"데이지피부샵","c":"beauty","a":"새말길 61","j":"신현동 591-47번지 블루밍 102호","r":"새말길"},{"n":"철뚝집 신현리점","c":"food","a":"새말길 114","j":"신현동 401-5번지 1층 102호","r":"새말길"},{"n":"오로스커피로스터스","c":"cafe","a":"머루숯길 54","j":"신현동 650-1번지 다온빌딩 1층 101호","r":"머루숯길"},{"n":"헤어예다움","c":"beauty","a":"머루숯길 44","j":"신현동 655-12번지 한성5차 1층","r":"머루숯길"},{"n":"벨라펫싸롱","c":"pet","a":"새말길 101","j":"신현동 588-15번지 현대모닝사이드2차 상가 102,103호","r":"새말길"},{"n":"커피마노","c":"cafe","a":"새말길 102","j":"신현동 399-9번지 1층","r":"새말길"},{"n":"마노앤마노","c":"cafe","a":"문형산길 140-1","j":"신현동 148-9번지","r":"문형산길"},{"n":"올바른 정육점","c":"mart","a":"새말길 81-7","j":"신현동 590-28번지 갤럭시하우스 지층 2호","r":"새말길"},{"n":"그엄마의그딸소잉공방","c":"active","a":"새말길 200","j":"신현동 464-14번지 105동 지1층 B102호(라포레)","r":"새말길"},{"n":"맛담과일","c":"mart","a":"새말길 154","j":"신현동 450-15번지 (삼거리코너)","r":"새말길"},{"n":"헤어윤이나","c":"beauty","a":"새말길152번길 9-10","j":"신현동 448-4번지 1층","r":"새말길"},{"n":"브레드색","c":"cafe","a":"새말길 146-3","j":"신현동 407-1번지 1층","r":"새말길"},{"n":"아이스크림할인점(신현3리)","c":"cafe","a":"새말길 81-7","j":"신현동 590-28번지 갤럭시하우스 B동 03호","r":"새말길"},{"n":"오봉도시락 광주신현점","c":"food","a":"새말길 114","j":"신현동 401-5번지 101호","r":"새말길"},{"n":"마르멜로 스튜디오","c":"beauty","a":"새말길 139","j":"신현동 576-3번지 1층 106호 청솔2","r":"새말길"},{"n":"써니 펫 살롱","c":"pet","a":"문형산길 144","j":"신현동 148-10번지 104호","r":"문형산길"},{"n":"블랙베이","c":"food","a":"새말길 106","j":"신현동 393-9번지 힐사이드빌 1층 101호","r":"새말길"},{"n":"피터아트글래스","c":"life","a":"새말길 161","j":"신현동 570-74번지 해오름타운 103동 102호","r":"새말길"},{"n":"국밥집막내아들","c":"food","a":"새말길 138, 1층 102호","j":"신현동 405-10번지 1층 102호","r":"새말길"},{"n":"골프존파크신현강남300","c":"active","a":"문형산길47번길 76","j":"신현동 398-36번지 MK빌딩 4층 401호","r":"문형산길"},{"n":"강경해물칼국수","c":"food","a":"새말길 211-4, 1층","j":"신현동 532-1번지 1층","r":"새말길"},{"n":"악마 떡볶이 닭발","c":"food","a":"새말길 138","j":"신현동 405-10번지 105, 106호","r":"새말길"},{"n":"형제야채","c":"mart","a":"새말길 173","j":"신현동 568-5번지 레이나빌 201호","r":"새말길"},{"n":"오프 디멘션","c":"life","a":"새말길 105","j":"신현동 586-7번지 1층 104호","r":"새말길"},{"n":"화돌농장","c":"food","a":"새말길 45-1","j":"신현동 648-4번지 1층 102호","r":"새말길"},{"n":"하루영어","c":"active","a":"새말길 280-52","j":"신현동 477-94번지 루반타운 112동 301호","r":"새말길"},{"n":"한끼정","c":"food","a":"문형산길47번길 67","j":"신현동 397번지 1층","r":"문형산길"},{"n":"도그런살롱","c":"pet","a":"새말길 203-4","j":"신현동 538번지 1층 1호","r":"새말길"},{"n":"준이네포차","c":"food","a":"새말길 212","j":"신현동 535번지","r":"새말길"},{"n":"GS25 광주교헌점","c":"mart","a":"머루숯길 53","j":"신현동 651-5번지 1층","r":"머루숯길"},{"n":"마도로쓰","c":"food","a":"새말길 47","j":"신현동 647-1번지","r":"새말길"},{"n":"헤어맘","c":"beauty","a":"새말길 64-2","j":"신현동 389번지 1층 103호","r":"새말길"},{"n":"김부장네 뒷고기","c":"food","a":"새말길 24","j":"신현동 388번지 105호","r":"새말길"},{"n":"역전할머니맥주 오포신현점","c":"food","a":"새말길 45-1","j":"신현동 648-4번지 1층","r":"새말길"},{"n":"유정면가","c":"food","a":"새말길 95","j":"신현동 588-12번지 105호","r":"새말길"},{"n":"아이스캔디신현점","c":"cafe","a":"새말길 146","j":"신현동 407-2번지","r":"새말길"},{"n":"BHC 광주신현점","c":"food","a":"새말길 114","j":"신현동 401-5번지 3층 302호","r":"새말길"},{"n":"오늘도예쁘다","c":"beauty","a":"새말길 161","j":"신현동 570-74번지 해오름타운 103동 104호","r":"새말길"},{"n":"필라테스베네","c":"active","a":"새말길 64-2","j":"신현동 389번지 신현상가 302호 (3층)","r":"새말길"},{"n":"원더랩어학원","c":"active","a":"새말길167번길 13","j":"신현동 565-2번지 1동 1,2,3 층","r":"새말길"},{"n":"GS25 광주새말점","c":"mart","a":"새말길 163","j":"신현동 570-73번지 1층","r":"새말길"},{"n":"크린토피아 광주 오포신현 강남점","c":"life","a":"새말길 63","j":"신현동 591-45번지","r":"새말길"},{"n":"이모션블루 (emotion blue)","c":"life","a":"문형산길157번길 35","j":"신현동 421-9번지 그라뷰 101동 102호","r":"문형산길"},{"n":"이루다","c":"beauty","a":"새말길 107","j":"신현동 586-6번지 B동 1층 102호","r":"새말길"},{"n":"올바른정육점","c":"mart","a":"새말길 81-7","j":"신현동 590-28번지 갤럭시하우스 지하1층 2호","r":"새말길"},{"n":"브로우무이 (brow moooi)","c":"beauty","a":"문형산길 144","j":"신현동 148-10번지 1층 103호","r":"문형산길"},{"n":"착한정육점","c":"mart","a":"새말길 140","j":"신현동 405-1번지","r":"새말길"},{"n":"남대포소갈비살(광주신현점)","c":"food","a":"새말길 114, 101-1호","j":"신현동 401-5번지 101-1호","r":"새말길"},{"n":"헬로베트남쌀국수","c":"food","a":"새말길 61","j":"신현동 591-47번지 블루밍 101호","r":"새말길"},{"n":"갈비명장","c":"food","a":"새말길 41","j":"신현동 648-1번지","r":"새말길"},{"n":"도그런","c":"pet","a":"새말길 214-5","j":"신현동 466-1번지 1층","r":"새말길"},{"n":"광주화랑태권도장","c":"active","a":"문형산길47번길 67","j":"신현동 397번지 2층","r":"문형산길"},{"n":"태재갈비","c":"food","a":"새말길 95","j":"신현동 588-12번지 1층 107,108호","r":"새말길"},{"n":"떡대감","c":"cafe","a":"새말길 45-1","j":"신현동 648-4번지 1층 101호","r":"새말길"}]};
+const CAT = {}; DATA.cats.forEach(c => CAT[c.k] = c);
+const state = { q: '', cat: 'all', road: 'all' };
+const $ = s => document.querySelector(s);
+const esc = s => s.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const norm = s => (s || '').toLowerCase().replace(/[\s,.()·\-_/]/g, '');
+const PIN = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.1 7-11a7 7 0 1 0-14 0c0 4.9 7 11 7 11Z"/><circle cx="12" cy="10" r="2.6"/></svg>';
+const NAV = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m4 11 16-7-7 16-2-7-7-2Z"/></svg>';
+
+// 검색용 색인(상호명·도로명·지번·건물명)
+DATA.items.forEach(it => { it._s = norm(it.n + ' ' + it.a + ' ' + it.j); });
+DATA.items.sort((a, b) => a.n.localeCompare(b.n, 'ko'));
+
+function chip(label, n, key, value, pressed) {
+  return '<button class="chip" type="button" data-key="' + key + '" data-value="' + value + '" aria-pressed="' +
+    (pressed ? 'true' : 'false') + '">' + esc(label) + (n != null ? '<span class="n">' + n + '</span>' : '') + '</button>';
+}
+function renderFilters() {
+  const catHtml = chip('전체', DATA.total, 'cat', 'all', state.cat === 'all') +
+    DATA.cats.map(c => chip(c.label, c.n, 'cat', c.k, state.cat === c.k)).join('');
+  $('#catChips').innerHTML = catHtml;
+  const roadHtml = chip('도로 전체', DATA.total, 'road', 'all', state.road === 'all') +
+    DATA.roads.map(r => chip(r.label, r.n, 'road', r.k, state.road === r.k)).join('');
+  $('#roadChips').innerHTML = roadHtml;
+}
+
+function highlight(text, q) {
+  if (!q) return esc(text);
+  const nq = norm(q);
+  if (!nq) return esc(text);
+  // 간단 하이라이트: 원문 기준 토큰 일치
+  const tokens = q.trim().split(/\s+/).filter(Boolean).sort((a, b) => b.length - a.length);
+  let out = esc(text);
+  tokens.forEach(t => {
+    if (t.length < 1) return;
+    const safe = t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    out = out.replace(new RegExp('(' + safe + ')', 'gi'), '<span class="hit">$1</span>');
+  });
+  return out;
+}
+
+function filtered() {
+  const nq = norm(state.q);
+  return DATA.items.filter(it => {
+    if (state.cat !== 'all' && it.c !== state.cat) return false;
+    if (state.road !== 'all' && it.r !== state.road) return false;
+    if (nq && it._s.indexOf(nq) === -1) return false;
+    return true;
+  });
+}
+
+function render() {
+  const list = filtered();
+  const q = state.q.trim();
+  $('#list').innerHTML = list.map(it => {
+    const c = CAT[it.c];
+    const target = encodeURIComponent(it.n + ' ' + it.a.replace(/\s*\(.*?\)\s*$/, ''));
+    return '<article class="card">' +
+      '<div class="card-top"><h2>' + highlight(it.n, q) + '</h2>' +
+      '<span class="badge" style="color:' + c.fg + ';background:' + c.bg + '">' + esc(c.label) + '</span></div>' +
+      '<div class="addr">' +
+        '<div class="road">' + PIN + '<span>' + highlight(it.a, q) + '</span></div>' +
+        (it.j ? '<div class="jibun">지번 ' + highlight(it.j, q) + '</div>' : '') +
+      '</div>' +
+      '<div class="actions">' +
+        '<a class="mapbtn kakao" href="https://map.kakao.com/link/search/' + target + '" target="_blank" rel="noopener">' + NAV + '카카오맵</a>' +
+        '<a class="mapbtn naver" href="https://map.naver.com/p/search/' + target + '" target="_blank" rel="noopener">' + NAV + '네이버지도</a>' +
+      '</div></article>';
+  }).join('');
+
+  const catLabel = state.cat === 'all' ? '전체 업종' : CAT[state.cat].label;
+  const roadLabel = state.road === 'all' ? '도로 전체' : state.road;
+  $('#resultText').innerHTML = q
+    ? '‘' + esc(q) + '’ 검색 결과 <b>' + list.length + '</b>곳 <span style="color:#8a8078">· ' + esc(catLabel) + ' · ' + esc(roadLabel) + '</span>'
+    : '<b>' + list.length + '</b>곳 <span style="color:#8a8078">· ' + esc(catLabel) + ' · ' + esc(roadLabel) + '</span>';
+  $('#empty').hidden = list.length > 0;
+  $('#clearQ').classList.toggle('on', q.length > 0);
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.chip');
+  if (!b) return;
+  state[b.dataset.key] = b.dataset.value;
+  document.querySelectorAll('.chip[data-key="' + b.dataset.key + '"]').forEach(el => {
+    el.setAttribute('aria-pressed', el === b ? 'true' : 'false');
+  });
+  render();
+  const sc = document.querySelector('.controls');
+  if (sc && window.scrollY > sc.offsetTop) window.scrollTo({ top: sc.offsetTop, behavior: 'smooth' });
+});
+
+let t;
+$('#q').addEventListener('input', e => {
+  clearTimeout(t);
+  const v = e.target.value;
+  t = setTimeout(() => { state.q = v; render(); }, 90);
+});
+$('#q').addEventListener('search', e => { state.q = e.target.value; render(); });
+$('#clearQ').addEventListener('click', () => { $('#q').value = ''; state.q = ''; render(); $('#q').focus(); });
+$('#reset').addEventListener('click', () => {
+  state.q = ''; state.cat = 'all'; state.road = 'all';
+  $('#q').value = ''; renderFilters(); render();
+});
+
+function toast(msg) {
+  const el = $('#toast');
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 2200);
+}
+$('#share').addEventListener('click', async () => {
+  const url = location.href;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: '신현상인회 통큰세일 참여업체 찾기', text: '우리 동네 통큰세일 참여 매장 179곳', url });
+      return;
+    }
+    throw new Error('no-share');
+  } catch (err) {
+    if (err && err.name === 'AbortError') return;
+    try {
+      await navigator.clipboard.writeText(url);
+      toast('주소를 복사했어요. 붙여넣기 해 주세요.');
+    } catch (e2) {
+      window.prompt('아래 주소를 복사해 주세요', url);
+    }
+  }
+});
+
+window.addEventListener('scroll', () => {
+  $('#top').classList.toggle('on', window.scrollY > 700);
+}, { passive: true });
+$('#top').addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+renderFilters();
+render();
+</script>
+</body>
+</html>
