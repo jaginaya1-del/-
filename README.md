@@ -80,3 +80,20 @@ python3 build_single.py     # dist/index.html (한 파일 배포본) 다시 만�
 - 토스 카드는 `url`(쉐어링크)이 있으면 카드 전체와 `토스쇼핑 보러가기 →` 버튼이 그 링크로 열립니다. `url` 이 없는 예전 항목은 `토스 앱에서 검색 · 이름 복사` 버튼으로 상품명을 복사합니다.
 - 토스 상품 이미지는 쉐어링크의 og:image 를 받아 640px JPEG 로 `img/` 에 저장해 씁니다(원본이 1~5MB 라 그대로 쓰면 느립니다).
 - 수수료 고지(쿠팡 파트너스 + 토스쇼핑 쉐어링크)는 **페이지 맨 위 고정 바**(`index.html` 의 `.top-notice`)에 스크롤 없이 바로 보이게 두었습니다. 문구는 `data.json` 의 `site.partnersNotice` 를 따르고, 푸터에는 중복 표기하지 않습니다.
+
+## `hot-deal/` — 쿠팡 인플루언서 스토어프론트 핫딜 페이지
+
+`hot-deal/index.html` 은 쿠팡 인플루언서 스토어프론트(`influencers.coupang.com/s/hot_deal`)에 올린
+핫딜 상품을 **성은 님 본인 쿠팡 파트너스 링크**로 바꿔 모아 둔 페이지입니다. data.json 과 무관한 단독 페이지예요.
+
+- 주소: https://jaginaya1-del.github.io/-/hot-deal/
+- 구성: `바로 이 상품 👀`(1) · `🔥🔥 오늘의 핫딜 🔥🔥`(5) · `🔥🔥 12/4 핫딜 🔥🔥`(7) — 총 13장 카드
+- 썸네일은 `hot-deal/images/` 에 400×400 JPEG(PNG)로 저장 (외부 URL 깨짐 방지)
+- 갱신 방법
+  1. 스토어프론트 페이지에서 상품명·가격·이미지 확인 후 `hot-deal/images/` 에 썸네일 저장
+     (`…thumbnails/remote/212x212ex/…` → `400x400ex` 로 바꾸면 고해상도)
+  2. 쿠팡 파트너스 → 링크 생성 → 간편 링크 만들기에
+     `https://www.coupang.com/vp/products/{productId}?itemId={itemId}&vendorItemId={vendorItemId}` 붙여 `link.coupang.com/a/…` 생성
+  3. `hot-deal/index.html` 의 카드 `href`·이미지·가격·할인율 수정 (푸터 업데이트 날짜도 함께)
+  4. `git push origin main` 후 `./deploy_pages.sh` (DIRS 에 `hot-deal` 포함됨)
+- 품절 상품은 카드에 `<span class="badge soldout">일시품절</span>` 과 `cta alt` 버튼으로 표시합니다.
