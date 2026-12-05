@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#8a2f1c">
+<title>라망도르 오늘의 핫딜 | 쿠팡 핫딜 모음</title>
+<meta name="description" content="쿠팡에서 지금 뜨는 핫딜 상품을 한 곳에 모았습니다. 12월 4~5일 핫딜 13종, 카드만 누르면 쿠팡으로 바로 이동합니다.">
+<meta property="og:title" content="라망도르 오늘의 핫딜 | 쿠팡 핫딜 모음">
+<meta property="og:description" content="12/4~12/5 쿠팡 핫딜 13종을 한 페이지에 모았어요. 카드를 누르면 쿠팡으로 이동합니다.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#241f1c; --ink-2:#5b534d; --ink-3:#8f857c;
+  --paper:#fffaf4; --card:#ffffff; --line:#efe4d7;
+  --brand:#8a2f1c; --brand-2:#c0472a; --gold:#f0b429; --coupang:#f0452d;
+  --radius:18px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+  font-family:"Noto Sans KR",Pretendard,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:var(--paper);color:var(--ink);line-height:1.45;-webkit-text-size-adjust:100%;padding-bottom:40px}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+
+/* 공정위 안내 */
+.notice{
+  background:#2f2724;color:#ffe9d8;font-size:11.5px;line-height:1.5;
+  padding:9px 16px;text-align:center;letter-spacing:-.01em;
+}
+.notice b{color:#ffcf8f;font-weight:700}
+
+/* 헤더 */
+.hero{
+  background:linear-gradient(150deg,#7d2a19 0%,#a83a20 55%,#d1622f 100%);
+  color:#fff;padding:22px 18px 26px;position:relative;overflow:hidden;
+}
+.hero::after{
+  content:"";position:absolute;right:-70px;top:-80px;width:230px;height:230px;border-radius:50%;
+  background:radial-gradient(circle at 30% 30%,rgba(255,214,150,.42),rgba(255,214,150,0) 70%);
+}
+.hero-in{max-width:1000px;margin:0 auto;position:relative;z-index:1}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.eyebrow{
+  display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.04em;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);
+  padding:4px 10px;border-radius:999px;margin:0 0 10px;
+}
+.hero h1{margin:0;font-size:25px;line-height:1.25;font-weight:900;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;color:#ffd89a}
+.hero p.sub{margin:8px 0 0;font-size:12.5px;color:#ffe3ce}
+.share-btn{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.36);color:#fff;
+  padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:700;
+}
+.share-btn:active{transform:scale(.97)}
+.stats{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:11px;padding:6px 11px;font-size:11.5px}
+.stat b{font-size:14px;font-weight:900;color:#ffd89a;margin-right:2px}
+
+/* 본문 */
+.wrap{max-width:1000px;margin:0 auto;padding:0 14px}
+.sec{margin-top:26px}
+.sec-head{display:flex;align-items:baseline;gap:8px;padding:0 2px 10px}
+.sec-head h2{margin:0;font-size:18px;font-weight:900;letter-spacing:-.03em}
+.sec-head .cnt{font-size:11.5px;color:var(--ink-3);font-weight:700}
+.sec-head .bar{flex:1;height:1px;background:var(--line)}
+
+/* 카드 그리드 */
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}}
+@media(min-width:900px){.grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
+
+.card{
+  display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(60,40,30,.05);
+  transition:transform .15s ease,box-shadow .15s ease;position:relative;
+}
+.card:active{transform:scale(.985)}
+.card:hover{box-shadow:0 6px 18px rgba(90,50,30,.12)}
+.thumb{position:relative;aspect-ratio:1/1;background:#f7f2ea}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.badge{
+  position:absolute;left:8px;top:8px;background:var(--coupang);color:#fff;
+  font-size:10.5px;font-weight:900;padding:3px 7px;border-radius:7px;letter-spacing:-.02em;
+  box-shadow:0 2px 6px rgba(240,69,45,.35);
+}
+.badge.soldout{background:#6d625b;box-shadow:none}
+.badge.rank{background:#fff;color:var(--brand);border:1px solid var(--line);box-shadow:none}
+.card-body{padding:10px 11px 12px;display:flex;flex-direction:column;gap:7px;flex:1}
+.brand{font-size:10.5px;color:var(--ink-3);font-weight:700;letter-spacing:-.01em}
+.title{
+  font-size:12.5px;font-weight:700;line-height:1.35;letter-spacing:-.03em;color:var(--ink);
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;
+}
+.price-row{display:flex;align-items:baseline;gap:5px;margin-top:auto}
+.rate{color:var(--coupang);font-size:13px;font-weight:900}
+.price{font-size:15.5px;font-weight:900;letter-spacing:-.03em}
+.won{font-size:12px;font-weight:700;margin-left:1px}
+.origin{font-size:11px;color:var(--ink-3);text-decoration:line-through}
+.cta{
+  margin-top:6px;display:block;text-align:center;border-radius:10px;padding:8px 6px;
+  background:var(--coupang);color:#fff;font-size:12px;font-weight:800;letter-spacing:-.02em;
+}
+.cta.alt{background:#fff0ec;color:var(--coupang);border:1px solid #ffd6cc}
+
+/* 바로 이 상품 (피처드) */
+.featured{
+  display:grid;grid-template-columns:120px 1fr;gap:14px;background:var(--card);
+  border:1px solid var(--line);border-radius:20px;padding:14px;
+  box-shadow:0 4px 16px rgba(120,60,30,.08);
+}
+@media(min-width:620px){.featured{grid-template-columns:200px 1fr;gap:20px;padding:18px}}
+.featured .thumb{border-radius:14px;aspect-ratio:1/1}
+.featured .title{font-size:15px;-webkit-line-clamp:3;min-height:0}
+.featured .price{font-size:21px}
+.featured .cta{padding:11px 8px;font-size:13.5px}
+.featured .tag{
+  display:inline-block;font-size:10.5px;font-weight:900;color:#fff;background:var(--brand);
+  padding:3px 8px;border-radius:999px;margin-bottom:6px;
+}
+
+/* 푸터 */
+.foot{max-width:1000px;margin:34px auto 0;padding:18px 16px 0;border-top:1px solid var(--line);color:var(--ink-3);font-size:11.5px;line-height:1.7}
+.foot b{color:var(--ink-2)}
+.foot .dis{background:#fff;border:1px solid var(--line);border-radius:12px;padding:11px 13px;margin-bottom:12px}
+.top-btn{
+  display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:8px 13px;border-radius:999px;
+  border:1px solid var(--line);background:#fff;font-size:12px;font-weight:700;color:var(--ink-2);
+}
+.toast{
+  position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translate(-50%,10px);
+  background:#2f2724;color:#fff;font-size:12.5px;padding:9px 16px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div class="notice">
+  이 포스팅은 <b>쿠팡 파트너스 활동</b>의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
+</div>
+
+<header class="hero">
+  <div class="hero-in">
+    <div class="hero-top">
+      <div>
+        <span class="eyebrow">COUPANG PARTNERS · HOT DEAL</span>
+        <h1>오늘의 <em>핫딜</em> 모음</h1>
+        <p class="sub">쿠팡에서 지금 뜨는 상품만 골라 담았어요. 카드를 누르면 쿠팡으로 바로 갑니다.</p>
+      </div>
+      <button class="share-btn" id="shareBtn" type="button" aria-label="페이지 공유하기">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-4"/></svg>
+        공유
+      </button>
+    </div>
+    <div class="stats">
+      <span class="stat"><b>13</b>개 상품</span>
+      <span class="stat"><b>12/4 – 12/5</b> 업데이트</span>
+      <span class="stat"><b>무료배송</b> 로켓배송 다수</span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 바로 이 상품 -->
+  <section class="sec" id="pick">
+    <div class="sec-head">
+      <h2>바로 이 상품 👀</h2>
+      <span class="cnt">1</span>
+      <span class="bar"></span>
+    </div>
+    <a class="featured" href="https://link.coupang.com/a/jev0FwnzqK" target="_blank" rel="noopener noreferrer sponsored">
+      <div class="thumb">
+        <img src="images/choco.jpg" alt="롯데웰푸드 칸쵸 초코" loading="lazy" width="400" height="400" onerror="this.closest('.thumb').classList.add('noimg')">
+        <span class="badge">오늘의 픽</span>
+      </div>
+      <div class="card-body">
+        <span class="tag">라망도르 추천</span>
+        <span class="brand">롯데제과</span>
+        <span class="title">롯데웰푸드 칸쵸 초코</span>
+        <span class="price-row">
+          <span class="price">9,700<span class="won">원</span></span>
+        </span>
+        <span class="cta">쿠팡에서 보기 →</span>
+      </div>
+    </a>
+  </section>
+
+  <!-- 오늘의 핫딜 -->
+  <section class="sec" id="today">
+    <div class="sec-head">
+      <h2>🔥🔥 오늘의 핫딜 🔥🔥</h2>
+      <span class="cnt">5</span>
+      <span class="bar"></span>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="https://link.coupang.com/a/jewkvb62y4" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="thumb">
+          <img src="images/coke.jpg" alt="코카콜라 제로 무라벨" loading="lazy" width="400" height="400">
+          <span class="badge">31%</span>
+        </div>
+        <div class="card-body">
+          <span class="brand">코카콜라</span>
+          <span class="title">코카콜라 제로 무라벨</span>
+          <span class="price-row">
+            <span class="rate">31%</span>
+            <span class="price">19,560<span class="won">원</span></span>
+          </span>
+          <span class="origin">28,600원</span>
+          <span class="cta">쿠팡에서 보기</span>
+        </div>
+      </a>
+
+      <a class="card" href="https://link.coupang.com/a/jev0FwnzqK" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="thumb">
+          <img src="images/choco.jpg" alt="롯데웰푸드 칸쵸 초코" loading="lazy" width="400" height="400">
+        </div>
+        <div class="card-body">
+          <span class="brand">롯데제과</span>
+          <span class="title">롯데웰푸드 칸쵸 초코</span>
+          <span class="price-row">
+            <span class="price">9,700<span class="won">원</span></span>
+          </span>
+          <span class="cta">쿠팡에서 보기</span>
+        </div>
+      </a>
+
+      <a class="card" href="https://link.coupang.com/a/jewlnuUJZQ" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="thumb">
+          <img src="images/yukgaejang.jpg" alt="육개장 사발면 86g" loading="lazy" width="400" height="400">
+        </div>
+        <div class="card-body">
+          <span class="brand">육개장</span>
+          <span class="title">육개장 사발면 86g</span>
+          <span class="price-row">
+            <span class="price">10,360<span class="won">원</span></span>
+          </span>
+          <span class="cta">쿠팡에서 보기</span>
+        </div>
+      </a>
+
+      <a class="card" href="https://link.coupang.com/a/jewl4dgdzM" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="thumb">
+          <img src="images/bae.jpg" alt="갈아만든배" loading="lazy" width="400" height="400">
+          <span class="badge">28%</span>
+        </div>
+        <div class="card-body">
+          <span class="brand">해태htb</span>
+          <span class="title">갈아만든배</span>
+          <span class="price-row">
+            <span class="rate">28%</span>
+            <span class="price">12,010<span class="won">원</span></span>
+          </span>
+          <span class="origin">16,800원</span>
+          <span class="cta">쿠팡에서 보기</span>
+        </div>
+      </a>
+
+      <a class="card" href="https://link.coupang.com/a/jewm04bIE8" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="thumb">
+          <img src="images/soymilk.jpg" alt="연세두유 무가당 고칼슘 검은콩" loading="lazy" width="400" height="400">
+        </div>
+        <div class="card-body">
+          <span class="brand">연세두유</span>
+          <span class="title">연세두유 무가당 고칼슘 검은콩</span>
+          <span class="price-row">
+            <span class="price">10,900<span class="won">원</span></span>
+          </span>
+          <span class="cta">쿠팡에서 보기</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <!-- 12/4 핫딜 -->
+  <section class="sec" id="prev">
+    <div class="sec-head">
+      <h2>🔥🔥 12/4 핫딜 🔥🔥</h2>
+      <span class="cnt">7</span>
+      <span class="bar"></span>
+    </div>
+    <div class="grid">
+
+      <a class="card" href="https://link.coupang.com/a/jewnZEHb2W" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="thumb">
+          <img src="images/tray.jpg" alt="모던하우스 L 따뜻한 크리스마스 간식 트레이 세트" loading="lazy" width="400" height="400">
+          <span class="badge soldout">일시품절</span>
+        </div>
+        <div class="card-body">
+          <span class="brand">모던하우스</span>
+          <span class="title">모던하우스 L 따뜻한 크리스마스 간식 트레이 세트</span>
+          <span class="price-row">
+            <span class="rate">47%</span>
+            <span class="price">4,120<span class="won">원</span></span>
+          </span>
+          <span class="origin">7,900원</span>
+          <span class="cta alt">재입고 알림 보기</span>
+        </div>
+      </a>
+
+      <a class="card" href="https://link.coupang.com/a/jewoKDNuay" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="thumb">
+          <img src="images/kongmul.jpg" alt="맑은물에 특등급 국산콩 콩물" loading="lazy" width="400" height="400">
+        </div>
+        <div class="card-body">
+          <span class="brand">맑은물에</span>
+          <span class="title">맑은물에 특등급 국산콩 콩물</span>
+          <span class="price-row">
+            <span class="price">5,220<span class="won">원</span></span>
+          </span>
+          <span class="cta">쿠팡에서 보기</span>
+        </div>
+      </a>
+
+      <a class="card" href="https://link.coupang.com/a/jewpXNwzrE" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="thumb">
+          <img src="images/gomtang.jpg" alt="풀무원 진한사골곰탕" loading="lazy" width="400" height="400">
+          <span class="badge">50%</span>
+        </div>
+        <div class="card-body">
+          <span class="brand">풀무원</span>
+          <span class="title">풀무원 진한사골곰탕</span>
+          <span class="price-row">
+            <span class="rate">50%</span>
+            <span class="price">3,960<span class="won">원</span></span>
+          </span>
+          <span class="origin">7,920원</span>
+          <span class="cta">쿠팡에서 보기</span>
+        </div>
+      </a>
+
+      <a class="card" href="https://link.coupang.com/a/jewrhMLaM0" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="thumb">
+          <img src="images/mandu.jpg" alt="풀무원 얄피꽉찬 쌀 물만두" loading="lazy" width="400" height="400">
+          <span class="badge">50%</span>
+        </div>
+        <div class="card-body">
+          <span class="brand">풀무원</span>
+          <span class="title">풀무원 얄피꽉찬 쌀 물만두 (냉동)</span>
+          <span class="price-row">
+            <span class="rate">50%</span>
+            <span class="price">11,980<span class="won">원</span></span>
+          </span>
+          <span class="origin">23,960원</span>
+          <span class="cta">쿠팡에서 보기</span>
+        </div>
+      </a>
+
+      <a class="card" href="https://link.coupang.com/a/jewsiR4WpU" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="thumb">
+          <img src="images/hotdog.jpg" alt="풀무원 모짜렐라 핫도그" loading="lazy" width="400" height="400">
+          <span class="badge">38%</span>
+        </div>
+        <div class="card-body">
+          <span class="brand">풀무원</span>
+          <span class="title">풀무원 모짜렐라 핫도그 (냉동)</span>
+          <span class="price-row">
+            <span class="rate">38%</span>
+            <span class="price">10,100<span class="won">원</span></span>
+          </span>
+          <span class="origin">16,440원</span>
+          <span class="cta">쿠팡에서 보기</span>
+        </div>
+      </a>
+
+      <a class="card" href="https://link.coupang.com/a/jews9Zzctw" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="thumb">
+          <img src="images/pocari.jpg" alt="포카리스웨트 무라벨" loading="lazy" width="400" height="400">
+        </div>
+        <div class="card-body">
+          <span class="brand">포카리스웨트</span>
+          <span class="title">포카리스웨트 무라벨</span>
+          <span class="price-row">
+            <span class="price">30,800<span class="won">원</span></span>
+          </span>
+          <span class="cta">쿠팡에서 보기</span>
+        </div>
+      </a>
+
+      <a class="card" href="https://link.coupang.com/a/jewtUmcqTQ" target="_blank" rel="noopener noreferrer sponsored">
+        <div class="thumb">
+          <img src="images/innisfree.jpg" alt="이니스프리 그린티 세라마이드 밀크 크림 4종 세트" loading="lazy" width="400" height="400">
+          <span class="badge">39%</span>
+        </div>
+        <div class="card-body">
+          <span class="brand">이니스프리</span>
+          <span class="title">이니스프리 그린티 세라마이드 밀크 크림 4종 세트</span>
+          <span class="price-row">
+            <span class="rate">39%</span>
+            <span class="price">25,600<span class="won">원</span></span>
+          </span>
+          <span class="origin">42,000원</span>
+          <span class="cta">쿠팡에서 보기</span>
+        </div>
+      </a>
+
+    </div>
+  </section>
+
+  <footer class="foot">
+    <div class="dis">
+      <b>이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.</b><br>
+      상품 가격과 재고·배송 조건은 쿠팡에서 실시간으로 바뀔 수 있어요. 결제 전 쿠팡 상품 페이지에서 꼭 확인해 주세요.
+    </div>
+    <div>라망도르 · 2026년 12월 5일 업데이트</div>
+    <a class="top-btn" href="#pick">↑ 맨 위로</a>
+  </footer>
+
+</main>
+
+<div class="toast" id="toast">링크를 복사했어요</div>
+
+<script>
+(function(){
+  var btn = document.getElementById('shareBtn');
+  var toast = document.getElementById('toast');
+  function showToast(msg){
+    toast.textContent = msg;
+    toast.classList.add('on');
+    setTimeout(function(){ toast.classList.remove('on'); }, 1800);
+  }
+  btn.addEventListener('click', function(){
+    var url = location.href;
+    var data = { title: '라망도르 오늘의 핫딜', text: '쿠팡 핫딜 13종 모음', url: url };
+    if (navigator.share) {
+      navigator.share(data).catch(function(){});
+      return;
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function(){ showToast('링크를 복사했어요'); },
+        function(){ showToast(url); });
+      return;
+    }
+    showToast(url);
+  });
+})();
+</script>
+</body>
+</html>
