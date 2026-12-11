@@ -172,7 +172,14 @@
       var meta = res[0], all = res[1];
       var open = !!(meta && meta.siteOpen === true);
       var pub = all.filter(function (a) { return a.status === 'published'; }).sort(B.byDateDesc);
-      if (!open || !pub.length) return;   // 창간 준비 지면(index.html) 그대로
+      if (!open || !pub.length) {
+        // 창간 준비 지면(index.html) 그대로 두되, 검색어가 있으면 안내
+        if (state.q) {
+          var rt = $('#ribbonText');
+          if (rt) rt.innerHTML = '‘<b>' + esc(state.q) + '</b>’ 검색은 창간 준비 중에는 이용하실 수 없습니다. 등록 완료 후 다시 시도해 주세요.';
+        }
+        return;
+      }
 
       var list = pub.filter(function (a) {
         if (state.cat !== 'all' && a.category !== state.cat) return false;
