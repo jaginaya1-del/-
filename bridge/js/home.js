@@ -1,5 +1,5 @@
 /* =========================================================
-   더 브릿지 — 홈 화면
+   더 브릿지 — 홈 지면 (종이신문 레이아웃)
    ========================================================= */
 (function () {
   'use strict';
@@ -7,188 +7,165 @@
   var $ = B.$, esc = B.esc;
 
   var params = new URLSearchParams(location.search);
-  var state = {
-    cat: params.get('cat') || 'all',
-    q: (params.get('q') || '').trim()
-  };
+  var state = { cat: params.get('cat') || 'all', q: (params.get('q') || '').trim() };
 
   B.paintNav(state.cat);
 
-  /* ---------- 검색 ---------- */
   var sf = $('#searchForm');
-  if (sf) {
-    sf.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var v = ($('#searchInput').value || '').trim();
-      var u = new URLSearchParams();
-      if (v) u.set('q', v);
-      if (state.cat !== 'all') u.set('cat', state.cat);
-      location.search = u.toString();
-    });
-  }
-  if (state.q) { var si = $('#searchInput'); if (si) si.value = state.q; }
+  if (sf) sf.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var v = ($('#searchInput').value || '').trim();
+    var u = new URLSearchParams();
+    if (v) u.set('q', v);
+    if (state.cat !== 'all') u.set('cat', state.cat);
+    location.search = u.toString();
+  });
 
-  /* ---------- 편집 예시 (창간 준비 화면) ---------- */
-  function phMark() { return '<span class="ph-mark">편집 예시</span>'; }
+  var si = $('#searchInput');
+  if (si && state.q) si.value = state.q;
 
-  function sampleFeed() {
-    return '' +
-    '<section class="sec">' +
-      '<div class="sec-head"><h2>톱 헤드라인</h2><span class="en">Top Story</span>' +
-        '<span class="more">등록 완료 후 이 자리에 실제 기사가 실립니다</span></div>' +
-      '<div class="hero-grid">' +
-        '<div class="cell main"><div class="ph">' + phMark() +
-          '<div class="ph-img"></div>' +
-          '<div class="ph-body">' +
-            '<span class="ph-cat">지역 · 사회</span>' +
-            '<p class="ph-title">창간과 함께, 이 자리에 지역의 첫 번째 소식이 들어갑니다</p>' +
-            '<p class="ph-desc">취재한 기사의 대표 사진과 제목, 리드 문장이 이 위치에 표시됩니다.</p>' +
-          '</div>' +
-        '</div></div>' +
-        '<div class="cell sub"><div class="ph">' + phMark() +
-          '<div class="ph-img"></div>' +
-          '<div class="ph-body">' +
-            '<span class="ph-cat">경제 · 상권</span>' +
-            '<p class="ph-title">동네 상권의 오늘을 기록합니다</p>' +
-            '<p class="ph-desc">주요 소식 두 번째 기사 자리입니다.</p>' +
-          '</div>' +
-        '</div></div>' +
-      '</div>' +
-    '</section>' +
+  /* ---------- helpers ---------- */
+  var CAT_EN = { local:'Local', economy:'Business', culture:'Lifestyle', people:'People', opinion:'Opinion' };
+  function catEn(k) { return CAT_EN[k] || 'The Bridge'; }
 
-    '<section class="sec">' +
-      '<div class="sec-head"><h2>주요 소식</h2><span class="en">Headlines</span>' +
-        '<span class="more">4건의 주요 기사 자리</span></div>' +
-      '<div class="grid4">' +
-        gridPh('문화 · 라이프', '동네의 문화와 일상을 다룹니다') +
-        gridPh('피플 · 인터뷰', '만나고 싶은 사람을 만납니다') +
-        gridPh('오피니언', '지역의 목소리를 싣습니다') +
-        gridPh('지역 · 사회', '현장에서 직접 확인합니다') +
-      '</div>' +
-    '</section>' +
-
-    '<section class="sec">' +
-      '<div class="sec-head"><h2>최신 기사</h2><span class="en">Latest</span>' +
-        '<span class="more">발행일 최신순으로 표시됩니다</span></div>' +
-      '<div class="list-rule">' +
-        listPh('지역 · 사회', '학교 앞 통학로, 아이들의 하굣길은 안전할까', '12. 10') +
-        listPh('경제 · 상권', '골목 상권의 겨울, 작은 가게들의 준비', '12. 09') +
-        listPh('피플 · 인터뷰', '장인의 손끝에서 시작된 이야기', '12. 08') +
-        listPh('오피니언', '동네 언론이 필요한 이유에 대하여', '12. 07') +
-      '</div>' +
-    '</section>';
+  function firstParas(text, n) {
+    var parts = String(text || '').split(/\n\s*\n/).filter(function (x) { return x.trim() && !/^#/.test(x); });
+    return parts.slice(0, n || 2).map(function (p) { return '<p>' + esc(p.replace(/^[>\-]\s*/, '')) + '</p>'; }).join('');
   }
 
-  function gridPh(cat, title) {
-    return '<div class="ph">' + phMark() +
-      '<div class="ph-img"></div>' +
-      '<div class="ph-body"><span class="ph-cat">' + cat + '</span>' +
-      '<p class="ph-title">' + title + '</p></div></div>';
-  }
-  function listPh(cat, title, date) {
-    return '<div class="li-item">' +
-      '<div class="li-text"><span class="li-cat">' + cat + '</span>' +
-      '<h3>' + title + '</h3><p>기사가 발행되면 이 자리에 리드 문장이 표시됩니다.</p></div>' +
-      '<div class="li-date">' + date + '</div>' +
-      '</div>';
+  function photoFrame(a, cls, ratio) {
+    if (a.image) {
+      return '<figure class="' + cls + '"><div class="ph-frame"><img src="' + esc(a.image) + '" alt="' + esc(a.title) + '">' +
+        '</div>' + (a.imageCaption ? '<figcaption><b>Photo</b>' + esc(a.imageCaption) + '</figcaption>' : '') + '</figure>';
+    }
+    return '<figure class="' + cls + '"><div class="ph-frame">' +
+      '<div style="aspect-ratio:' + ratio + ';display:flex;align-items:center;justify-content:center;background:var(--paper-deep)">' +
+      '<span style="font-family:var(--display);font-size:10px;letter-spacing:.4em;color:var(--faint)">THE BRIDGE</span></div></div></figure>';
   }
 
-  /* ---------- 실제 기사 ---------- */
-  function cardHTML(a) {
-    return '<a class="card" href="article.html?id=' + encodeURIComponent(a.id) + '">' +
-      B.thumbHTML(a, 'c-img') +
-      '<div class="c-body">' +
-        '<span class="c-cat">' + esc(B.catLabel(a.category)) + '</span>' +
-        '<h3>' + esc(a.title) + '</h3>' +
-        (a.subtitle || a.body ? '<p>' + esc(B.strip(a.subtitle || a.body, 90)) + '</p>' : '') +
-      '</div>' +
-    '</a>';
-  }
+  function pageNo(n) { return 'Page ' + (n < 10 ? '0' + n : n); }
 
-  function featureHTML(a) {
-    return '<a class="feature" href="article.html?id=' + encodeURIComponent(a.id) + '">' +
-      B.thumbHTML(a, 'f-img') +
-      '<div class="f-body">' +
-        '<div class="f-cat">' + esc(B.catLabel(a.category)) + '</div>' +
-        '<h2>' + esc(a.title) + '</h2>' +
-        (a.subtitle || a.body ? '<p class="f-desc">' + esc(B.strip(a.subtitle || a.body, 160)) + '</p>' : '') +
-        '<div class="f-meta"><span>' + esc(a.author || '더 브릿지') + '</span><span>' +
-          esc(B.fmtDate(a.publishedAt || a.createdAt)) + '</span></div>' +
-      '</div>' +
-    '</a>';
-  }
-
-  function listItemHTML(a) {
-    return '<a class="li-item" href="article.html?id=' + encodeURIComponent(a.id) + '">' +
-      '<div class="li-text"><span class="li-cat">' + esc(B.catLabel(a.category)) + '</span>' +
-      '<h3>' + esc(a.title) + '</h3>' +
-      (a.subtitle || a.body ? '<p>' + esc(B.strip(a.subtitle || a.body, 110)) + '</p>' : '') +
-      '</div>' +
-      (a.image ? '<div class="li-thumb"><img src="' + esc(a.image) + '" alt="" loading="lazy"></div>' : '') +
-      '<div class="li-date">' + esc(B.fmtDate(a.publishedAt || a.createdAt)) + '</div>' +
-    '</a>';
-  }
-
-  function liveFeed(list) {
+  /* ---------- live 렌더 ---------- */
+  function liveMarkup(meta, list) {
     if (!list.length) {
-      return '<div class="empty-note"><span class="en">NO ARTICLE</span>' +
-        '<h2>해당하는 기사가 아직 없습니다</h2>' +
-        '<p>다른 카테고리를 선택하시거나 검색어를 바꿔 보세요.</p>' +
-        '<p style="margin-top:18px"><a class="btn ghost sm" href="index.html">전체 기사 보기</a></p></div>';
+      return '<div class="empty-note"><span class="en">No Article</span>' +
+        '<h2>해당하는 기사가 아직 없습니다</h2><p>다른 카테고리를 선택하시거나 검색어를 바꿔 보세요.</p>' +
+        '<p style="margin-top:20px"><a class="btn ghost sm" href="index.html">전체 기사 보기</a></p></div>';
     }
-    var head = '', rest = list.slice(), out = '';
 
-    if (!state.q) {
-      var f = rest.shift();
-      head += '<div style="margin-bottom:44px">' + featureHTML(f) + '</div>';
-    }
-    if (rest.length) {
-      var g = rest.slice(0, 4); rest = rest.slice(4);
-      if (g.length) {
-        head += '<section class="sec" style="margin-top:0">' +
-          '<div class="sec-head"><h2>주요 소식</h2><span class="en">Headlines</span></div>' +
-          '<div class="grid4">' + g.map(function (a) { return '<div>' + cardHTML(a) + '</div>'; }).join('') + '</div>' +
-          '</section>';
+    var feature = list[0];
+    var tops = list.slice(1, 4);
+    var used = 4;
+
+    // 아래 3단: 지역·경제 / 문화·사람 순으로 고르기
+    function pick(keys) {
+      for (var i = used; i < list.length; i++) {
+        if (keys.indexOf(list[i].category) >= 0) { used = i + 1; return list[i]; }
       }
+      return null;
     }
+    var b1 = pick(['local', 'economy']) || list[4] || null;
+    var b2 = pick(['culture', 'people', 'opinion']) || null;
+    var rest = list.filter(function (a) {
+      return a.id !== feature.id &&
+        (!b1 || a.id !== b1.id) && (!b2 || a.id !== b2.id) &&
+        tops.every(function (t) { return t.id !== a.id; });
+    });
+
+    var h = '<section class="lead-grid">';
+
+    /* 좌: 리드 */
+    h += '<article class="lead">' +
+      '<div class="lead-kicker"><i></i>' + esc(B.catLabel(feature.category)) + ' · ' +
+        esc(catEn(feature.category)) + '</div>' +
+      '<h1><a href="article.html?id=' + encodeURIComponent(feature.id) + '">' + esc(feature.title) + '</a></h1>' +
+      (feature.subtitle ? '<p class="lead-sub">' + esc(feature.subtitle) + '</p>' : '') +
+      '<div class="lead-body">' + firstParas(feature.body, 3) + '</div>' +
+      '<div class="lead-sign"><span>' + esc(feature.author || '더 브릿지') + '</span><span class="num">' +
+        esc(B.fmtDate(feature.publishedAt || feature.createdAt)) + '</span></div>' +
+      '<div style="margin-top:20px"><a class="btn ghost sm" href="article.html?id=' + encodeURIComponent(feature.id) + '">기사 읽기</a></div>' +
+      '<div class="page-no" style="margin-top:24px">Page 01</div>' +
+      '</article>';
+
+    /* 중앙: 사진 */
+    h += photoFrame(feature, 'lead-photo', '3/4');
+
+    /* 우: 주요 소식 */
+    h += '<aside class="top-stories"><div class="sec-label">Top Stories <span class="sl-k">주요 소식</span></div>';
+    if (tops.length) {
+      tops.forEach(function (a, i) {
+        h += '<a class="ts-item" href="article.html?id=' + encodeURIComponent(a.id) + '">' +
+          '<div class="ts-num">0' + (i + 1) + '</div>' +
+          '<p class="ts-title">' + esc(a.title) + '</p>' +
+          (a.subtitle ? '<p class="ts-desc">' + esc(B.strip(a.subtitle, 70)) + '</p>' : '') +
+          '<div class="ts-page">' + esc(B.catLabel(a.category)) + ' · ' + esc(B.fmtDate(a.publishedAt || a.createdAt)) + '</div>' +
+          '</a>';
+      });
+    } else {
+      h += '<p class="ts-note">아직 주요 소식이 없습니다.</p>';
+    }
+    h += '</aside>';
+
+    h += '</section>';
+
+    /* 아래 3단 */
+    h += '<section class="band-grid">';
+    if (b1) {
+      h += '<article class="band"><div class="sec-label">Community <span class="sl-k">' + esc(B.catLabel(b1.category)) + '</span></div>' +
+        '<h3><a href="article.html?id=' + encodeURIComponent(b1.id) + '">' + esc(b1.title) + '</a></h3>' +
+        (b1.image ? '<div class="band-thumb"><img src="' + esc(b1.image) + '" alt=""></div>' : '') +
+        '<p>' + esc(B.strip(b1.subtitle || b1.body, 90)) + '</p>' +
+        '<div class="band-foot"><span class="page-no">' + pageNo(2) + '</span>' +
+        '<a href="article.html?id=' + encodeURIComponent(b1.id) + '" style="font-size:12px;border-bottom:1px solid var(--line)">이어 읽기</a></div></article>';
+    }
+    if (b2) {
+      h += '<article class="band"><div class="sec-label">Lifestyle <span class="sl-k">' + esc(B.catLabel(b2.category)) + '</span></div>' +
+        '<h3><a href="article.html?id=' + encodeURIComponent(b2.id) + '">' + esc(b2.title) + '</a></h3>' +
+        (b2.image ? '<div class="band-thumb"><img src="' + esc(b2.image) + '" alt=""></div>' : '') +
+        '<p>' + esc(B.strip(b2.subtitle || b2.body, 90)) + '</p>' +
+        '<div class="band-foot"><span class="page-no">' + pageNo(3) + '</span>' +
+        '<a href="article.html?id=' + encodeURIComponent(b2.id) + '" style="font-size:12px;border-bottom:1px solid var(--line)">이어 읽기</a></div></article>';
+    }
+    h += '<div class="band quote-block"><div class="sec-label">Quote of the Day <span class="sl-k">오늘의 말</span></div>' +
+      '<span class="q-mark">“</span>' +
+      '<blockquote>' + esc(B.cfg.site.name) + '가 전하는 오늘의 한 줄.<br>작은 기록이 오래 남습니다.</blockquote>' +
+      '<span class="q-by">— The Bridge</span></div>';
+    h += '</section>';
+
+    /* 최신 */
     if (rest.length) {
-      out += '<section class="sec">' +
-        '<div class="sec-head"><h2>최신 기사</h2><span class="en">Latest</span>' +
-        '<span class="more">' + rest.length + '건</span></div>' +
-        '<div class="list-rule" style="border-top:0">' + rest.map(listItemHTML).join('') + '</div>' +
-        '</section>';
+      h += '<section class="latest"><div class="latest-head"><h2>Latest from The Bridge</h2>' +
+        '<span class="lh-sub">' + rest.length + ' articles</span></div><ul class="news-list">';
+      rest.forEach(function (a) {
+        h += '<li><a class="news-row" href="article.html?id=' + encodeURIComponent(a.id) + '">' +
+          '<span class="nr-cat">' + esc(catEn(a.category)) + '</span>' +
+          '<span class="nr-title">' + esc(a.title) +
+          (a.subtitle ? '<span class="nr-sub">' + esc(B.strip(a.subtitle, 80)) + '</span>' : '') + '</span>' +
+          '<span class="nr-date num">' + esc(B.fmtDate(a.publishedAt || a.createdAt)) + '</span></a></li>';
+      });
+      h += '</ul></section>';
     }
-    return head + out;
+
+    return h;
+  }
+
+  function setLiveChrome(meta, count) {
+    var rt = $('#ribbonText');
+    if (rt) rt.innerHTML = '<b>' + C.site.name + '</b>가 전하는 오늘의 지역 소식입니다. 제보와 문의는 언제든 환영합니다.';
+    var k = document.querySelector('.notice-strip .ns-k');
+    if (k) k.textContent = (meta && meta.regNo) ? 'No. ' + esc(meta.regNo) : 'Now Open';
   }
 
   /* ---------- render ---------- */
-  function hideOpening() {
-    var op = $('#opening'); if (op) op.style.display = 'none';
-  }
-
-  function setLiveChrome(meta) {
-    var badge = $('#tbBadge');
-    if (badge) badge.textContent = (meta && meta.regNo) ? '인터넷신문 등록 완료' : '인터넷신문 등록 진행 중';
-    var st = document.getElementById('statusBox'); if (st) st.style.display = 'none';
-    var rt = $('#ribbonText');
-    if (rt) rt.innerHTML = '더 브릿지가 전하는 오늘의 지역 소식입니다. 제보와 문의는 언제든 환영합니다.';
-  }
-
   function render() {
-    var feed = $('#feed');
-
-    // 창간 준비 화면을 먼저 그리고, 기사 데이터가 도착하면 실제 기사로 바꿉니다.
-    feed.innerHTML = sampleFeed();
+    var area = $('#mainArea');
+    if (!area) return;
 
     Promise.all([B.api.meta(), B.api.articles()]).then(function (res) {
       var meta = res[0], all = res[1];
       var open = !!(meta && meta.siteOpen === true);
       var pub = all.filter(function (a) { return a.status === 'published'; }).sort(B.byDateDesc);
-
-      if (!open || !pub.length) return;
-
-      setLiveChrome(meta);
-      hideOpening();
+      if (!open || !pub.length) return;   // 창간 준비 지면(index.html) 그대로
 
       var list = pub.filter(function (a) {
         if (state.cat !== 'all' && a.category !== state.cat) return false;
@@ -200,15 +177,16 @@
       });
 
       if (state.q) {
-        feed.innerHTML = '<div class="sec-head" style="margin-top:0">' +
-          '<h2>‘' + esc(state.q) + '’ 검색 결과 ' + list.length + '건</h2>' +
-          '<a class="more" href="index.html">검색 초기화</a></div>' + liveFeed(list);
+        area.innerHTML = '<div class="latest" style="margin-top:0;border-top:0;padding-top:0">' +
+          '<div class="latest-head"><h2>Search</h2><span class="lh-sub">' + esc(state.q) + ' · ' + list.length + ' results</span></div></div>' +
+          liveMarkup(meta, list) +
+          '<p style="margin-top:26px"><a class="btn ghost sm" href="index.html">검색 초기화</a></p>';
       } else {
-        feed.innerHTML = liveFeed(list);
+        area.innerHTML = liveMarkup(meta, list);
       }
+      setLiveChrome(meta, list.length);
+      window.scrollTo(0, 0);
     }).catch(function (err) {
-      // DB 연결이 안 되면 안전하게 '창간 준비' 화면을 보여 줍니다.
-      feed.innerHTML = sampleFeed();
       console.warn('[bridge] load failed', err);
     });
   }

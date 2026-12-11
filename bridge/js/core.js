@@ -28,8 +28,8 @@
   }
   function todayKo() {
     var d = new Date();
-    var w = ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
-    return d.getFullYear() + '년 ' + (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + w + '요일';
+    var w = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()];
+    return d.getFullYear() + '. ' + pad(d.getMonth() + 1) + '. ' + pad(d.getDate()) + ' ' + w;
   }
   function catLabel(key) {
     for (var i = 0; i < C.categories.length; i++) if (C.categories[i].key === key) return C.categories[i].label;
@@ -274,12 +274,12 @@
       setText('footRegNo', m.regNo);
       setText('chipReg', m.regNo);
       B_setBadge('등록 완료');
-      var reg = document.querySelector('footer .reg');
-      if (reg) { reg.textContent = '등록 완료'; reg.style.background = '#e7f1e9'; reg.style.color = '#2f6b43'; reg.style.borderColor = '#cfe3d5'; }
+      var reg = document.querySelector('footer .reg-tag');
+      if (reg) { reg.textContent = '등록 완료'; reg.style.background = '#EFF3EA'; reg.style.color = '#4E6B4A'; reg.style.borderColor = '#B9C7B4'; }
     }
     if (m.regDate) setText('footRegDate', m.regDate);
     if (m.address) setText('footAddress', m.address);
-    if (m.phone) setText('footPhone', m.phone + ' · ');
+    if (m.phone) setText('footPhone', m.phone + '  ·  ');
     if (m.email) {
       $$('[data-bind-mail]').forEach(function (n) {
         n.textContent = m.email; n.setAttribute('href', 'mailto:' + m.email);
