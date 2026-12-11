@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="더 브릿지 THE BRIDGE">
 <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 <link rel="apple-touch-icon" href="assets/favicon.svg">
-<link rel="stylesheet" href="css/style.css?v=20261211b">
+<link rel="stylesheet" href="css/style.css?v=20261211c">
 </head>
 <body>
 
@@ -38,9 +38,22 @@
 <nav class="head-nav">
   <div class="wrap">
     <div class="nav-list" id="navList"></div>
-    <a class="nav-admin" href="admin.html">Admin</a>
+    <div class="nav-actions">
+      <button class="nav-search" id="searchToggle" type="button">Search</button>
+      <a class="nav-admin" href="admin.html">Admin</a>
+    </div>
   </div>
 </nav>
+
+<div class="search-bar" id="searchBar">
+  <div class="wrap">
+    <form id="searchForm" role="search">
+      <input type="search" id="searchInput" placeholder="찾으시는 기사나 단어를 입력하세요" aria-label="기사 검색">
+      <button type="submit">검색</button>
+      <button type="button" class="sb-close" id="searchClose" aria-label="닫기">×</button>
+    </form>
+  </div>
+</div>
 
 <main class="page-body">
   <div class="article-wrap" id="artMain">
@@ -96,8 +109,8 @@
 
 <div class="toast" id="toast"></div>
 
-<script src="js/config.js?v=20261211b"></script>
-<script src="js/core.js?v=20261211b"></script>
-<script src="js/article.js?v=20261211b"></script>
+<script src="js/config.js?v=20261211c"></script>
+<script src="js/core.js?v=20261211c"></script>
+<script src="js/article.js?v=20261211c"></script>
 </body>
 </html>

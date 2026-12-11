@@ -123,6 +123,31 @@ button{font-family:inherit;cursor:pointer}
 }
 .head-nav .nav-admin:hover{border-color:var(--ink);color:var(--ink)}
 
+/* 검색 */
+.head-nav .nav-actions{display:flex;align-items:center;gap:8px;flex:0 0 auto}
+.head-nav .nav-search{
+  background:none;border:1px solid transparent;color:var(--muted);
+  font-family:var(--display);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;
+  padding:6px 4px;transition:color .2s;
+}
+.head-nav .nav-search:hover{color:var(--ink)}
+.search-bar{display:none;border-bottom:1px solid var(--line);background:var(--paper-deep)}
+.search-bar.open{display:block}
+.search-bar form{
+  display:flex;align-items:center;gap:12px;padding:14px 0;
+}
+.search-bar input{
+  flex:1;border:0;border-bottom:1px solid var(--line);background:transparent;
+  font-family:var(--serif);font-size:16px;color:var(--ink);padding:6px 2px;
+}
+.search-bar input::placeholder{color:var(--faint)}
+.search-bar input:focus{outline:0;border-bottom-color:var(--ink)}
+.search-bar button[type=submit]{
+  background:var(--ink);color:var(--paper);border:0;padding:9px 20px;
+  font-family:var(--serif);font-size:13px;
+}
+.search-bar .sb-close{background:none;border:0;color:var(--muted);font-size:18px;line-height:1}
+
 /* 창간 준비 띠 */
 .notice-strip{
   border-bottom:1px solid var(--line-soft);
@@ -261,7 +286,8 @@ button{font-family:inherit;cursor:pointer}
 .band .band-thumb{margin:0 0 14px;overflow:hidden}
 .band .band-thumb img{width:100%;aspect-ratio:16/10;object-fit:cover;filter:saturate(.9)}
 .band p{font-size:13px;line-height:1.85;color:var(--muted);margin:0 0 12px}
-.band .band-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.band{display:flex;flex-direction:column;height:100%}
+.band .band-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:auto;padding-top:10px}
 
 .band-grid.duo{grid-template-columns:1fr 1fr}
 .band-grid.solo{grid-template-columns:1fr}
@@ -737,6 +763,8 @@ body.admin{background:var(--paper-deep)}
   .head-nav .nav-list a{padding:11px 10px;font-size:12.5px}
   .head-nav .nav-list a.on::after{left:10px;right:10px;bottom:7px}
   .head-nav .nav-admin{font-size:7.5px;padding:5px 7px;letter-spacing:.12em}
+  .head-nav .nav-search{font-size:7.5px;padding:5px 3px;letter-spacing:.1em}
+  .head-nav .nav-actions{gap:2px}
 
   .notice-strip .wrap{display:block;padding:9px 18px;font-size:11.5px}
   .notice-strip .ns-k{display:block;margin-bottom:3px;font-size:8px;letter-spacing:.28em}

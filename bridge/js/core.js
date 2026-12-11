@@ -294,9 +294,25 @@
     if (b) b.textContent = txt;
   }
 
+  function wireSearch() {
+    var t = document.getElementById('searchToggle');
+    var bar = document.getElementById('searchBar');
+    if (!t || !bar) return;
+    t.addEventListener('click', function () {
+      bar.classList.toggle('open');
+      if (bar.classList.contains('open')) {
+        var i = document.getElementById('searchInput');
+        if (i) { i.focus(); }
+      }
+    });
+    var c = document.getElementById('searchClose');
+    if (c) c.addEventListener('click', function () { bar.classList.remove('open'); });
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
     paintChrome();
     wireLegal();
+    wireSearch();
     if (document.querySelector('footer')) {
       api.meta().then(function (m) { applyMetaChrome(m); }).catch(function () {});
     }
