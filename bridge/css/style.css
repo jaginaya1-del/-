@@ -402,8 +402,8 @@ footer{background:var(--surface);border-top:3px solid var(--ink);margin-top:20px
 }
 .foot-brand .fb-sns a:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
 .foot-info{font-size:12.5px;color:var(--muted);line-height:1.95}
-.foot-info dl{margin:0;display:grid;grid-template-columns:76px 1fr;gap:2px 12px}
-.foot-info dt{color:var(--faint)}
+.foot-info dl{margin:0;display:grid;grid-template-columns:104px 1fr;gap:3px 14px;align-items:baseline}
+.foot-info dt{color:var(--faint);white-space:nowrap}
 .foot-info dd{margin:0;color:var(--ink-2)}
 .foot-info .reg{
   display:inline-flex;align-items:center;gap:6px;margin-left:8px;
@@ -631,7 +631,7 @@ footer{background:var(--surface);border-top:3px solid var(--ink);margin-top:20px
   .article-nav{grid-template-columns:1fr}
   .modal{padding:0}
   .modal-card{max-height:100vh;height:100%}
-  .foot-info dl{grid-template-columns:70px 1fr}
+  .foot-info dl{grid-template-columns:96px 1fr}
   .foot-legal .copy{margin-left:0;width:100%}
   .stat-row{grid-template-columns:repeat(2,1fr)}
   .row2{grid-template-columns:1fr}
