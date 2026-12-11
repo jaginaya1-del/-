@@ -90,11 +90,19 @@
   function loadAll() {
     B.api.articles().then(function (list) {
       state.articles = list.sort(byDateDesc);
-      renderList();
+      if (!list.length && B.api.lastError) {
+        $('#articleList').innerHTML = '<div style="text-align:center;padding:34px 10px">' +
+          '<p style="color:#9C4A3F;font-size:13px;margin:0 0 14px">기사 목록을 불러오지 못했습니다. 연결이 느리거나 끊겼을 수 있습니다.</p>' +
+          '<button class="icon-btn" id="retryBtn" type="button">다시 불러오기</button></div>';
+        var rb = document.getElementById('retryBtn');
+        if (rb) rb.addEventListener('click', function () { loadAll(); });
+      } else {
+        renderList();
+      }
       renderStats();
     }).catch(function (err) {
       console.warn(err);
-      $('#articleList').innerHTML = '<p style="color:var(--danger);font-size:13px">기사 목록을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p>';
+      $('#articleList').innerHTML = '<p style="color:#9C4A3F;font-size:13px">기사 목록을 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.</p>';
     });
     B.api.meta().then(function (m) {
       state.meta = m || {};

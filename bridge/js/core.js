@@ -54,7 +54,7 @@
     return { signal: c ? c.signal : undefined, done: function () { clearTimeout(t); } };
   }
   function dbGet(path) {
-    var t = timeout(9000);
+    var t = timeout(20000);
     return fetch(DB + path + '.json', { cache: 'no-store', signal: t.signal })
       .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .then(function (v) { t.done(); return v; }, function (e) { t.done(); throw e; });
@@ -80,15 +80,17 @@
   var api = {
     base: DB,
     meta: function () {
-      return dbGet('/meta').catch(function () { return null; });
+      return dbGet('/meta').catch(function (e) { api.lastError = e; return null; });
     },
     saveMeta: function (patch) {
       return fetch(DB + '/meta.json', {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(patch)
       }).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
     },
+    lastError: null,
     articles: function () {
-      return dbGet('/articles').then(listOf).catch(function () { return []; });
+      return dbGet('/articles').then(function (v) { api.lastError = null; return listOf(v); })
+        .catch(function (e) { api.lastError = e; return []; });
     },
     published: function () {
       return api.articles().then(function (all) {
