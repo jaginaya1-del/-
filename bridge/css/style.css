@@ -261,6 +261,12 @@ button{font-family:inherit;cursor:pointer}
 .band p{font-size:13px;line-height:1.85;color:var(--muted);margin:0 0 12px}
 .band .band-foot{display:flex;align-items:center;justify-content:space-between;gap:10px}
 
+.band-grid.duo{grid-template-columns:1fr 1fr}
+.band-grid.solo{grid-template-columns:1fr}
+.band-grid.solo .quote-block{max-width:620px;margin:0 auto;text-align:center;padding:0}
+.band-grid.solo .quote-block .q-mark{margin-left:auto;margin-right:auto}
+.band-grid.solo .quote-block .q-leaf{right:0}
+
 /* 인용 */
 .quote-block{position:relative;padding-right:10px}
 .quote-block .q-mark{

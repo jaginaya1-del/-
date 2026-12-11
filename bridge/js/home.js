@@ -29,8 +29,13 @@
   function catEn(k) { return CAT_EN[k] || 'The Bridge'; }
 
   function firstParas(text, n) {
-    var parts = String(text || '').split(/\n\s*\n/).filter(function (x) { return x.trim() && !/^#/.test(x); });
-    return parts.slice(0, n || 2).map(function (p) { return '<p>' + esc(p.replace(/^[>\-]\s*/, '')) + '</p>'; }).join('');
+    var parts = String(text || '').split(/\n\s*\n/).filter(function (x) {
+      var t = x.trim();
+      return t && !/^[#>-]/.test(t);          // 소제목·인용·목록은 빼고 문단만
+    });
+    return parts.slice(0, n || 2).map(function (p) {
+      return '<p>' + esc(p.replace(/\n/g, ' ')) + '</p>';
+    }).join('');
   }
 
   function photoFrame(a, cls, ratio) {
@@ -109,7 +114,9 @@
     h += '</section>';
 
     /* 아래 3단 */
-    h += '<section class="band-grid">';
+    var bandCount = (b1 ? 1 : 0) + (b2 ? 1 : 0) + 1;
+    var bandCls = 'band-grid' + (bandCount === 1 ? ' solo' : bandCount === 2 ? ' duo' : '');
+    h += '<section class="' + bandCls + '">';
     if (b1) {
       h += '<article class="band"><div class="sec-label">Community <span class="sl-k">' + esc(B.catLabel(b1.category)) + '</span></div>' +
         '<h3><a href="article.html?id=' + encodeURIComponent(b1.id) + '">' + esc(b1.title) + '</a></h3>' +
