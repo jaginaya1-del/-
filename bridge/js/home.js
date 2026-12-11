@@ -177,19 +177,15 @@
   function render() {
     var feed = $('#feed');
 
+    // 창간 준비 화면을 먼저 그리고, 기사 데이터가 도착하면 실제 기사로 바꿉니다.
+    feed.innerHTML = sampleFeed();
+
     Promise.all([B.api.meta(), B.api.articles()]).then(function (res) {
       var meta = res[0], all = res[1];
       var open = !!(meta && meta.siteOpen === true);
       var pub = all.filter(function (a) { return a.status === 'published'; }).sort(B.byDateDesc);
 
-      if (!open || !pub.length) {
-        if (open && !pub.length) {
-          feed.innerHTML = sampleFeed();
-          return;
-        }
-        feed.innerHTML = sampleFeed();
-        return;
-      }
+      if (!open || !pub.length) return;
 
       setLiveChrome(meta);
       hideOpening();

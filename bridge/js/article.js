@@ -96,6 +96,9 @@
 
   function load() {
     if (!id) { notFound('기사 주소가 올바르지 않습니다'); return; }
+    $('#artMain').innerHTML = '<div class="empty-note"><span class="en">LOADING</span>' +
+      '<h2>기사를 불러오는 중입니다</h2><p>잠시만 기다려 주세요.</p>' +
+      '<div class="sk" style="height:180px;margin-top:26px;max-width:520px;margin-left:auto;margin-right:auto"></div></div>';
     Promise.all([B.api.article(id), B.api.published()]).then(function (res) {
       var a = res[0], pub = res[1];
       if (!a) { notFound(); return; }

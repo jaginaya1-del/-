@@ -48,9 +48,16 @@
   }
 
   /* ---------------- data layer (Firebase RTDB REST) ---------------- */
+  function timeout(ms) {
+    var c = window.AbortController ? new AbortController() : null;
+    var t = setTimeout(function () { if (c) c.abort(); }, ms);
+    return { signal: c ? c.signal : undefined, done: function () { clearTimeout(t); } };
+  }
   function dbGet(path) {
-    return fetch(DB + path + '.json', { cache: 'no-store' })
-      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+    var t = timeout(9000);
+    return fetch(DB + path + '.json', { cache: 'no-store', signal: t.signal })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (v) { t.done(); return v; }, function (e) { t.done(); throw e; });
   }
   function dbPut(path, val) {
     return fetch(DB + path + '.json', {
