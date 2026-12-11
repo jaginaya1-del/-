@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>기사 관리자 — 더 브릿지 THE BRIDGE</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#15181d">
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body style="background:#f4f1ea">
+
+<div class="admin-top">
+  <div class="wrap" style="max-width:1040px">
+    <div class="at-brand">더 브릿지<small>ADMIN</small></div>
+    <div class="at-right">
+      <a href="index.html" target="_blank">사이트 보기</a>
+      <button id="logoutBtn" style="display:none">로그아웃</button>
+    </div>
+  </div>
+</div>
+
+<!-- ─────────── 로그인 ─────────── -->
+<div id="loginView">
+  <div class="login-card">
+    <div class="lc-en">THE BRIDGE · ADMIN</div>
+    <h1>기사 관리자</h1>
+    <p>더 브릿지 편집 화면입니다. 비밀번호를 입력해 주세요.</p>
+    <form id="loginForm">
+      <div class="field">
+        <label for="pw">비밀번호</label>
+        <input class="input" type="password" id="pw" autocomplete="current-password" placeholder="비밀번호" required>
+      </div>
+      <button class="btn accent block" type="submit" id="loginBtn">들어가기</button>
+      <p id="loginErr" style="color:var(--danger);font-size:12.5px;margin:12px 0 0;display:none"></p>
+    </form>
+    <p style="margin-top:22px;font-size:12px;color:var(--faint);line-height:1.7">
+      비밀번호를 잊으셨다면 <a href="mailto:jaginaya1@gmail.com" style="color:var(--accent)">jaginaya1@gmail.com</a> 으로 알려 주세요.<br>
+      휴대폰·PC 어디서나 접속할 수 있습니다.
+    </p>
+  </div>
+</div>
+
+<!-- ─────────── 관리 화면 ─────────── -->
+<div id="appView" style="display:none">
+  <div class="admin-shell">
+
+    <div style="padding:26px 0 0">
+      <div class="tabs">
+        <button data-tab="list" class="on">기사 관리</button>
+        <button data-tab="edit">글쓰기</button>
+        <button data-tab="set">설정</button>
+      </div>
+    </div>
+
+    <!-- 기사 관리 -->
+    <div class="tab-pane on" id="pane-list">
+      <div class="stat-row">
+        <div class="stat"><div class="s-label">전체 기사</div><div class="s-value" id="stAll">0</div></div>
+        <div class="stat"><div class="s-label">발행</div><div class="s-value" id="stPub">0</div></div>
+        <div class="stat"><div class="s-label">임시저장</div><div class="s-value" id="stDraft">0</div></div>
+        <div class="stat"><div class="s-label">사이트 상태</div><div class="s-value" id="stOpen" style="font-size:16px;line-height:1.6">—</div></div>
+      </div>
+
+      <div class="panel" style="padding:22px 24px">
+        <div class="panel-head">
+          <h2>기사 목록</h2>
+          <div class="ph-right">
+            <button class="btn accent sm" id="newBtn">+ 새 기사 쓰기</button>
+          </div>
+        </div>
+        <div id="articleList"><p style="color:var(--muted);font-size:13px">불러오는 중…</p></div>
+      </div>
+    </div>
+
+    <!-- 글쓰기 -->
+    <div class="tab-pane" id="pane-edit">
+      <div class="panel">
+        <div class="panel-head">
+          <h2 id="editorTitle">새 기사 쓰기</h2>
+          <div class="ph-right">
+            <span class="badge draft" id="editStatus" style="display:none"></span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="fTitle">제목 <span class="hint">필수</span></label>
+          <input class="input" id="fTitle" placeholder="예) 학교 앞 통학로, 아이들의 하굣길은 안전할까" style="font-size:17px;font-weight:600">
+        </div>
+
+        <div class="field">
+          <label for="fSub">부제·리드 문장 <span class="hint">선택</span></label>
+          <input class="input" id="fSub" placeholder="기사 첫머리에 보여 줄 한 줄 요약">
+        </div>
+
+        <div class="row2">
+          <div class="field">
+            <label for="fCat">카테고리</label>
+            <select class="select" id="fCat"></select>
+          </div>
+          <div class="field">
+            <label for="fAuthor">기자명</label>
+            <input class="input" id="fAuthor" placeholder="길성은" value="길성은">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>대표 이미지 <span class="hint">선택 · 휴대폰 사진 그대로 올리시면 자동으로 줄여서 저장합니다</span></label>
+          <div class="img-drop" id="imgDrop">
+            <b>사진 올리기</b> — 이곳을 눌러 사진을 선택하거나 아래에 주소를 붙여 넣으세요
+            <input type="file" id="imgFile" accept="image/*" style="display:none">
+          </div>
+          <input class="input" id="fImgUrl" placeholder="또는 이미지 주소(URL) 붙여넣기" style="margin-top:10px">
+          <div class="img-preview" id="imgPreview">
+            <img id="imgPreviewImg" alt="">
+            <button class="rm" id="imgRemove" type="button">사진 빼기</button>
+          </div>
+          <input class="input" id="fImgCap" placeholder="사진 설명(캡션) · 선택" style="margin-top:10px">
+        </div>
+
+        <div class="field">
+          <label for="fBody">본문 <span class="hint">빈 줄로 문단을 나눕니다 · ## 소제목, &gt; 인용, - 목록</span></label>
+          <textarea class="textarea body" id="fBody" placeholder="본문을 입력하세요.&#10;&#10;빈 줄로 문단을 나누면 그대로 문단이 됩니다."></textarea>
+        </div>
+
+        <div class="help">
+          <b>발행 전 확인</b> — 인터넷신문 등록이 끝나기 전에는 실제 기사를 <b>발행하지 말고 임시저장</b>만 해 주세요. 등록 완료 후 <b>설정</b> 탭에서 ‘사이트 공개’를 켜면 발행한 기사가 홈에 나타납니다.
+        </div>
+
+        <div class="editor-bar">
+          <button class="icon-btn" id="previewBtn" type="button">미리보기</button>
+          <button class="icon-btn del" id="delBtn" type="button" style="display:none">삭제</button>
+          <span style="flex:1"></span>
+          <button class="btn ghost sm" id="saveDraftBtn" type="button">임시저장</button>
+          <button class="btn accent sm" id="publishBtn" type="button">발행하기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 설정 -->
+    <div class="tab-pane" id="pane-set">
+      <div class="panel">
+        <div class="panel-head"><h2>사이트 공개</h2></div>
+        <label class="switch" for="siteOpenSw">
+          <input type="checkbox" id="siteOpenSw">
+          <span class="track"></span>
+          <span class="sw-text"><b id="swLabel">창간 준비 중 (기사 비공개)</b>
+            등록이 끝난 뒤 켜 주세요. 끄면 발행한 기사가 있어도 홈에는 창간 준비 화면이 보입니다.</span>
+        </label>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>등록 정보 표기</h2></div>
+        <p style="font-size:12.5px;color:var(--muted);margin:0 0 18px;line-height:1.8">
+          인터넷신문 등록증이 나오면 등록번호와 등록일을 입력해 주세요. 사이트 하단에 바로 반영됩니다.
+        </p>
+        <div class="row2">
+          <div class="field"><label for="sRegNo">등록번호</label><input class="input" id="sRegNo" placeholder="예) 경기 아 50xxx"></div>
+          <div class="field"><label for="sRegDate">등록일</label><input class="input" id="sRegDate" placeholder="예) 2027. 1. 5."></div>
+        </div>
+        <div class="field"><label for="sAddress">발행소 주소</label><input class="input" id="sAddress" placeholder="경기도 광주시 ○○로 ○○"></div>
+        <div class="row2">
+          <div class="field"><label for="sPhone">연락처</label><input class="input" id="sPhone" placeholder="010-0000-0000"></div>
+          <div class="field"><label for="sEmail">이메일</label><input class="input" id="sEmail" placeholder="jaginaya1@gmail.com"></div>
+        </div>
+        <button class="btn accent sm" id="saveInfoBtn" type="button">표기 정보 저장</button>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>비밀번호 변경</h2></div>
+        <div class="row2">
+          <div class="field"><label for="npw">새 비밀번호</label><input class="input" type="password" id="npw" autocomplete="new-password"></div>
+          <div class="field"><label for="npw2">한 번 더 입력</label><input class="input" type="password" id="npw2" autocomplete="new-password"></div>
+        </div>
+        <button class="btn ghost sm" id="savePwBtn" type="button">비밀번호 바꾸기</button>
+        <p style="font-size:12px;color:var(--faint);margin:14px 0 0;line-height:1.7">
+          비밀번호는 암호화된 값(SHA-256)만 저장되며 원문은 어디에도 남지 않습니다. 바꾼 뒤에는 꼭 따로 적어 두세요.
+        </p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h2>백업</h2></div>
+        <p style="font-size:12.5px;color:var(--muted);margin:0 0 16px;line-height:1.8">
+          기사 전체를 파일로 내려받아 둘 수 있습니다. 문제가 생겼을 때 되살리는 데 씁니다.
+        </p>
+        <button class="icon-btn" id="exportBtn" type="button">기사 전체 내려받기(JSON)</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/config.js"></script>
+<script src="js/core.js"></script>
+<script src="js/admin.js"></script>
+</body>
+</html>
