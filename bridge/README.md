@@ -13,7 +13,8 @@
 | `index.html` | 홈 (제호·네비게이션·톱 헤드라인·주요 소식·최신 기사) |
 | `article.html` | 기사 읽기 화면 `?id=기사ID` |
 | `admin.html` | 기사 관리자 (비밀번호 보호) |
-| `css/style.css` | 전체 디자인 |
+| `css/style.css` | 전체 디자인 (종이신문·에디토리얼 톤) |
+| `assets/img/` | 지면 예시 이미지 (창간 준비용 편집 예시) |
 | `js/config.js` | 제호·발행인·연락처 등 사이트 설정 |
 | `js/core.js` | 데이터 연결(Firebase Realtime Database REST), 약관·방침 문서, 공통 UI |
 | `js/home.js` | 홈 화면 렌더링 |
@@ -26,6 +27,16 @@ Firebase Realtime Database `heung-office-default-rtdb`의 하위 경로를 사�
 
 - `/thebridgenews/articles/{기사ID}` — 기사 본문
 - `/thebridgenews/meta` — 사이트 공개 여부, 관리자 비밀번호 해시, 등록 정보
+
+## 디자인
+
+따뜻한 미색 종이 바탕(#F6F3EC)과 먹색 잉크(#1E1C1A), 얇은 구분선(#CFC8BA)으로 구성한
+종이신문 지면 스타일입니다. 제호·영문 라벨·날짜·쪽번호는 Playfair Display,
+한글 본문과 헤드라인은 Noto Serif KR 을 씁니다.
+
+- 상단: 날짜 / VOL.·NO. / 제호 / 슬로건 / 카테고리
+- 지면: 리드 기사 · 대표 사진 · TOP STORIES 3단 → COMMUNITY · LIFESTYLE · QUOTE 3단 → LATEST 목록
+- 창간 준비 중에는 실제 기사 대신 편집 예시 지면이 보입니다. (등록 후 사이트 공개를 켜면 실제 기사로 바뀝니다)
 
 ## 운영 메모
 
