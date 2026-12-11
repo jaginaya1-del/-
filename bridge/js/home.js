@@ -166,8 +166,10 @@
     var op = $('#opening'); if (op) op.style.display = 'none';
   }
 
-  function setLiveChrome() {
-    var badge = $('#tbBadge'); if (badge) badge.textContent = '인터넷신문 등록 완료';
+  function setLiveChrome(meta) {
+    var badge = $('#tbBadge');
+    if (badge) badge.textContent = (meta && meta.regNo) ? '인터넷신문 등록 완료' : '인터넷신문 등록 진행 중';
+    var st = document.getElementById('statusBox'); if (st) st.style.display = 'none';
     var rt = $('#ribbonText');
     if (rt) rt.innerHTML = '더 브릿지가 전하는 오늘의 지역 소식입니다. 제보와 문의는 언제든 환영합니다.';
   }
@@ -189,7 +191,7 @@
         return;
       }
 
-      setLiveChrome();
+      setLiveChrome(meta);
       hideOpening();
 
       var list = pub.filter(function (a) {

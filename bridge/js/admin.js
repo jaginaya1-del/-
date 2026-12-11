@@ -118,7 +118,7 @@
     var host = $('#articleList');
     if (!state.articles.length) {
       host.innerHTML = '<div style="text-align:center;padding:40px 10px;color:var(--muted);font-size:13.5px">' +
-        '아직 기사가 없습니다.<br><span style="color:var(--faint);font-size:12.5px">‘+ 새 기사 쓰기’를 눌러 첫 기사를 준비해 보세요.</span></div>';
+        '아직 기사가 없습니다.<br><span style="color:var(--faint);font-size:12.5px">‘새 기사 쓰기’를 눌러 첫 기사를 준비해 보세요.</span></div>';
       return;
     }
     host.innerHTML = state.articles.map(function (a) {
