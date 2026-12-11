@@ -68,7 +68,7 @@ button{font-family:inherit;cursor:pointer}
 .masthead h1{
   margin:0;
   font-family:var(--serif);
-  font-weight:700;
+  font-weight:900;
   font-size:clamp(46px,8vw,104px);
   line-height:1.02;
   letter-spacing:-0.045em;
@@ -134,7 +134,7 @@ button{font-family:inherit;cursor:pointer}
   font-family:var(--display);font-size:9px;letter-spacing:.3em;text-transform:uppercase;
   color:var(--clay);white-space:nowrap;
 }
-.notice-strip p{margin:0;flex:1;letter-spacing:0}
+.notice-strip p{margin:0;flex:1;letter-spacing:0;color:#5C5445}
 .notice-strip a{color:var(--ink-2);border-bottom:1px solid var(--line);white-space:nowrap}
 .notice-strip a:hover{border-color:var(--ink)}
 
@@ -192,7 +192,7 @@ button{font-family:inherit;cursor:pointer}
   font-weight:400;
 }
 .lead .lead-sub::before{content:"";display:block;width:34px;height:1px;background:var(--ink);margin-bottom:16px}
-.lead .lead-body{font-size:14.5px;line-height:2;color:var(--ink-2);margin:0 0 18px}
+.lead .lead-body{font-size:14.8px;line-height:2;color:#322E28;margin:0 0 18px}
 .lead .lead-body p{margin:0 0 12px}
 .lead .lead-sign{
   font-size:12px;color:var(--muted);letter-spacing:.02em;
