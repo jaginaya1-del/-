@@ -1080,8 +1080,8 @@
         }
 
         $('#totalBalance').textContent = fmtMoney(totalBal);
-        $('#monthIn').textContent = '+' + fmtMoney(mIn);
-        $('#monthOut').textContent = '-' + fmtMoney(mOut);
+        $('#monthIn').textContent = mIn ? '+' + fmtMoney(mIn) : '0원';
+        $('#monthOut').textContent = mOut ? '-' + fmtMoney(mOut) : '0원';
         $('#listCount').textContent = state.loaded ? monthItems.length + '건' : '';
 
         var listEl = $('#txList');
