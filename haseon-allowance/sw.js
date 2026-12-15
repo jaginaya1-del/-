@@ -1,6 +1,6 @@
 // 하선이 용돈기입장 — 앱 껍데기만 살짝 캐시하는 서비스 워커
 // 데이터(Firebase)는 항상 네트워크에서 받고, 인터넷이 끊겼을 때만 마지막 화면을 보여 줍니다.
-const VERSION = '20261215a';
+const VERSION = '20261215b';
 const CACHE = 'haseon-allowance-' + VERSION;
 const SHELL = [
   './',

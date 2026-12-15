@@ -10,9 +10,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="하선 용돈" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261215a" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261215a" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261215a" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261215b" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261215b" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261215b" />
   <style>
     :root {
       --bg: #f6f3ec;
@@ -111,6 +111,14 @@
       align-items: center;
       gap: 6px;
       min-width: 0;
+    }
+
+    .hero-coin {
+      width: 27px;
+      height: 27px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(124, 45, 18, 0.28);
     }
 
     .conn {
@@ -746,7 +754,7 @@
   <div class="wrap">
     <div class="hero">
       <div class="hero-top">
-        <div class="hero-title">🐷 하선이 용돈기입장</div>
+        <div class="hero-title"><img class="hero-coin" src="./icon-192.png?v=20261215b" alt="" width="27" height="27" /> 하선이 용돈기입장</div>
         <span class="conn" id="conn">연결 중…</span>
       </div>
       <div class="balance-label">지금 남은 용돈 (전체 누적)</div>
@@ -1596,7 +1604,7 @@
 
       if ('serviceWorker' in navigator) {
         window.addEventListener('load', function () {
-          navigator.serviceWorker.register('./sw.js?v=20261215a').catch(function () {});
+          navigator.serviceWorker.register('./sw.js?v=20261215b').catch(function () {});
         });
       }
     })();
