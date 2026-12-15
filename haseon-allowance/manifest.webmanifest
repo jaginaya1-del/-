@@ -1,0 +1,36 @@
+{
+  "name": "하선이 용돈기입장",
+  "short_name": "하선 용돈",
+  "description": "하선이의 용돈 받은 내역과 쓴 내역을 가족이 함께 기록하는 용돈기입장",
+  "lang": "ko",
+  "dir": "ltr",
+  "id": "/-/haseon-allowance/",
+  "start_url": "/-/haseon-allowance/",
+  "scope": "/-/haseon-allowance/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait",
+  "theme_color": "#f97316",
+  "background_color": "#f6f3ec",
+  "categories": ["finance", "lifestyle"],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
