@@ -53,10 +53,13 @@
   .chip.on{background:#fff; color:#1d4ed8; border-color:#fff; font-weight:700;}
   .legend{display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:10px; font-size:10.5px; opacity:.95;}
   .lg{display:inline-flex; align-items:center; gap:4px; white-space:nowrap;}
-  .sw{width:9px; height:9px; border-radius:3px; display:inline-block;}
-  .sw.off{background:#34d399;} .sw.late{background:#a78bfa;}
-  .sw.seongeun{background:#93c5fd;} .sw.jeongmin{background:#fbbf24;}
+  .sw{width:7px; height:7px; border-radius:50%; display:inline-block;}
+  .sw.late{background:#a78bfa;}
   .sw.pickup{background:#fb7185;}
+  .swc{width:11px; height:11px; border-radius:3px; display:inline-block; border:1px solid transparent;}
+  .swc.off{background:#d1fae5; border-color:#6ee7b7;}
+  .swc.seongeun{background:#dbeafe; border-color:#93c5fd;}
+  .swc.jeongmin{background:#fef3c7; border-color:#fcd34d;}
 
   /* ===== 카드 공통 ===== */
   .card{background:var(--card); border-radius:var(--radius); padding:12px; margin-top:10px; box-shadow:0 4px 14px rgba(27,35,51,.06);}
@@ -76,26 +79,37 @@
   .dows span{text-align:center; font-size:10.5px; color:var(--muted); font-weight:700;}
   .dows span:first-child{color:#ef4444;} .dows span:last-child{color:#2563eb;}
   .grid{display:grid; grid-template-columns:repeat(7,1fr); grid-auto-rows:60px; gap:2px;}
+  /* 날짜 칸 — 칸 전체를 색으로 채움 */
   .cell{
     position:relative; border:1px solid transparent; background:#fbfcfe; border-radius:10px;
-    height:100%; overflow:hidden; padding:4px 1px 3px; display:flex; flex-direction:column; align-items:center;
-    justify-content:flex-start; gap:1px; cursor:pointer; font:inherit; color:var(--ink);
+    height:100%; overflow:hidden; padding:4px 3px 3px; display:flex; flex-direction:column; align-items:stretch;
+    justify-content:flex-start; gap:0; cursor:pointer; font:inherit; color:var(--ink); text-align:left;
   }
-  .cell .dnum{font-size:12px; font-weight:700; line-height:1.1;}
+  .cell .dnum{font-size:12px; font-weight:700; line-height:1.15; padding-left:1px;}
   .cell.other{opacity:.35;}
-  .cell.today{background:#eff6ff; border-color:#bfdbfe;}
-  .cell.today .dnum{color:#1d4ed8;}
-  .cell.sel{background:#dbeafe; border-color:#3b82f6; box-shadow:0 0 0 2px rgba(59,130,246,.25) inset;}
-  .cell.sel .dnum{color:#1e40af;}
-  .dots{display:flex; gap:2px; flex-wrap:wrap; justify-content:center; height:7px;}
+  .cell .clabel{font-size:7.5px; font-weight:800; letter-spacing:-.4px; line-height:1.35; margin-top:1px; padding-left:1px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  @media (max-width:380px){ .cell .clabel{font-size:7px; letter-spacing:-.5px;} }
+  .cwarn{position:absolute; top:2px; right:3px; font-size:9px; line-height:1; color:var(--warn);}
+  .dots{display:flex; gap:2px; flex-wrap:wrap; justify-content:flex-start; align-items:center; height:7px; margin-top:auto; padding-left:1px;}
   .dot{width:6px; height:6px; border-radius:50%; display:block;}
-  .dot.off{background:var(--c-off);} .dot.late{background:var(--c-late);}
-  .dot.seongeun{background:var(--c-seongeun);} .dot.jeongmin{background:var(--c-jeongmin);}
+  .dot.late{background:var(--c-late);}
   .dot.pickup{background:#fb7185;}
-  .cellflags{display:flex; flex-direction:column; align-items:center; gap:1px; min-height:12px;}
-  .avail{font-size:7.5px; font-weight:800; color:#047857; background:#d1fae5; border-radius:4px; padding:0 2px; line-height:1.35; letter-spacing:-.3px; white-space:nowrap;}
-  @media (max-width:380px){ .avail{font-size:7px; letter-spacing:-.5px; padding:0 1px;} }
-  .cwarn{font-size:9px; line-height:1; color:var(--warn);}
+
+  /* 오늘·선택한 날: 배경은 덮지 않고 테두리·링으로만 표시 */
+  .cell.today,.cell.sel{border-color:#1d4ed8; box-shadow:0 0 0 2px #1d4ed8 inset;}
+  .cell.today .dnum,.cell.sel .dnum{color:#1d4ed8;}
+
+  /* 칸 색칠 규칙 */
+  .cell.f-off{background:#d1fae5; border-color:#6ee7b7; color:#065f46;}
+  .cell.f-seongeun{background:#dbeafe; border-color:#93c5fd; color:#1e40af;}
+  .cell.f-jeongmin{background:#fef3c7; border-color:#fcd34d; color:#92400e;}
+  .cell.f-off-seongeun{background:linear-gradient(135deg,#d1fae5 50%,#dbeafe 50%); border-color:#b9c6e0; color:#334155;}
+  .cell.f-off-jeongmin{background:linear-gradient(135deg,#d1fae5 50%,#fef3c7 50%); border-color:#c9d3a8; color:#4a4a24;}
+  .cell.f-seongeun-jeongmin{background:linear-gradient(135deg,#dbeafe 50%,#fef3c7 50%); border-color:#d3cba9; color:#4a4128;}
+  .cell.f-off-seongeun-jeongmin{background:linear-gradient(135deg,#d1fae5 0 33.34%,#dbeafe 33.34% 66.67%,#fef3c7 66.67% 100%); border-color:#c7ceb5; color:#3f4657;}
+  .cell.f-off .dnum,.cell.f-seongeun .dnum,.cell.f-jeongmin .dnum,
+  .cell.f-off-seongeun .dnum,.cell.f-off-jeongmin .dnum,.cell.f-seongeun-jeongmin .dnum,
+  .cell.f-off-seongeun-jeongmin .dnum{color:inherit;}
 
   /* ===== 상세 ===== */
   .detail-head{display:flex; align-items:flex-start; justify-content:space-between; gap:8px;}
@@ -246,10 +260,10 @@
       </div>
     </div>
     <div class="legend">
-      <span class="lg"><i class="sw off"></i>남편 휴무일</span>
+      <span class="lg"><i class="swc off"></i>남편 휴무(정민가능)</span>
+      <span class="lg"><i class="swc seongeun"></i>성은 차량</span>
+      <span class="lg"><i class="swc jeongmin"></i>정민 차량</span>
       <span class="lg"><i class="sw late"></i>남편 외박/미귀가</span>
-      <span class="lg"><i class="sw seongeun"></i>성은 차량 사용</span>
-      <span class="lg"><i class="sw jeongmin"></i>정민 차량 사용</span>
       <span class="lg"><i class="sw pickup"></i>픽업 요청</span>
     </div>
   </header>
@@ -453,6 +467,10 @@
     jeongmin: { label:'정민 차량 사용',   car:true  }
   };
   var TYPE_ORDER = ['off','late','seongeun','jeongmin'];
+  /* 달력 칸 색칠: 칸 전체를 채우는 종류와 라벨 */
+  var FILL_TYPES = ['off','seongeun','jeongmin'];
+  var FILL_SHORT = { off:'휴무', seongeun:'성은', jeongmin:'정민' };
+  var FILL_SOLO  = { off:'정민가능', seongeun:'성은', jeongmin:'정민' };
 
   /* ================= 유틸 ================= */
   function $(s,r){ return (r||document).querySelector(s); }
@@ -868,22 +886,30 @@
       var items = idx[d] || [];
       var types = [];
       items.forEach(function(i){ if(types.indexOf(i.type) < 0) types.push(i.type); });
-      var isOff = items.some(function(i){ return i.type === 'off'; });
       var hasConf = items.some(function(i){ return hit[i.key]; });
 
+      /* 칸 색칠: off·seongeun·jeongmin 중 겸치는 만큼 대각선 분할 */
+      var fills = FILL_TYPES.filter(function(t){ return types.indexOf(t) >= 0; });
+      var label = !fills.length ? ''
+                : (fills.length === 1 ? FILL_SOLO[fills[0]]
+                                     : fills.map(function(t){ return FILL_SHORT[t]; }).join('·'));
+
       var cls = 'cell';
+      if(fills.length) cls += ' f-' + fills.join('-');
       if(dt.getMonth() !== m) cls += ' other';
       if(d === TODAY) cls += ' today';
       if(d === state.selected) cls += ' sel';
 
-      var dots = types.map(function(t){ return '<i class="dot ' + t + '"></i>'; }).join('')
+      /* 외박·픽업은 칸 아래 작은 점으로 */
+      var dots = (types.indexOf('late') >= 0 ? '<i class="dot late"></i>' : '')
                + (pkDay[d] ? '<i class="dot pickup"></i>' : '');
-      var flags = (isOff ? '<span class="avail">정민🚗가능</span>' : '') + (hasConf ? '<span class="cwarn">⚠</span>' : '');
+      var aria = d + (label ? ' ' + label : '') + (hasConf ? ' 차량 중복' : '');
 
-      html += '<button type="button" class="' + cls + '" data-date="' + d + '" aria-label="' + d + '">'
+      html += '<button type="button" class="' + cls + '" data-date="' + d + '" aria-label="' + aria + '">'
             +   '<span class="dnum">' + dt.getDate() + '</span>'
+            +   (hasConf ? '<span class="cwarn">⚠</span>' : '')
+            +   (label ? '<span class="clabel">' + label + '</span>' : '')
             +   '<span class="dots">' + dots + '</span>'
-            +   '<span class="cellflags">' + flags + '</span>'
             + '</button>';
     }
     $('#grid').innerHTML = html;
