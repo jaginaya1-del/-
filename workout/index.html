@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217r" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217r" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217r" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217r" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217s" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217s" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217s" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217s" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -696,7 +696,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217r" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217s" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -1953,7 +1953,8 @@
       obj.imageData = meal.image;
       obj.editedAt = now;
       // 수정은 PATCH — 바뀜 필드만 보내서 서버가 채운 분석 결과를 건드리지 않는다
-      send = { mealType: meal.type, memo: memo, imageData: meal.image, editedAt: now };
+      send = { mealType: meal.type, memo: memo, editedAt: now };
+      if (meal.imageChanged) send.imageData = meal.image;
       op = 'patch';
       if (meal.imageChanged) {
         // 사진이 바뀌면 예전 분석 결과는 의미가 없다 → 다시 분석 대기로
@@ -3166,7 +3167,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217r').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217s').catch(function () {});
       });
     }
   }
