@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+  <title>오늘의 운동 — 줄넘기·스쿼트</title>
+  <meta name="description" content="매일 줄넘기 10분×2세트, 스쿼트 30개×3세트를 기록하는 운동 트래커" />
+  <meta name="theme-color" content="#ff6a2b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217a" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217a" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217a" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217a" />
+  <style>
+    :root {
+      --bg: #fff6ef;
+      --bg-top: #ffe7d6;
+      --card: #ffffff;
+      --card2: #fffaf5;
+      --ink: #241a14;
+      --muted: #8f7d72;
+      --line: #f2e2d5;
+      --brand: #ff6a2b;
+      --brand-deep: #e04e12;
+      --brand-soft: #fff0e6;
+      --amber: #ffb020;
+      --violet: #6a5cff;
+      --violet-deep: #5446e8;
+      --violet-soft: #efedff;
+      --green: #16a34a;
+      --green-soft: #e9f9ef;
+      --stamp: #ef4444;
+      --shadow: 0 6px 20px rgba(190, 90, 30, 0.10);
+      --radius: 22px;
+      color-scheme: light dark;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #141018;
+        --bg-top: #221629;
+        --card: #1f1a29;
+        --card2: #292234;
+        --ink: #f7f1ec;
+        --muted: #a89b95;
+        --line: #372f43;
+        --brand: #ff7b45;
+        --brand-deep: #ff9463;
+        --brand-soft: rgba(255, 123, 69, 0.15);
+        --violet: #9a8fff;
+        --violet-deep: #b3aaff;
+        --violet-soft: rgba(154, 143, 255, 0.16);
+        --green: #4ade80;
+        --green-soft: rgba(74, 222, 128, 0.14);
+        --stamp: #fb7185;
+        --shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+      }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    [hidden] { display: none !important; }
+
+    html, body { margin: 0; padding: 0; height: 100%; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+      line-height: 1.4;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior: none;
+    }
+
+    button { font-family: inherit; }
+    button:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+
+    #app {
+      max-width: 520px;
+      margin: 0 auto;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg) 230px);
+      overflow: hidden;
+    }
+
+    /* ---------- 상단 바 ---------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: calc(10px + env(safe-area-inset-top)) 16px 6px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .brand-logo {
+      width: 42px; height: 42px; border-radius: 13px; flex: 0 0 auto;
+      box-shadow: 0 5px 14px rgba(255, 90, 40, 0.32);
+    }
+    .brand h1 { margin: 0; font-size: 19px; font-weight: 900; letter-spacing: -0.4px; white-space: nowrap; }
+    .brand p { margin: 1px 0 0; font-size: 12px; color: var(--muted); font-weight: 700; white-space: nowrap; }
+    .top-actions { display: flex; align-items: center; gap: 8px; }
+    .conn {
+      font-size: 11px; font-weight: 800; padding: 4px 8px; border-radius: 999px;
+      background: var(--card); border: 1px solid var(--line); color: var(--muted); white-space: nowrap;
+    }
+    .conn.live { color: var(--green); border-color: transparent; background: var(--green-soft); }
+    .conn.poll { color: var(--brand-deep); border-color: transparent; background: var(--brand-soft); }
+    .conn.off { color: var(--stamp); border-color: transparent; background: rgba(239, 68, 68, 0.12); }
+    .iconbtn {
+      width: 38px; height: 38px; border-radius: 12px; border: 1px solid var(--line);
+      background: var(--card); color: var(--ink); font-size: 18px; display: grid; place-items: center;
+      cursor: pointer; box-shadow: var(--shadow); padding: 0;
+    }
+    .iconbtn:active { transform: scale(0.94); }
+
+    /* ---------- 오늘 요약 바 ---------- */
+    .today-bar { display: flex; align-items: center; gap: 8px; padding: 2px 14px 8px; }
+    .today-chips { display: flex; gap: 6px; flex: 1; min-width: 0; }
+    .tchip {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: 8px 9px;
+      border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+      font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: var(--shadow); white-space: nowrap;
+      touch-action: manipulation;
+    }
+    .tchip b { font-size: 13.5px; color: var(--brand-deep); font-variant-numeric: tabular-nums; }
+    .tchip.full { background: var(--green-soft); border-color: transparent; }
+    .tchip.full b { color: var(--green); }
+    .done-btn {
+      flex: 0 0 auto; padding: 10px 13px; border: none; border-radius: 14px;
+      background: linear-gradient(135deg, #ff8a3d, #ff5a36); color: #fff;
+      font-size: 13px; font-weight: 900; letter-spacing: -0.2px; white-space: nowrap;
+      box-shadow: 0 5px 14px rgba(255, 90, 40, 0.35); cursor: pointer; touch-action: manipulation;
+      transition: transform 0.08s;
+    }
+    .done-btn:active { transform: scale(0.96); }
+    .done-btn.is-done {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      box-shadow: 0 5px 14px rgba(22, 163, 74, 0.32);
+      animation: donePop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
+    }
+    @keyframes donePop { 0% { transform: scale(0.8); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+    /* ---------- 본문 ---------- */
+    main { flex: 1; min-height: 0; position: relative; overflow: hidden; }
+    .view {
+      position: absolute; inset: 0; display: none; flex-direction: column;
+      padding: 2px 14px 10px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+    .view.active { display: flex; }
+
+    /* ---------- 세트 알약 ---------- */
+    .set-pills { display: flex; gap: 8px; justify-content: center; padding: 4px 0 8px; flex-wrap: wrap; }
+    .set-pill {
+      display: inline-flex; align-items: center; gap: 5px; padding: 7px 15px; border-radius: 999px;
+      border: 1.5px solid var(--line); background: var(--card); color: var(--muted);
+      font-size: 13px; font-weight: 800; transition: all 0.15s; touch-action: manipulation;
+    }
+    .set-pill.cur { border-color: var(--brand); color: var(--brand-deep); background: var(--brand-soft); box-shadow: 0 3px 10px rgba(255, 106, 43, 0.18); }
+    .set-pill.done { border-color: transparent; background: var(--green-soft); color: var(--green); cursor: pointer; }
+    .set-pill.done:active { transform: scale(0.95); }
+    .set-pill.squat.cur { border-color: var(--violet); color: var(--violet-deep); background: var(--violet-soft); box-shadow: 0 3px 10px rgba(106, 92, 255, 0.18); }
+
+    /* ---------- 줄넘기 ---------- */
+    .hg-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 190px; padding: 2px 0; }
+    #hourglass {
+      width: min(60vw, 228px); height: auto; max-height: 43dvh;
+      filter: drop-shadow(0 16px 20px rgba(190, 90, 30, 0.2));
+      overflow: visible;
+    }
+    #sandStream, #sandSplash { opacity: 0; transition: opacity 0.25s; }
+    #sandSplash { transform-box: fill-box; transform-origin: center; }
+    #hourglass.running #sandStream { animation: streamDash 0.5s linear infinite; }
+    #hourglass.running #sandSplash { animation: splashPulse 0.45s ease-in-out infinite alternate; }
+    @keyframes streamDash { to { stroke-dashoffset: -24; } }
+    @keyframes splashPulse { from { transform: scaleX(0.75); } to { transform: scaleX(1.2); } }
+
+    .time-big {
+      font-size: clamp(56px, 17vw, 84px); font-weight: 900; letter-spacing: 0.5px; text-align: center;
+      line-height: 1; font-variant-numeric: tabular-nums; color: var(--ink); margin-top: 0;
+      transition: color 0.2s;
+    }
+    .time-big.running { color: var(--brand-deep); }
+    .time-big.done { font-size: clamp(40px, 12vw, 60px); color: var(--green); }
+    .rope-hint { text-align: center; color: var(--muted); font-size: 13.5px; font-weight: 800; margin: 9px 0 0; min-height: 20px; }
+
+    .rope-controls { display: flex; gap: 10px; margin-top: 14px; }
+    .btn-main {
+      flex: 2; min-height: 62px; border: none; border-radius: 20px;
+      background: linear-gradient(135deg, #ff8a3d, #ff5a36); color: #fff;
+      font-size: 19px; font-weight: 900; letter-spacing: -0.3px;
+      box-shadow: 0 8px 20px rgba(255, 90, 40, 0.32); cursor: pointer; touch-action: manipulation;
+      transition: transform 0.08s;
+    }
+    .btn-main:active { transform: scale(0.97); }
+    .btn-main:disabled { background: #d8cfc8; color: #fff; box-shadow: none; cursor: default; }
+    @media (prefers-color-scheme: dark) { .btn-main:disabled { background: #3b3446; color: #7d748a; } }
+    .btn-ghost {
+      flex: 1; min-height: 62px; border-radius: 20px; border: 1.5px solid var(--line);
+      background: var(--card); color: var(--ink); font-size: 16px; font-weight: 800;
+      box-shadow: var(--shadow); cursor: pointer; touch-action: manipulation; transition: transform 0.08s;
+    }
+    .btn-ghost:active { transform: scale(0.97); }
+    .btn-ghost:disabled { opacity: 0.45; }
+    .next-link {
+      display: block; width: 100%; margin-top: 10px; padding: 13px; border-radius: 16px;
+      border: 1.5px dashed var(--brand); background: var(--brand-soft); color: var(--brand-deep);
+      font-weight: 900; font-size: 14.5px; cursor: pointer; touch-action: manipulation;
+    }
+
+    /* ---------- 스쿼트 ---------- */
+    .mode-toggle {
+      display: flex; gap: 6px; background: var(--card); border: 1px solid var(--line);
+      border-radius: 16px; padding: 4px; box-shadow: var(--shadow); margin-bottom: 8px;
+    }
+    .mode-btn {
+      flex: 1; border: none; background: transparent; padding: 10px 6px; border-radius: 12px;
+      font-size: 14px; font-weight: 800; color: var(--muted); cursor: pointer; touch-action: manipulation;
+    }
+    .mode-btn.active { background: var(--brand); color: #fff; box-shadow: 0 4px 10px rgba(255, 106, 43, 0.3); }
+    .mode-btn[data-mode="auto"].active { background: var(--violet); box-shadow: 0 4px 10px rgba(106, 92, 255, 0.3); }
+
+    .squat-stage {
+      position: relative; flex: 1; min-height: 270px; margin-top: 2px; border-radius: 28px;
+      background: radial-gradient(circle at 50% 28%, #ffb45c 0%, #ff6a2b 46%, #e1265b 100%);
+      box-shadow: 0 14px 30px rgba(225, 38, 91, 0.25), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: manipulation;
+      cursor: pointer;
+    }
+    .squat-stage.auto-on {
+      background: radial-gradient(circle at 50% 28%, #9f95ff 0%, #6a5cff 46%, #4b2bd6 100%);
+      box-shadow: 0 14px 30px rgba(106, 92, 255, 0.28), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+      cursor: default;
+    }
+    .squat-stage:after {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(circle at 50% 118%, rgba(0, 0, 0, 0.26), transparent 58%);
+    }
+    .squat-stage.flash:before {
+      content: ""; position: absolute; inset: 0; background: rgba(255, 255, 255, 0.3);
+      animation: stageFlash 0.26s ease-out forwards; pointer-events: none; z-index: 0;
+    }
+    @keyframes stageFlash { from { opacity: 1; } to { opacity: 0; } }
+    .sq-progress {
+      position: absolute; top: 14px; left: 16px; right: 16px; height: 8px; border-radius: 99px;
+      background: rgba(255, 255, 255, 0.25); overflow: hidden; z-index: 2;
+    }
+    .sq-progress span {
+      display: block; height: 100%; width: 0%; border-radius: 99px; background: #fff;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.6); transition: width 0.18s ease-out;
+    }
+    .squat-count {
+      position: relative; z-index: 1; display: block;
+      font-size: clamp(150px, 47vw, 300px); font-weight: 900; line-height: 0.86;
+      letter-spacing: -6px; color: #fff; font-variant-numeric: tabular-nums;
+      text-shadow: 0 10px 0 rgba(120, 20, 20, 0.22), 0 0 46px rgba(255, 255, 255, 0.35);
+      will-change: transform;
+    }
+    .squat-count.pop { animation: countPop 0.32s cubic-bezier(0.2, 1.6, 0.4, 1); }
+    @keyframes countPop {
+      0% { transform: scale(1.6) rotate(var(--tilt, -2deg)); opacity: 0.35; filter: brightness(1.8); }
+      55% { transform: scale(0.9) rotate(var(--tilt, -2deg)); opacity: 1; filter: brightness(1); }
+      78% { transform: scale(1.06) rotate(0deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .squat-count.trophy { font-size: clamp(110px, 32vw, 200px); letter-spacing: 0; text-shadow: 0 8px 0 rgba(0, 0, 0, 0.15); }
+    .squat-goal {
+      position: relative; z-index: 1; margin-top: 10px; font-size: 15px; font-weight: 800;
+      color: rgba(255, 255, 255, 0.95); background: rgba(0, 0, 0, 0.18);
+      padding: 6px 14px; border-radius: 999px; backdrop-filter: blur(4px);
+    }
+    .squat-plus {
+      position: absolute; z-index: 2; left: 50%; top: 32%; font-size: 48px; font-weight: 900;
+      color: #fff; text-shadow: 0 3px 10px rgba(0, 0, 0, 0.25); opacity: 0; pointer-events: none;
+    }
+    .squat-plus.go { animation: plusFloat 0.55s ease-out forwards; }
+    @keyframes plusFloat {
+      0% { opacity: 1; transform: translate(-50%, 0) scale(0.7) rotate(-8deg); }
+      100% { opacity: 0; transform: translate(-50%, -90px) scale(1.5) rotate(8deg); }
+    }
+
+    .squat-controls { padding-top: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .hint { text-align: center; color: var(--muted); font-size: 13px; font-weight: 800; margin: 2px 0; }
+    .tempo-seg { display: flex; gap: 6px; justify-content: center; }
+    .tempo-seg button {
+      flex: 1; max-width: 120px; padding: 9px 0; border-radius: 12px; border: 1.5px solid var(--line);
+      background: var(--card); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .tempo-seg button.on { border-color: var(--violet); background: var(--violet-soft); color: var(--violet-deep); }
+    #autoToggle {
+      flex: none; width: 100%; min-height: 56px; font-size: 17px;
+      background: linear-gradient(135deg, #8f83ff, #6a5cff); box-shadow: 0 8px 20px rgba(106, 92, 255, 0.32);
+    }
+    #autoToggle.on { background: linear-gradient(135deg, #4b3fe0, #3b2fc4); }
+    .sq-tools { display: flex; gap: 8px; }
+    .sq-tools button {
+      flex: 1; padding: 11px 4px; border-radius: 14px; border: 1px solid var(--line);
+      background: var(--card); color: var(--muted); font-size: 13px; font-weight: 800;
+      cursor: pointer; box-shadow: var(--shadow); touch-action: manipulation;
+    }
+    .sq-tools button:active { transform: scale(0.97); }
+
+    /* ---------- 달력 ---------- */
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 10px; }
+    .stat {
+      background: var(--card); border: 1px solid var(--line); border-radius: 18px;
+      padding: 12px 14px; box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 2px;
+    }
+    .stat span { font-size: 12px; color: var(--muted); font-weight: 800; }
+    .stat b { font-size: 24px; font-weight: 900; letter-spacing: -0.5px; }
+    .stat:first-child b { color: var(--brand-deep); }
+    .cal-card { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 14px 12px 12px; box-shadow: var(--shadow); }
+    .cal-head { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px; }
+    .cal-head b { font-size: 17px; font-weight: 900; }
+    .cal-nav { display: flex; align-items: center; gap: 6px; }
+    .cal-nav button {
+      min-width: 34px; height: 34px; padding: 0 8px; border-radius: 11px; border: 1px solid var(--line);
+      background: var(--card2); color: var(--ink); font-size: 18px; font-weight: 800; cursor: pointer;
+    }
+    .cal-nav .cal-today-btn { font-size: 12px; font-weight: 800; border-color: var(--brand); background: var(--brand-soft); color: var(--brand-deep); padding: 0 10px; }
+    .cal-week { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; font-size: 11.5px; font-weight: 800; color: var(--muted); padding: 4px 0 6px; }
+    .cal-week span:first-child { color: var(--stamp); }
+    .cal-week span:last-child { color: #3b82f6; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px 2px; }
+    .cal-cell {
+      position: relative; aspect-ratio: 1 / 1.04; display: flex; align-items: center; justify-content: center;
+      border-radius: 14px; font-size: 14px; font-weight: 800; color: var(--ink); cursor: pointer;
+    }
+    .cal-cell.empty { visibility: hidden; cursor: default; }
+    .cal-cell.future .cal-num { opacity: 0.3; }
+    .cal-cell.today { background: var(--brand-soft); box-shadow: inset 0 0 0 2px var(--brand); }
+    .cal-cell.done { background: var(--green-soft); }
+    .cal-cell .cal-num { position: relative; z-index: 1; }
+    .cal-cell.done .cal-num { position: absolute; top: 3px; left: 6px; font-size: 10px; color: var(--green); opacity: 0.95; }
+    .stamp {
+      position: absolute; inset: 10% 6% 6% 6%; border-radius: 50%; border: 2.5px solid var(--stamp);
+      color: var(--stamp); display: flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 900; letter-spacing: -1px; transform: rotate(-12deg);
+      background: rgba(239, 68, 68, 0.06); box-shadow: inset 0 0 0 1.5px rgba(239, 68, 68, 0.3);
+      animation: stampIn 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+    }
+    @keyframes stampIn { 0% { transform: rotate(-12deg) scale(2.2); opacity: 0; } 100% { transform: rotate(-12deg) scale(1); opacity: 1; } }
+    .dots { position: absolute; bottom: 5px; left: 0; right: 0; display: flex; justify-content: center; gap: 2px; }
+    .dots .dot { width: 4px; height: 4px; border-radius: 50%; border: 1px solid var(--muted); opacity: 0.45; }
+    .dots .dot.on { opacity: 1; border-color: transparent; }
+    .dots .dot.rope.on { background: var(--brand); }
+    .dots .dot.squat.on { background: var(--violet); }
+    .cal-legend { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; padding-top: 10px; font-size: 11.5px; color: var(--muted); font-weight: 800; }
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-stamp { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--stamp); transform: rotate(-12deg); }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
+    .legend-dot.violet { background: var(--violet); }
+
+    .install-btn {
+      display: none; width: 100%; margin-top: 12px; padding: 14px; border-radius: 18px;
+      border: 1.5px solid var(--brand); background: var(--card); color: var(--brand-deep);
+      font-size: 15px; font-weight: 900; cursor: pointer; box-shadow: var(--shadow);
+    }
+    .install-btn.show { display: block; }
+    .footnote { text-align: center; color: var(--muted); font-size: 11.5px; font-weight: 700; margin: 12px 0 4px; }
+
+    /* ---------- 탭바 ---------- */
+    .tabbar {
+      display: flex; gap: 4px; padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+      background: var(--card); border-top: 1px solid var(--line);
+      box-shadow: 0 -4px 16px rgba(190, 90, 30, 0.06);
+    }
+    .tab {
+      flex: 1; border: none; background: transparent; padding: 6px 0 5px; border-radius: 14px;
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      font-size: 11.5px; font-weight: 800; color: var(--muted); cursor: pointer; touch-action: manipulation;
+    }
+    .tab .ic { font-size: 20px; line-height: 1.1; }
+    .tab.active { color: var(--brand-deep); background: var(--brand-soft); }
+    .tab[data-tab="squat"].active { color: var(--violet-deep); background: var(--violet-soft); }
+
+    /* ---------- 모달/시트 ---------- */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(25, 12, 8, 0.45); display: none;
+      align-items: flex-end; justify-content: center; z-index: 70; backdrop-filter: blur(2px);
+    }
+    .overlay.open { display: flex; }
+    .overlay.center { align-items: center; padding: 20px; }
+    .sheet {
+      width: 100%; max-width: 520px; background: var(--card); border-radius: 26px 26px 0 0;
+      padding: 10px 18px calc(20px + env(safe-area-inset-bottom)); animation: sheetUp 0.22s ease-out;
+      max-height: 88dvh; overflow-y: auto;
+    }
+    @keyframes sheetUp { from { transform: translateY(30px); opacity: 0.4; } to { transform: none; opacity: 1; } }
+    .sheet-handle { width: 42px; height: 5px; border-radius: 99px; background: var(--line); margin: 0 auto 10px; }
+    .sheet h2 { margin: 0 0 6px; font-size: 18px; font-weight: 900; }
+    .sheet-row { padding: 12px 0; border-top: 1px solid var(--line); }
+    .sheet-row:first-of-type { border-top: none; }
+    .sheet-lbl { font-size: 14px; font-weight: 900; margin-bottom: 8px; }
+    .stepper { display: flex; align-items: center; gap: 10px; justify-content: center; margin-bottom: 8px; }
+    .stepper button {
+      width: 46px; height: 46px; border-radius: 14px; border: 1.5px solid var(--line);
+      background: var(--card2); font-size: 22px; font-weight: 800; color: var(--ink); cursor: pointer;
+    }
+    .stepper button:active { transform: scale(0.94); }
+    .stepper b { min-width: 92px; text-align: center; font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; }
+    .quick { display: flex; gap: 6px; justify-content: center; }
+    .quick button {
+      flex: 1; padding: 9px 0; border-radius: 12px; border: 1.5px solid var(--line);
+      background: var(--card2); color: var(--muted); font-weight: 800; font-size: 13px; cursor: pointer;
+    }
+    .quick button.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-deep); }
+    .quick.violet button.on { border-color: var(--violet); background: var(--violet-soft); color: var(--violet-deep); }
+    .sheet .btn-main { width: 100%; flex: none; margin-top: 12px; min-height: 54px; font-size: 17px; }
+
+    .dialog {
+      width: 100%; max-width: 340px; background: var(--card); border-radius: 24px;
+      padding: 22px 20px 18px; text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+      animation: sheetUp 0.2s ease-out;
+    }
+    .dialog h2 { margin: 0 0 8px; font-size: 18px; font-weight: 900; }
+    .dialog p { margin: 0 0 18px; font-size: 14px; color: var(--muted); font-weight: 700; line-height: 1.55; white-space: pre-line; }
+    .dialog-btns { display: flex; gap: 8px; }
+    .dialog-btns button { flex: 1; padding: 14px 6px; border-radius: 15px; border: none; font-size: 15px; font-weight: 900; cursor: pointer; }
+    #confirmCancel { background: var(--card2); color: var(--muted); border: 1px solid var(--line); }
+    #confirmOk { background: linear-gradient(135deg, #ff8a3d, #ff5a36); color: #fff; }
+
+    /* ---------- 축하 오버레이 ---------- */
+    .celebrate {
+      position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; pointer-events: none; opacity: 0;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 190, 80, 0.28), rgba(255, 90, 40, 0.15) 40%, rgba(20, 10, 10, 0.58) 100%);
+      backdrop-filter: blur(3px); transition: opacity 0.25s;
+    }
+    .celebrate.show { opacity: 1; animation: celIn 0.45s cubic-bezier(0.2, 1.5, 0.4, 1); }
+    @keyframes celIn { 0% { transform: scale(0.7); } 100% { transform: scale(1); } }
+    .celebrate-emoji { font-size: 86px; line-height: 1; animation: celBounce 0.6s ease-in-out infinite alternate; }
+    @keyframes celBounce { from { transform: scale(1) rotate(-6deg); } to { transform: scale(1.12) rotate(6deg); } }
+    .celebrate-title {
+      margin-top: 12px; font-size: 34px; font-weight: 900; color: #fff; text-align: center; padding: 0 16px;
+      letter-spacing: -1px; text-shadow: 0 4px 0 rgba(0, 0, 0, 0.2), 0 0 30px rgba(255, 200, 80, 0.7);
+    }
+    .celebrate-sub { margin-top: 8px; font-size: 15px; font-weight: 800; color: rgba(255, 255, 255, 0.92); text-align: center; padding: 0 20px; }
+
+    #fx { position: fixed; inset: 0; pointer-events: none; z-index: 85; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom));
+      transform: translate(-50%, 12px); background: rgba(30, 20, 16, 0.93); color: #fff;
+      font-size: 13.5px; font-weight: 700; padding: 11px 16px; border-radius: 14px; opacity: 0;
+      pointer-events: none; transition: all 0.25s; z-index: 95; max-width: 88vw; text-align: center;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-height: 700px) {
+      .hg-wrap { min-height: 150px; }
+      #hourglass { max-height: 34dvh; }
+      .squat-stage { min-height: 220px; }
+      .time-big { font-size: clamp(46px, 14vw, 68px); }
+    }
+  </style>
+</head>
+<body>
+<div id="app">
+  <!-- 상단 -->
+  <header class="topbar">
+    <div class="brand">
+      <img class="brand-logo" src="./icon-192.png?v=20261217a" alt="" />
+      <div>
+        <h1>오늘의 운동</h1>
+        <p id="todayLabel">오늘</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="conn" class="conn">연결 중…</span>
+      <button class="iconbtn" id="settingsBtn" type="button" aria-label="운동 설정">⚙</button>
+    </div>
+  </header>
+
+  <!-- 오늘 요약 -->
+  <section class="today-bar" aria-label="오늘 진행 상황">
+    <div class="today-chips">
+      <button class="tchip" id="tchipRope" type="button" data-go="rope">⏳ <span>줄넘기</span> <b id="chipRopeNum">0</b>/2</button>
+      <button class="tchip" id="tchipSquat" type="button" data-go="squat">🦵 <span>스쿼트</span> <b id="chipSquatNum">0</b>/3</button>
+    </div>
+    <button class="done-btn" id="doneBtn" type="button">오늘 운동 완료!</button>
+  </section>
+
+  <main>
+    <!-- ============ 줄넘기 ============ -->
+    <section class="view active" id="view-rope" aria-label="줄넘기 타이머">
+      <div class="set-pills" id="ropeSets"></div>
+
+      <div class="hg-wrap">
+        <svg id="hourglass" viewBox="0 0 240 302" role="img" aria-label="모래시계">
+          <defs>
+            <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#dc9c5c" />
+              <stop offset="1" stop-color="#9a5a27" />
+            </linearGradient>
+            <linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" stop-color="#ffffff" stop-opacity="0.62" />
+              <stop offset="0.5" stop-color="#ffffff" stop-opacity="0.16" />
+              <stop offset="1" stop-color="#ffffff" stop-opacity="0.42" />
+            </linearGradient>
+            <linearGradient id="gSandTop" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffe38f" />
+              <stop offset="1" stop-color="#ffb020" />
+            </linearGradient>
+            <linearGradient id="gSandBot" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#ffc63f" />
+              <stop offset="1" stop-color="#e68a0c" />
+            </linearGradient>
+            <radialGradient id="gGlow" cx="0.5" cy="0.5" r="0.5">
+              <stop offset="0" stop-color="#ffcf5c" stop-opacity="0.75" />
+              <stop offset="1" stop-color="#ffcf5c" stop-opacity="0" />
+            </radialGradient>
+            <clipPath id="glassClip">
+              <path d="M46 30 L194 30 C194 78 150 106 128 133 L128 149 C150 176 194 204 194 252 L194 272 L46 272 L46 252 C46 204 90 176 112 149 L112 133 C90 106 46 78 46 30 Z" />
+            </clipPath>
+          </defs>
+
+          <ellipse cx="120" cy="152" rx="118" ry="142" fill="url(#gGlow)" opacity="0.4" />
+
+          <!-- 유리 몸체 -->
+          <path d="M46 30 L194 30 C194 78 150 106 128 133 L128 149 C150 176 194 204 194 252 L194 272 L46 272 L46 252 C46 204 90 176 112 149 L112 133 C90 106 46 78 46 30 Z"
+                fill="url(#gGlass)" stroke="#ffffff" stroke-opacity="0.7" stroke-width="2.5" />
+
+          <!-- 모래 -->
+          <g clip-path="url(#glassClip)">
+            <rect id="sandTop" x="0" y="48" width="240" height="104" fill="url(#gSandTop)" />
+            <path id="sandBottom" d="" fill="url(#gSandBot)" />
+            <line id="sandStream" x1="120" y1="147" x2="120" y2="210" stroke="#ffd257" stroke-width="4.5" stroke-linecap="round" stroke-dasharray="5 7" />
+            <ellipse id="sandSplash" cx="120" cy="210" rx="13" ry="3.5" fill="#ffe38f" />
+          </g>
+
+          <!-- 유리 하이라이트 -->
+          <path d="M62 46 C64 82 104 108 116 130" fill="none" stroke="#ffffff" stroke-opacity="0.55" stroke-width="5" stroke-linecap="round" />
+          <path d="M78 45 C80 70 100 88 112 105" fill="none" stroke="#ffffff" stroke-opacity="0.5" stroke-width="2.5" stroke-linecap="round" />
+          <path d="M62 256 C64 222 100 196 115 170" fill="none" stroke="#ffffff" stroke-opacity="0.35" stroke-width="4" stroke-linecap="round" />
+          <ellipse cx="120" cy="141" rx="20" ry="4" fill="#ffffff" opacity="0.28" />
+
+          <!-- 나무 뚜껑 -->
+          <ellipse cx="120" cy="296" rx="98" ry="5" fill="#000000" opacity="0.1" />
+          <rect x="22" y="6" width="196" height="26" rx="13" fill="url(#gWood)" />
+          <rect x="30" y="10" width="180" height="7" rx="3.5" fill="#ffffff" opacity="0.22" />
+          <rect x="22" y="268" width="196" height="26" rx="13" fill="url(#gWood)" />
+          <rect x="30" y="272" width="180" height="7" rx="3.5" fill="#ffffff" opacity="0.18" />
+        </svg>
+      </div>
+
+      <div class="time-big" id="ropeTime" aria-live="off">10:00</div>
+      <p class="rope-hint" id="ropeHint">1세트 · 10분</p>
+
+      <div class="rope-controls">
+        <button class="btn-ghost" id="ropeReset" type="button">↺ 리셋</button>
+        <button class="btn-main" id="ropeStart" type="button">▶ 시작</button>
+      </div>
+      <button class="next-link" id="ropeNext" type="button" hidden>스쿼트 하러 가기 →</button>
+    </section>
+
+    <!-- ============ 스쿼트 ============ -->
+    <section class="view" id="view-squat" aria-label="스쿼트 카운터">
+      <div class="set-pills" id="squatSets"></div>
+
+      <div class="mode-toggle" id="modeToggle" role="tablist" aria-label="스쿼트 세기 방식">
+        <button class="mode-btn active" type="button" data-mode="touch" role="tab">👆 직접 터치</button>
+        <button class="mode-btn" type="button" data-mode="auto" role="tab">⏱ 자동 템포</button>
+      </div>
+
+      <div class="squat-stage" id="squatStage" role="button" tabindex="0" aria-label="스쿼트 세기">
+        <div class="sq-progress"><span id="squatProgressBar"></span></div>
+        <div class="squat-count" id="squatCount">0</div>
+        <div class="squat-goal" id="squatGoal">목표 30개 · 30개 남음</div>
+        <div class="squat-plus" id="squatPlus">+1</div>
+      </div>
+
+      <div class="squat-controls">
+        <div id="touchControls">
+          <p class="hint">숫자 화면을 톡톡 눌러 하나씩 세요</p>
+        </div>
+        <div id="autoControls" hidden>
+          <div class="tempo-seg" id="tempoSeg" aria-label="자동 간격">
+            <button type="button" data-tempo="2">2초</button>
+            <button type="button" data-tempo="2.5" class="on">2.5초</button>
+            <button type="button" data-tempo="3">3초</button>
+          </div>
+          <button class="btn-main" id="autoToggle" type="button">▶ 자동 시작</button>
+        </div>
+        <div class="sq-tools" id="squatTools">
+          <button id="squatUndo" type="button">− 하나 취소</button>
+          <button id="squatSetReset" type="button">현재 세트 0으로</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 달력 ============ -->
+    <section class="view" id="view-cal" aria-label="이번 달 운동 달력">
+      <div class="stats">
+        <div class="stat"><span>🔥 연속 달성</span><b id="statStreak">0일</b></div>
+        <div class="stat"><span>✅ 이번 달 완료</span><b id="statMonth">0일</b></div>
+      </div>
+      <div class="cal-card">
+        <div class="cal-head">
+          <b id="calTitle">2026년 12월</b>
+          <div class="cal-nav">
+            <button id="calToday" class="cal-today-btn" type="button" hidden>오늘</button>
+            <button id="calPrev" type="button" aria-label="이전 달">‹</button>
+            <button id="calNext" type="button" aria-label="다음 달">›</button>
+          </div>
+        </div>
+        <div class="cal-week"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
+        <div class="cal-grid" id="calGrid"></div>
+        <div class="cal-legend">
+          <span class="legend-item"><i class="legend-stamp"></i>완료 도장</span>
+          <span class="legend-item"><i class="legend-dot"></i>줄넘기 세트</span>
+          <span class="legend-item"><i class="legend-dot violet"></i>스쿼트 세트</span>
+        </div>
+      </div>
+      <button class="install-btn" id="installBtn" type="button">📲 홈 화면에 앱으로 추가</button>
+      <p class="footnote">줄넘기 2세트 + 스쿼트 3세트를 모두 끝내면 자동으로 도장이 찍혀요.</p>
+    </section>
+  </main>
+
+  <!-- 탭바 -->
+  <nav class="tabbar" aria-label="운동 선택">
+    <button class="tab active" type="button" data-tab="rope"><span class="ic">⏳</span>줄넘기</button>
+    <button class="tab" type="button" data-tab="squat"><span class="ic">🦵</span>스쿼트</button>
+    <button class="tab" type="button" data-tab="cal"><span class="ic">📅</span>달력</button>
+  </nav>
+</div>
+
+<!-- 설정 시트 -->
+<div class="overlay" id="settingsOverlay" aria-hidden="true">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="sheet-handle"></div>
+    <h2 id="settingsTitle">운동 설정</h2>
+
+    <div class="sheet-row">
+      <div class="sheet-lbl">⏳ 줄넘기 세트당 시간</div>
+      <div class="stepper">
+        <button id="jumpMinus" type="button" aria-label="1분 줄이기">−</button>
+        <b id="jumpMinVal">10분</b>
+        <button id="jumpPlus" type="button" aria-label="1분 늘리기">+</button>
+      </div>
+      <div class="quick" id="jumpQuick">
+        <button type="button" data-min="5">5분</button>
+        <button type="button" data-min="10">10분</button>
+        <button type="button" data-min="15">15분</button>
+        <button type="button" data-min="20">20분</button>
+      </div>
+    </div>
+
+    <div class="sheet-row">
+      <div class="sheet-lbl">🦵 스쿼트 세트당 개수</div>
+      <div class="stepper">
+        <button id="sqTargetMinus" type="button" aria-label="5개 줄이기">−</button>
+        <b id="sqTargetVal">30개</b>
+        <button id="sqTargetPlus" type="button" aria-label="5개 늘리기">+</button>
+      </div>
+      <div class="quick violet" id="squatQuick">
+        <button type="button" data-count="20">20개</button>
+        <button type="button" data-count="30">30개</button>
+        <button type="button" data-count="40">40개</button>
+      </div>
+    </div>
+
+    <div class="sheet-row">
+      <div class="sheet-lbl">⏱ 자동 템포 간격</div>
+      <div class="quick violet" id="tempoQuick">
+        <button type="button" data-tempo="2">2초</button>
+        <button type="button" data-tempo="2.5">2.5초</button>
+        <button type="button" data-tempo="3">3초</button>
+      </div>
+    </div>
+
+    <button class="btn-main" id="settingsClose" type="button">완료</button>
+  </div>
+</div>
+
+<!-- 확인 대화상자 -->
+<div class="overlay center" id="confirmOverlay" aria-hidden="true">
+  <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMsg">
+    <h2 id="confirmTitle"></h2>
+    <p id="confirmMsg"></p>
+    <div class="dialog-btns">
+      <button id="confirmCancel" type="button">취소</button>
+      <button id="confirmOk" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- 축하 오버레이 -->
+<div class="celebrate" id="celebrate" aria-live="polite">
+  <div class="celebrate-emoji" id="celebrateEmoji">🎉</div>
+  <div class="celebrate-title" id="celebrateTitle"></div>
+  <div class="celebrate-sub" id="celebrateSub"></div>
+</div>
+
+<canvas id="fx"></canvas>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ================= 상수 ================= */
+  var DB_ROOT = 'https://heung-office-default-rtdb.firebaseio.com/apps/workout-2026';
+  var DAYS_URL = DB_ROOT + '/days';
+  var JUMP_SETS = 2;
+  var SQUAT_SETS = 3;
+  var LS_SETTINGS = 'workout.settings.v1';
+  var LS_PARTIAL = 'workout.squatPartial.v1';
+  var LS_PENDING = 'workout.pending.v1';
+  var DEFAULT_SETTINGS = { jumpMinutes: 10, squatTarget: 30, tempoSec: 2.5 };
+
+  /* ================= 상태 ================= */
+  var state = {
+    days: {},
+    loaded: false,
+    conn: 'connecting',
+    today: '',
+    tab: 'rope',
+    settings: null,
+    calY: 2026,
+    calM: 1,
+    es: null,
+    esOpen: 0,
+    pollTimer: null,
+    installEvent: null,
+    toastTimer: null,
+    celebrateTimer: null,
+    pending: {}
+  };
+
+  var timer = {
+    running: false,
+    totalMs: 600000,
+    remainingMs: 600000,
+    endAt: 0,
+    raf: 0,
+    endTO: null,
+    lastTickSec: -1,
+    wakeLock: null,
+    finishing: false
+  };
+
+  var sq = {
+    mode: 'touch',
+    count: 0,
+    autoRunning: false,
+    autoTimer: null,
+    busy: false,
+    resetTO: null
+  };
+
+  /* ================= 유틸 ================= */
+  function $(sel) { return document.querySelector(sel); }
+  function $$(sel) { return Array.prototype.slice.call(document.querySelectorAll(sel)); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function clampInt(v, min, max) {
+    var n = parseInt(v, 10);
+    if (isNaN(n)) n = min;
+    return Math.max(min, Math.min(max, n));
+  }
+
+  function todayKey() {
+    try {
+      var parts = {};
+      new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', year: 'numeric', month: '2-digit', day: '2-digit' })
+        .formatToParts(new Date())
+        .forEach(function (p) { parts[p.type] = p.value; });
+      if (parts.year && parts.month && parts.day) return parts.year + '-' + parts.month + '-' + parts.day;
+    } catch (e) {}
+    var d = new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+
+  function addDays(key, delta) {
+    var p = key.split('-');
+    var dt = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)));
+    dt.setUTCDate(dt.getUTCDate() + delta);
+    return dt.getUTCFullYear() + '-' + pad2(dt.getUTCMonth() + 1) + '-' + pad2(dt.getUTCDate());
+  }
+
+  function fmtKoreanDate(key) {
+    var p = key.split('-');
+    var dt = new Date(Date.UTC(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10)));
+    var wd = ['일', '월', '화', '수', '목', '금', '토'][dt.getUTCDay()];
+    return parseInt(p[1], 10) + '월 ' + parseInt(p[2], 10) + '일 ' + wd + '요일';
+  }
+
+  function fmtTime(ms) {
+    var s = Math.max(0, Math.ceil(ms / 1000));
+    return pad2(Math.floor(s / 60)) + ':' + pad2(s % 60);
+  }
+
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(state.toastTimer);
+    state.toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2600);
+  }
+
+  /* ================= 로컬 저장 ================= */
+  function loadSettings() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_SETTINGS) || 'null');
+      if (raw && typeof raw === 'object') {
+        return {
+          jumpMinutes: clampInt(raw.jumpMinutes, 1, 60) || 10,
+          squatTarget: clampInt(raw.squatTarget, 5, 100) || 30,
+          tempoSec: (Number(raw.tempoSec) === 2 || Number(raw.tempoSec) === 3) ? Number(raw.tempoSec) : 2.5
+        };
+      }
+    } catch (e) {}
+    return { jumpMinutes: DEFAULT_SETTINGS.jumpMinutes, squatTarget: DEFAULT_SETTINGS.squatTarget, tempoSec: DEFAULT_SETTINGS.tempoSec };
+  }
+  function saveSettings() {
+    try { localStorage.setItem(LS_SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
+  }
+  function loadPartial() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_PARTIAL) || 'null');
+      if (raw && raw.date === state.today) {
+        var c = parseInt(raw.count, 10);
+        if (!isNaN(c) && c >= 0 && c < state.settings.squatTarget) { sq.count = c; return; }
+      }
+    } catch (e) {}
+    sq.count = 0;
+  }
+  function savePartial() {
+    try { localStorage.setItem(LS_PARTIAL, JSON.stringify({ date: state.today, count: sq.count })); } catch (e) {}
+  }
+  function loadPending() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_PENDING) || 'null');
+      if (raw && typeof raw === 'object') return raw;
+    } catch (e) {}
+    return {};
+  }
+  function savePending() {
+    try { localStorage.setItem(LS_PENDING, JSON.stringify(state.pending)); } catch (e) {}
+  }
+
+  /* ================= Firebase REST + SSE ================= */
+  function setConn(kind) {
+    state.conn = kind;
+    var el = $('#conn');
+    if (!el) return;
+    if (kind === 'live') { el.textContent = '● 실시간'; el.className = 'conn live'; }
+    else if (kind === 'poll') { el.textContent = '◐ 동기화'; el.className = 'conn poll'; }
+    else if (kind === 'off') { el.textContent = '○ 오프라인'; el.className = 'conn off'; }
+    else { el.textContent = '연결 중…'; el.className = 'conn'; }
+  }
+
+  function todayData() {
+    var d = state.days[state.today];
+    if (!d || typeof d !== 'object') d = {};
+    return {
+      completed: d.completed === true,
+      jumpRopeSets: clampInt(d.jumpRopeSets, 0, JUMP_SETS),
+      squatSets: clampInt(d.squatSets, 0, SQUAT_SETS),
+      completedAt: d.completedAt || null
+    };
+  }
+
+  function dayData(key) {
+    var d = state.days[key];
+    if (!d || typeof d !== 'object') return null;
+    return {
+      completed: d.completed === true,
+      jumpRopeSets: clampInt(d.jumpRopeSets, 0, JUMP_SETS),
+      squatSets: clampInt(d.squatSets, 0, SQUAT_SETS),
+      completedAt: d.completedAt || null
+    };
+  }
+
+  function applyPendingOverlay() {
+    for (var key in state.pending) {
+      if (!Object.prototype.hasOwnProperty.call(state.pending, key)) continue;
+      var p = state.pending[key];
+      if (!p || typeof p !== 'object') continue;
+      var cur = (state.days[key] && typeof state.days[key] === 'object') ? state.days[key] : {};
+      var merged = {};
+      for (var k in cur) merged[k] = cur[k];
+      for (var k2 in p) {
+        if (p[k2] === null) delete merged[k2];
+        else merged[k2] = p[k2];
+      }
+      state.days[key] = merged;
+    }
+  }
+
+  function saveToday(patch) {
+    var key = state.today;
+    var cur = (state.days[key] && typeof state.days[key] === 'object') ? state.days[key] : {};
+    var next = {};
+    for (var k in cur) next[k] = cur[k];
+    var send = {};
+    for (var k2 in patch) {
+      var v = patch[k2];
+      if (v === null || typeof v === 'undefined') { delete next[k2]; send[k2] = null; }
+      else { next[k2] = v; send[k2] = v; }
+    }
+    if (typeof next.completed === 'undefined') next.completed = false;
+    if (typeof next.jumpRopeSets === 'undefined') next.jumpRopeSets = 0;
+    if (typeof next.squatSets === 'undefined') next.squatSets = 0;
+    state.days[key] = next;
+    renderAll();
+
+    fetch(DAYS_URL + '/' + key + '.json', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(send)
+    }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      delete state.pending[key];
+      savePending();
+      if (state.conn === 'off') setConn('poll');
+    }).catch(function () {
+      state.pending[key] = Object.assign({}, state.pending[key] || {}, send);
+      savePending();
+      toast('연결이 불안정해요. 다시 연결되면 저장할게요.');
+    });
+  }
+
+  function flushPending() {
+    var keys = Object.keys(state.pending);
+    keys.forEach(function (key) {
+      var send = state.pending[key];
+      fetch(DAYS_URL + '/' + key + '.json', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(send)
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        delete state.pending[key];
+        savePending();
+      }).catch(function () {});
+    });
+  }
+
+  function fetchAll(isRetry) {
+    return fetch(DAYS_URL + '.json', { cache: 'no-store' }).then(function (r) {
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function (data) {
+      state.days = (data && typeof data === 'object') ? data : {};
+      applyPendingOverlay();
+      state.loaded = true;
+      afterRemote();
+      if (state.esOpen === 0 && !state.pollTimer) setConn('poll');
+    }).catch(function () {
+      if (!state.loaded) {
+        state.loaded = true;
+        renderAll();
+      }
+      if (state.esOpen === 0) setConn('off');
+      if (!isRetry) toast('기록을 불러오지 못했어요. 연결을 확인할게요.');
+    });
+  }
+
+  function stopPolling() {
+    if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+  }
+  function startPolling() {
+    if (state.pollTimer || state.esOpen > 0) return;
+    state.pollTimer = setInterval(function () { fetchAll(true); }, 20000);
+    setConn('poll');
+  }
+
+  function applyRemote(path, data) {
+    if (!path || path === '/') {
+      state.days = (data && typeof data === 'object') ? data : {};
+    } else {
+      var key = path.replace(/^\//, '');
+      if (data === null || typeof data === 'undefined') delete state.days[key];
+      else state.days[key] = data;
+    }
+    applyPendingOverlay();
+    state.loaded = true;
+    afterRemote();
+  }
+
+  function openStream() {
+    if (typeof EventSource === 'undefined') return false;
+    try {
+      var es = new EventSource(DAYS_URL + '.json');
+      var onEvent = function (e) {
+        var m;
+        try { m = JSON.parse(e.data); } catch (_) { return; }
+        applyRemote(m.path, m.data);
+      };
+      es.addEventListener('put', onEvent);
+      es.addEventListener('patch', onEvent);
+      es.onopen = function () {
+        if (!es._open) { es._open = true; state.esOpen++; }
+        setConn('live');
+        stopPolling();
+      };
+      es.onerror = function () {
+        if (es._open) { es._open = false; state.esOpen = Math.max(0, state.esOpen - 1); }
+        if (state.esOpen === 0) startPolling();
+      };
+      state.es = es;
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function startSync() {
+    fetchAll().then(function () {
+      flushPending();
+      var ok = openStream();
+      if (!ok) { startPolling(); return; }
+      setTimeout(function () { if (state.esOpen === 0) startPolling(); }, 6000);
+    });
+  }
+
+  function afterRemote() {
+    var k = todayKey();
+    if (k !== state.today) { handleRollover(k); return; }
+    // 다른 기기에서 세트를 이미 끝낸 경우 타이머 정리
+    var t = todayData();
+    if (t.jumpRopeSets >= JUMP_SETS && timer.running) {
+      timer.running = false;
+      cancelAnimationFrame(timer.raf);
+      clearTimeout(timer.endTO);
+      timer.remainingMs = timer.totalMs;
+      releaseWakeLock();
+    }
+    if (t.squatSets >= SQUAT_SETS && sq.autoRunning) stopAuto();
+    renderAll();
+  }
+
+  function handleRollover(newKey) {
+    state.today = newKey;
+    sq.count = 0;
+    sq.busy = false;
+    clearTimeout(sq.resetTO);
+    stopAuto();
+    loadPartial();
+    pauseTimer();
+    timer.totalMs = ropeTotalMs();
+    timer.remainingMs = timer.totalMs;
+    timer.lastTickSec = -1;
+    var p = newKey.split('-');
+    state.calY = parseInt(p[0], 10);
+    state.calM = parseInt(p[1], 10);
+    $('#todayLabel').textContent = fmtKoreanDate(newKey);
+    renderAll();
+  }
+
+  /* ================= 소리·진동 ================= */
+  var audioCtx = null;
+  function ensureAudio() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+
+  function tone(freq, dur, opts) {
+    opts = opts || {};
+    var ac = ensureAudio();
+    if (!ac) return;
+    try {
+      var t0 = ac.currentTime + (opts.delay || 0);
+      var osc = ac.createOscillator();
+      var g = ac.createGain();
+      osc.type = opts.type || 'sine';
+      osc.frequency.setValueAtTime(freq, t0);
+      if (opts.slideTo) osc.frequency.exponentialRampToValueAtTime(opts.slideTo, t0 + dur);
+      var vol = (opts.vol == null) ? 0.22 : opts.vol;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      osc.connect(g);
+      g.connect(ac.destination);
+      osc.start(t0);
+      osc.stop(t0 + dur + 0.04);
+    } catch (e) {}
+  }
+
+  function vibrate(p) {
+    try { if (navigator.vibrate) navigator.vibrate(p); } catch (e) {}
+  }
+
+  function beepSquat(n, target) {
+    if (n % 5 === 0 && n < target) {
+      tone(880, 0.11, { type: 'triangle', vol: 0.2 });
+      tone(1175, 0.13, { type: 'triangle', vol: 0.16, delay: 0.08 });
+    } else {
+      var base = 520 + (n % 5) * 45;
+      tone(base, 0.06, { type: 'triangle', vol: 0.17 });
+    }
+  }
+
+  function playCountdownTick(sec) {
+    tone(sec <= 3 ? 1046 : 784, 0.07, { type: 'triangle', vol: 0.13 });
+  }
+
+  function playSetDoneSound() {
+    [523.25, 659.25, 783.99, 1046.5].forEach(function (f, i) {
+      tone(f, 0.3, { type: 'triangle', vol: 0.24, delay: i * 0.11 });
+    });
+    tone(1318.5, 0.5, { type: 'sine', vol: 0.16, delay: 0.46 });
+  }
+
+  function playCompleteFanfare() {
+    var seq = [[523.25, 0], [659.25, 0.12], [783.99, 0.24], [1046.5, 0.36], [1318.5, 0.56], [1568, 0.7]];
+    seq.forEach(function (p) { tone(p[0], 0.36, { type: 'triangle', vol: 0.24, delay: p[1] }); });
+    tone(1046.5, 0.85, { type: 'sine', vol: 0.16, delay: 0.88 });
+  }
+
+  /* ================= 컨페티 ================= */
+  var fx = { dpr: 1, parts: [], raf: 0 };
+  function sizeFx() {
+    var c = $('#fx');
+    fx.dpr = Math.min(window.devicePixelRatio || 1, 2);
+    c.width = Math.max(1, Math.floor(window.innerWidth * fx.dpr));
+    c.height = Math.max(1, Math.floor(window.innerHeight * fx.dpr));
+    c.style.width = window.innerWidth + 'px';
+    c.style.height = window.innerHeight + 'px';
+  }
+  function confetti(n) {
+    var c = $('#fx');
+    if (!c) return;
+    if (!c.width) sizeFx();
+    else if (c.width !== Math.floor(window.innerWidth * fx.dpr)) sizeFx();
+    var w = c.width, h = c.height, dpr = fx.dpr || 1;
+    var colors = ['#ff6a2b', '#ffb020', '#ff4d6d', '#6a5cff', '#22c55e', '#38bdf8', '#ffffff'];
+    for (var i = 0; i < (n || 60); i++) {
+      fx.parts.push({
+        x: Math.random() * w,
+        y: -Math.random() * h * 0.3,
+        vx: (Math.random() - 0.5) * 7 * dpr,
+        vy: (2 + Math.random() * 6) * dpr,
+        g: 0.22 * dpr,
+        w: (6 + Math.random() * 8) * dpr,
+        h: (8 + Math.random() * 10) * dpr,
+        rot: Math.random() * 6.28,
+        vr: (Math.random() - 0.5) * 0.35,
+        color: colors[(Math.random() * colors.length) | 0],
+        life: 0,
+        maxLife: 95 + Math.random() * 55,
+        shape: Math.random() < 0.3 ? 'circle' : 'rect'
+      });
+    }
+    if (!fx.raf) fx.raf = requestAnimationFrame(fxLoop);
+  }
+  function fxLoop() {
+    var c = $('#fx');
+    if (!c) { fx.raf = 0; return; }
+    var ctx = c.getContext('2d');
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (var i = fx.parts.length - 1; i >= 0; i--) {
+      var p = fx.parts[i];
+      p.vy += p.g; p.x += p.vx; p.y += p.vy; p.vx *= 0.995; p.rot += p.vr; p.life++;
+      if (p.life > p.maxLife || p.y > c.height + 50) { fx.parts.splice(i, 1); continue; }
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, 1 - p.life / p.maxLife);
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.fillStyle = p.color;
+      if (p.shape === 'circle') { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 6.283); ctx.fill(); }
+      else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      ctx.restore();
+    }
+    if (fx.parts.length) fx.raf = requestAnimationFrame(fxLoop);
+    else { fx.raf = 0; ctx.clearRect(0, 0, c.width, c.height); }
+  }
+
+  function celebrate(emoji, title, sub, ms) {
+    var el = $('#celebrate');
+    $('#celebrateEmoji').textContent = emoji;
+    $('#celebrateTitle').textContent = title;
+    $('#celebrateSub').textContent = sub || '';
+    el.classList.remove('show');
+    void el.offsetWidth;
+    el.classList.add('show');
+    clearTimeout(state.celebrateTimer);
+    state.celebrateTimer = setTimeout(function () { el.classList.remove('show'); }, ms || 2300);
+  }
+
+  /* ================= 화면 잠금 유지 ================= */
+  function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator && !timer.wakeLock) {
+        navigator.wakeLock.request('screen').then(function (l) {
+          timer.wakeLock = l;
+          try { l.addEventListener('release', function () { if (timer.wakeLock === l) timer.wakeLock = null; }); } catch (e) {}
+        }).catch(function () {});
+      }
+    } catch (e) {}
+  }
+  function releaseWakeLock() {
+    try { if (timer.wakeLock) { timer.wakeLock.release(); timer.wakeLock = null; } } catch (e) {}
+  }
+
+  /* ================= 줄넘기 타이머 ================= */
+  function ropeTotalMs() { return state.settings.jumpMinutes * 60000; }
+
+  function startTimer() {
+    ensureAudio();
+    var t = todayData();
+    if (t.jumpRopeSets >= JUMP_SETS) { toast('오늘 줄넘기는 이미 끝냈어요! 🎉'); return; }
+    if (timer.running) return;
+    if (timer.remainingMs <= 0) timer.remainingMs = timer.totalMs;
+    timer.totalMs = ropeTotalMs();
+    timer.running = true;
+    timer.finishing = false;
+    timer.endAt = Date.now() + timer.remainingMs;
+    timer.lastTickSec = -1;
+    requestWakeLock();
+    cancelAnimationFrame(timer.raf);
+    timer.raf = requestAnimationFrame(tickFrame);
+    clearTimeout(timer.endTO);
+    timer.endTO = setTimeout(checkTimerEnd, Math.max(0, timer.endAt - Date.now()) + 30);
+    renderRope();
+  }
+
+  function pauseTimer() {
+    if (!timer.running) return;
+    timer.remainingMs = Math.max(0, timer.endAt - Date.now());
+    timer.running = false;
+    cancelAnimationFrame(timer.raf);
+    clearTimeout(timer.endTO);
+    releaseWakeLock();
+    renderRope();
+  }
+
+  function tickFrame() {
+    if (!timer.running) return;
+    var rem = timer.endAt - Date.now();
+    if (rem <= 0) {
+      timer.remainingMs = 0;
+      if (!timer.finishing) finishRopeSet();
+      return;
+    }
+    timer.remainingMs = rem;
+    updateRopeTime(rem);
+    renderHourglass(rem / timer.totalMs, true);
+    var sec = Math.ceil(rem / 1000);
+    if (sec <= 10 && sec !== timer.lastTickSec) {
+      timer.lastTickSec = sec;
+      playCountdownTick(sec);
+      if (sec <= 3) vibrate(25);
+    }
+    timer.raf = requestAnimationFrame(tickFrame);
+  }
+
+  function checkTimerEnd() {
+    if (!timer.running) return;
+    if (Date.now() >= timer.endAt - 5) {
+      if (!timer.finishing) finishRopeSet();
+    } else {
+      timer.endTO = setTimeout(checkTimerEnd, Math.max(20, timer.endAt - Date.now()) + 30);
+    }
+  }
+
+  function updateRopeTime(rem) {
+    var el = $('#ropeTime');
+    var txt = fmtTime(rem);
+    if (el.textContent !== txt) el.textContent = txt;
+  }
+
+  function finishRopeSet() {
+    if (!timer.running || timer.finishing) return;
+    timer.finishing = true;
+    timer.running = false;
+    timer.remainingMs = 0;
+    cancelAnimationFrame(timer.raf);
+    clearTimeout(timer.endTO);
+    releaseWakeLock();
+
+    var t = todayData();
+    if (t.jumpRopeSets >= JUMP_SETS) {
+      timer.finishing = false;
+      renderRope();
+      return;
+    }
+    var newSets = Math.min(JUMP_SETS, t.jumpRopeSets + 1);
+    var patch = { jumpRopeSets: newSets };
+
+    playSetDoneSound();
+    vibrate([90, 60, 130, 60, 240]);
+    confetti(80);
+    celebrate('🎉', '줄넘기 ' + newSets + '세트 완료!',
+      newSets >= JUMP_SETS ? '줄넘기 끝! 이제 스쿼트 하러 가요 💪' : '잠깐 숨 고르고, 다음 세트 준비!', 2100);
+
+    // 다음 세트 대기 상태로 타이머 초기화
+    timer.totalMs = ropeTotalMs();
+    timer.remainingMs = timer.totalMs;
+    timer.lastTickSec = -1;
+    timer.finishing = false;
+
+    saveToday(patch);
+    maybeAutoComplete(1500);
+  }
+
+  function renderHourglass(frac, running) {
+    frac = Math.max(0, Math.min(1, frac));
+    var svg = $('#hourglass');
+    if (!svg) return;
+    svg.classList.toggle('running', !!running && frac > 0);
+
+    var topY = 146 - frac * 98; // 48(가득) → 146(비움)
+    var sandTop = $('#sandTop');
+    sandTop.setAttribute('y', topY.toFixed(2));
+    sandTop.setAttribute('height', Math.max(0, 152 - topY).toFixed(2));
+
+    var amount = 1 - frac;
+    var bh = amount * 104;
+    var botTop = 272 - bh;
+    var peak = Math.min(11, bh * 0.28);
+    var bottom = $('#sandBottom');
+    if (bh < 0.8) {
+      bottom.setAttribute('d', '');
+    } else {
+      var lx = (120 - peak * 0.9).toFixed(2);
+      var rx = (120 + peak * 0.9).toFixed(2);
+      bottom.setAttribute('d',
+        'M 0 ' + botTop.toFixed(2) + ' L ' + lx + ' ' + botTop.toFixed(2) +
+        ' Q 120 ' + (botTop - 2 * peak).toFixed(2) + ' ' + rx + ' ' + botTop.toFixed(2) +
+        ' L 240 ' + botTop.toFixed(2) + ' L 240 300 L 0 300 Z');
+    }
+    var stream = $('#sandStream');
+    var splash = $('#sandSplash');
+    var showStream = !!running && frac > 0 && (botTop - 148) > 8 && bh > 2;
+    stream.style.opacity = showStream ? '1' : '0';
+    splash.style.opacity = showStream ? '1' : '0';
+    if (showStream) {
+      var y2 = Math.max(152, botTop - 1);
+      stream.setAttribute('y1', '147');
+      stream.setAttribute('y2', y2.toFixed(2));
+      splash.setAttribute('cx', '120');
+      splash.setAttribute('cy', (botTop - 1).toFixed(2));
+    }
+  }
+
+  /* ================= 스쿼트 ================= */
+  function squatTarget() { return state.settings.squatTarget; }
+  function squatAllDone() { return todayData().squatSets >= SQUAT_SETS; }
+
+  function incrementSquat() {
+    if (sq.busy) return;
+    if (squatAllDone()) return;
+    var target = squatTarget();
+    if (sq.count >= target) return;
+    sq.count++;
+    savePartial();
+    beepSquat(sq.count, target);
+    vibrate(sq.count % 5 === 0 ? [25, 20, 25] : 18);
+    renderSquatCount(true);
+    if (sq.count >= target) completeSquatSet();
+  }
+
+  function completeSquatSet() {
+    stopAuto();
+    sq.busy = true;
+    var t = todayData();
+    var newSets = Math.min(SQUAT_SETS, t.squatSets + 1);
+    var patch = { squatSets: newSets };
+
+    playSetDoneSound();
+    vibrate([90, 60, 130, 60, 240]);
+    confetti(80);
+    celebrate('🔥', '스쿼트 ' + newSets + '세트 완료!',
+      newSets >= SQUAT_SETS ? '스쿼트 3세트 끝! 최고예요 💪' : '숨 고르고 다음 세트!', 2100);
+
+    saveToday(patch);
+    maybeAutoComplete(1500);
+    renderSquat();
+
+    clearTimeout(sq.resetTO);
+    sq.resetTO = setTimeout(function () {
+      sq.busy = false;
+      var tt = todayData();
+      if (tt.squatSets === newSets) { sq.count = 0; savePartial(); }
+      renderSquat();
+    }, 1700);
+  }
+
+  function autoStart() {
+    if (squatAllDone()) return;
+    if (sq.autoRunning) return;
+    ensureAudio();
+    sq.autoRunning = true;
+    clearInterval(sq.autoTimer);
+    sq.autoTimer = setInterval(function () {
+      if (!sq.autoRunning) return;
+      incrementSquat();
+      if (sq.count >= squatTarget() || squatAllDone()) stopAuto();
+    }, state.settings.tempoSec * 1000);
+    renderSquat();
+  }
+
+  function stopAuto() {
+    clearInterval(sq.autoTimer);
+    sq.autoTimer = null;
+    sq.autoRunning = false;
+  }
+
+  function maybeAutoComplete(delay) {
+    var t = todayData();
+    if (t.jumpRopeSets >= JUMP_SETS && t.squatSets >= SQUAT_SETS && !t.completed) {
+      saveToday({ completed: true, completedAt: new Date().toISOString() });
+      setTimeout(function () {
+        playCompleteFanfare();
+        vibrate([130, 60, 130, 60, 130, 60, 320]);
+        confetti(170);
+        celebrate('🏆', '오늘 운동 완료!', '줄넘기 2세트 · 스쿼트 3세트 — 해냈어요!', 2900);
+      }, delay || 1400);
+      return true;
+    }
+    return false;
+  }
+
+  function sqUndo() {
+    if (sq.busy || squatAllDone()) return;
+    if (sq.count <= 0) { toast('취소할 숫자가 없어요.'); return; }
+    sq.count--;
+    savePartial();
+    tone(392, 0.06, { type: 'triangle', vol: 0.14 });
+    vibrate(12);
+    renderSquat();
+  }
+
+  function sqResetSet() {
+    if (sq.busy) return;
+    stopAuto();
+    sq.count = 0;
+    savePartial();
+    renderSquat();
+    toast('현재 세트 숫자를 0으로 돌렸어요.');
+  }
+
+  /* ================= 세트/완료 처리 ================= */
+  function undoJumpSet(idx) {
+    var t = todayData();
+    if (idx >= t.jumpRopeSets) return;
+    var patch = { jumpRopeSets: idx };
+    if (t.completed) { patch.completed = false; patch.completedAt = null; }
+    pauseTimer();
+    timer.totalMs = ropeTotalMs();
+    timer.remainingMs = timer.totalMs;
+    timer.lastTickSec = -1;
+    saveToday(patch);
+    toast((idx + 1) + '세트 완료를 취소했어요.');
+    renderRope();
+  }
+
+  function undoSquatSet(idx) {
+    var t = todayData();
+    if (idx >= t.squatSets) return;
+    stopAuto();
+    clearTimeout(sq.resetTO);
+    sq.busy = false;
+    var patch = { squatSets: idx };
+    if (t.completed) { patch.completed = false; patch.completedAt = null; }
+    saveToday(patch);
+    sq.count = 0;
+    savePartial();
+    renderSquat();
+    toast((idx + 1) + '세트 완료를 취소했어요.');
+  }
+
+  function completeTodayNow() {
+    var t = todayData();
+    if (t.completed) return;
+    saveToday({ completed: true, completedAt: new Date().toISOString() });
+    playCompleteFanfare();
+    vibrate([130, 60, 130, 60, 130, 60, 320]);
+    confetti(170);
+    celebrate('🏆', '오늘 운동 완료!', '줄넘기 ' + t.jumpRopeSets + '세트 · 스쿼트 ' + t.squatSets + '세트', 2900);
+  }
+
+  function onDoneBtn() {
+    var t = todayData();
+    if (t.completed) {
+      confirmBox('오늘 운동 완료를 취소할까요?', '완료 도장이 지워지고, 다시 완료할 수 있어요.', '완료 취소', function () {
+        saveToday({ completed: false, completedAt: null });
+        toast('완료를 취소했어요. 다시 하면 또 찍혀요!');
+      });
+      return;
+    }
+    if (t.jumpRopeSets >= JUMP_SETS && t.squatSets >= SQUAT_SETS) {
+      completeTodayNow();
+      return;
+    }
+    confirmBox('아직 남은 세트가 있어요',
+      '줄넘기 ' + t.jumpRopeSets + '/2세트 · 스쿼트 ' + t.squatSets + '/3세트\n그래도 오늘 운동 완료로 표시할까요?',
+      '그래도 완료!', function () { completeTodayNow(); });
+  }
+
+  /* ================= 렌더 ================= */
+  function renderAll() {
+    renderTodayBar();
+    renderRope();
+    renderSquat();
+    renderCalendar();
+  }
+
+  function renderTodayBar() {
+    var t = todayData();
+    $('#chipRopeNum').textContent = t.jumpRopeSets;
+    $('#chipSquatNum').textContent = t.squatSets;
+    $('#tchipRope').classList.toggle('full', t.jumpRopeSets >= JUMP_SETS);
+    $('#tchipSquat').classList.toggle('full', t.squatSets >= SQUAT_SETS);
+    var btn = $('#doneBtn');
+    if (t.completed) {
+      if (!btn.classList.contains('is-done')) btn.textContent = '✓ 완료!';
+      btn.classList.add('is-done');
+    } else {
+      btn.classList.remove('is-done');
+      btn.textContent = '오늘 운동 완료!';
+    }
+  }
+
+  function renderRope() {
+    var t = todayData();
+    var allDone = t.jumpRopeSets >= JUMP_SETS;
+
+    // 세트 알약
+    var html = '';
+    for (var i = 0; i < JUMP_SETS; i++) {
+      var done = i < t.jumpRopeSets;
+      var cur = i === t.jumpRopeSets && !allDone;
+      html += '<button type="button" class="set-pill' + (done ? ' done' : '') + (cur ? ' cur' : '') + '" data-jset="' + i + '"' + (done ? '' : ' disabled') + '>' +
+        (done ? '✓ ' : '') + (i + 1) + '세트</button>';
+    }
+    $('#ropeSets').innerHTML = html;
+
+    // 시간
+    var timeEl = $('#ropeTime');
+    var startBtn = $('#ropeStart');
+    var resetBtn = $('#ropeReset');
+    if (allDone) {
+      timeEl.textContent = '완료!';
+      timeEl.classList.remove('running');
+      timeEl.classList.add('done');
+      $('#ropeHint').textContent = '오늘 줄넘기 2세트 완료! 🎉';
+      startBtn.disabled = true;
+      resetBtn.disabled = true;
+      startBtn.textContent = '오늘 줄넘기 끝!';
+      renderHourglass(0, false);
+    } else {
+      timeEl.classList.remove('done');
+      timeEl.classList.toggle('running', timer.running);
+      timeEl.textContent = fmtTime(timer.remainingMs);
+      var partialPause = !timer.running && timer.remainingMs < timer.totalMs;
+      $('#ropeHint').textContent = (timer.running ? '진행 중 · ' : (partialPause ? '일시정지 · ' : '')) +
+        (t.jumpRopeSets + 1) + '세트 · ' + state.settings.jumpMinutes + '분';
+      startBtn.disabled = false;
+      resetBtn.disabled = false;
+      startBtn.textContent = timer.running ? '⏸ 일시정지' : (partialPause ? '▶ 계속' : '▶ 시작');
+      renderHourglass(timer.remainingMs / timer.totalMs, timer.running);
+    }
+
+    // 다음 운동 링크
+    var next = $('#ropeNext');
+    if (allDone && t.squatSets < SQUAT_SETS && !t.completed) {
+      next.hidden = false;
+      next.textContent = '스쿼트 하러 가기 → (' + t.squatSets + '/3세트)';
+    } else {
+      next.hidden = true;
+    }
+  }
+
+  function renderSquat() {
+    var t = todayData();
+    var allDone = t.squatSets >= SQUAT_SETS;
+
+    // 세트 알약
+    var html = '';
+    for (var i = 0; i < SQUAT_SETS; i++) {
+      var done = i < t.squatSets;
+      var cur = i === t.squatSets && !allDone;
+      html += '<button type="button" class="set-pill squat' + (done ? ' done' : '') + (cur ? ' cur' : '') + '" data-sset="' + i + '"' + (done ? '' : ' disabled') + '>' +
+        (done ? '✓ ' : '') + (i + 1) + '세트</button>';
+    }
+    $('#squatSets').innerHTML = html;
+
+    // 모드 버튼
+    $$('#modeToggle .mode-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-mode') === sq.mode);
+    });
+
+    var stage = $('#squatStage');
+    stage.classList.toggle('all-done', allDone);
+    stage.classList.toggle('auto-on', !allDone && sq.mode === 'auto');
+    stage.style.cursor = (allDone || sq.mode !== 'touch') ? 'default' : 'pointer';
+
+    // 컨트롤 표시
+    $('#touchControls').hidden = allDone || sq.mode !== 'touch';
+    $('#autoControls').hidden = allDone || sq.mode !== 'auto';
+    $('#squatTools').style.display = allDone ? 'none' : 'flex';
+
+    var autoBtn = $('#autoToggle');
+    autoBtn.classList.toggle('on', sq.autoRunning);
+    autoBtn.textContent = sq.autoRunning ? '⏸ 자동 일시정지' : (sq.count > 0 ? '▶ 자동 계속' : '▶ 자동 시작');
+
+    $$('#tempoSeg button').forEach(function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-tempo')) === state.settings.tempoSec);
+    });
+
+    renderSquatCount(false);
+  }
+
+  function setSquatProgress(ratio) {
+    var bar = $('#squatProgressBar');
+    if (bar) bar.style.width = Math.round(Math.max(0, Math.min(1, ratio)) * 100) + '%';
+  }
+
+  function renderSquatCount(pop) {
+    var t = todayData();
+    var allDone = t.squatSets >= SQUAT_SETS;
+    var goal = squatGoal();
+    var countEl = $('#squatCount');
+    var goalEl = $('#squatGoal');
+
+    if (allDone) {
+      countEl.textContent = '🏆';
+      countEl.classList.add('trophy');
+      goalEl.textContent = '오늘 스쿼트 3세트 완성!';
+      setSquatProgress(1);
+      return;
+    }
+    countEl.classList.remove('trophy');
+    countEl.textContent = String(sq.count);
+    goalEl.textContent = sq.count >= goal ? '세트 완료!' : ('목표 ' + goal + '개 · ' + (goal - sq.count) + '개 남음');
+    setSquatProgress(sq.count / goal);
+
+    if (pop) {
+      countEl.classList.remove('pop');
+      void countEl.offsetWidth;
+      var tilt = (Math.random() * 10 - 5).toFixed(1);
+      countEl.style.setProperty('--tilt', tilt + 'deg');
+      countEl.classList.add('pop');
+
+      var stage = $('#squatStage');
+      stage.classList.remove('flash');
+      void stage.offsetWidth;
+      stage.classList.add('flash');
+
+      var plus = $('#squatPlus');
+      plus.style.left = (30 + Math.random() * 30) + '%';
+      plus.style.top = (26 + Math.random() * 26) + '%';
+      plus.classList.remove('go');
+      void plus.offsetWidth;
+      plus.classList.add('go');
+    }
+  }
+
+  function squatGoal() {
+    return state.settings.squatTarget;
+  }
+
+  function calcStreak() {
+    var k = state.today;
+    var d = dayData(k);
+    if (!(d && d.completed)) k = addDays(k, -1);
+    var count = 0;
+    for (var guard = 0; guard < 3660; guard++) {
+      var rec = dayData(k);
+      if (rec && rec.completed) { count++; k = addDays(k, -1); }
+      else break;
+    }
+    return count;
+  }
+
+  function renderCalendar() {
+    var yy = state.calY, mm = state.calM;
+    $('#calTitle').textContent = yy + '년 ' + mm + '월';
+
+    var tp = state.today.split('-');
+    var isCurMonth = (parseInt(tp[0], 10) === yy && parseInt(tp[1], 10) === mm);
+    $('#calToday').hidden = isCurMonth;
+
+    var first = new Date(Date.UTC(yy, mm - 1, 1));
+    var startDow = first.getUTCDay();
+    var daysInMonth = new Date(Date.UTC(yy, mm, 0)).getUTCDate();
+    var ym = yy + '-' + pad2(mm);
+
+    var html = '';
+    for (var b = 0; b < startDow; b++) html += '<div class="cal-cell empty"></div>';
+
+    var monthDone = 0;
+    for (var d = 1; d <= daysInMonth; d++) {
+      var key = ym + '-' + pad2(d);
+      var rec = dayData(key);
+      var done = !!(rec && rec.completed);
+      var js = rec ? rec.jumpRopeSets : 0;
+      var ss = rec ? rec.squatSets : 0;
+      var partial = !!rec && !done && (js > 0 || ss > 0);
+      if (done) monthDone++;
+
+      var cls = 'cal-cell';
+      if (done) cls += ' done';
+      if (partial) cls += ' partial';
+      if (key === state.today) cls += ' today';
+      if (key > state.today) cls += ' future';
+
+      html += '<div class="' + cls + '" data-date="' + key + '">';
+      html += '<span class="cal-num">' + d + '</span>';
+      if (done) {
+        html += '<span class="stamp" aria-label="운동 완료">완료</span>';
+      } else if (partial) {
+        html += '<span class="dots">';
+        for (var a = 0; a < JUMP_SETS; a++) html += '<i class="dot rope' + (a < js ? ' on' : '') + '"></i>';
+        for (var c = 0; c < SQUAT_SETS; c++) html += '<i class="dot squat' + (c < ss ? ' on' : '') + '"></i>';
+        html += '</span>';
+      }
+      html += '</div>';
+    }
+    $('#calGrid').innerHTML = html;
+
+    $('#statStreak').textContent = calcStreak() + '일';
+    $('#statMonth').textContent = monthDone + '일';
+  }
+
+  function renderTab() {
+    $$('.tab').forEach(function (t) {
+      t.classList.toggle('active', t.getAttribute('data-tab') === state.tab);
+    });
+    $$('.view').forEach(function (v) {
+      v.classList.toggle('active', v.id === 'view-' + state.tab);
+    });
+    if (state.tab === 'rope') renderRope();
+    else if (state.tab === 'squat') renderSquat();
+    else renderCalendar();
+  }
+
+  /* ================= 확인 대화상자 ================= */
+  var confirmCb = null;
+  function confirmBox(title, msg, okLabel, onOk) {
+    $('#confirmTitle').textContent = title;
+    $('#confirmMsg').textContent = msg;
+    $('#confirmOk').textContent = okLabel || '확인';
+    confirmCb = onOk || null;
+    $('#confirmOverlay').classList.add('open');
+  }
+  function closeConfirm() {
+    $('#confirmOverlay').classList.remove('open');
+    confirmCb = null;
+  }
+
+  /* ================= 설정 ================= */
+  function openSettings() {
+    renderSettings();
+    $('#settingsOverlay').classList.add('open');
+  }
+  function closeSettings() {
+    $('#settingsOverlay').classList.remove('open');
+  }
+  function renderSettings() {
+    var s = state.settings;
+    $('#jumpMinVal').textContent = s.jumpMinutes + '분';
+    $('#sqTargetVal').textContent = s.squatTarget + '개';
+    $$('#jumpQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-min')) === s.jumpMinutes); });
+    $$('#squatQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-count')) === s.squatTarget); });
+    $$('#tempoQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-tempo')) === s.tempoSec); });
+  }
+  function setJumpMinutes(m) {
+    m = Math.max(1, Math.min(60, Math.round(m)));
+    if (m === state.settings.jumpMinutes) { renderSettings(); return; }
+    state.settings.jumpMinutes = m;
+    saveSettings();
+    renderSettings();
+    if (timer.running) pauseTimer();
+    timer.totalMs = ropeTotalMs();
+    timer.remainingMs = timer.totalMs;
+    timer.lastTickSec = -1;
+    renderRope();
+    toast('줄넘기 세트 시간을 ' + m + '분으로 바꿨어요.');
+  }
+  function setSquatTarget(n) {
+    n = Math.max(5, Math.min(100, Math.round(n)));
+    if (n === state.settings.squatTarget) { renderSettings(); return; }
+    state.settings.squatTarget = n;
+    saveSettings();
+    renderSettings();
+    if (sq.count >= n) sq.count = n - 1;
+    savePartial();
+    renderSquat();
+    toast('스쿼트 세트당 ' + n + '개로 바꿨어요.');
+  }
+  function setTempo(v) {
+    v = Number(v);
+    if (v !== 2 && v !== 3) v = 2.5;
+    if (v === state.settings.tempoSec) return;
+    state.settings.tempoSec = v;
+    saveSettings();
+    renderSettings();
+    if (sq.autoRunning) { stopAuto(); autoStart(); }
+    renderSquat();
+  }
+
+  /* ================= 이벤트 연결 ================= */
+  function switchTab(tab) {
+    state.tab = tab;
+    renderTab();
+  }
+
+  function bind() {
+    // 탭
+    $$('.tab').forEach(function (t) {
+      t.addEventListener('click', function () { switchTab(t.getAttribute('data-tab')); });
+    });
+    $$('.tchip').forEach(function (c) {
+      c.addEventListener('click', function () { switchTab(c.getAttribute('data-go')); });
+    });
+
+    // 오늘 완료 버튼
+    $('#doneBtn').addEventListener('click', onDoneBtn);
+
+    // 설정
+    $('#settingsBtn').addEventListener('click', openSettings);
+    $('#settingsClose').addEventListener('click', closeSettings);
+    $('#settingsOverlay').addEventListener('click', function (e) { if (e.target === this) closeSettings(); });
+    $('#jumpMinus').addEventListener('click', function () { setJumpMinutes(state.settings.jumpMinutes - 1); });
+    $('#jumpPlus').addEventListener('click', function () { setJumpMinutes(state.settings.jumpMinutes + 1); });
+    $$('#jumpQuick button').forEach(function (b) {
+      b.addEventListener('click', function () { setJumpMinutes(Number(b.getAttribute('data-min'))); });
+    });
+    $('#sqTargetMinus').addEventListener('click', function () { setSquatTarget(state.settings.squatTarget - 5); });
+    $('#sqTargetPlus').addEventListener('click', function () { setSquatTarget(state.settings.squatTarget + 5); });
+    $$('#squatQuick button').forEach(function (b) {
+      b.addEventListener('click', function () { setSquatTarget(Number(b.getAttribute('data-count'))); });
+    });
+    $$('#tempoQuick button').forEach(function (b) {
+      b.addEventListener('click', function () { setTempo(b.getAttribute('data-tempo')); });
+    });
+
+    // 줄넘기
+    $('#ropeStart').addEventListener('click', function () {
+      if (timer.running) pauseTimer();
+      else startTimer();
+    });
+    $('#ropeReset').addEventListener('click', function () {
+      if (todayData().jumpRopeSets >= JUMP_SETS) return;
+      pauseTimer();
+      timer.totalMs = ropeTotalMs();
+      timer.remainingMs = timer.totalMs;
+      timer.lastTickSec = -1;
+      renderRope();
+      toast('타이머를 처음으로 돌렸어요.');
+    });
+    $('#ropeSets').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-jset]') : null;
+      if (!b) return;
+      var idx = parseInt(b.getAttribute('data-jset'), 10);
+      if (isNaN(idx) || idx >= todayData().jumpRopeSets) return;
+      confirmBox((idx + 1) + '세트 완료를 취소할까요?', '이 세트부터 다시 하게 됩니다.', '완료 취소', function () { undoJumpSet(idx); });
+    });
+    $('#ropeNext').addEventListener('click', function () { switchTab('squat'); });
+
+    // 스쿼트 - 직접 터치
+    var stage = $('#squatStage');
+    stage.addEventListener('pointerdown', function (e) {
+      if (sq.mode !== 'touch') return;
+      if (squatAllDone()) return;
+      e.preventDefault();
+      incrementSquat();
+    });
+    stage.addEventListener('keydown', function (e) {
+      if (sq.mode !== 'touch') return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); incrementSquat(); }
+    });
+
+    // 모드
+    $$('#modeToggle .mode-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = b.getAttribute('data-mode');
+        if (m === sq.mode) return;
+        if (sq.autoRunning) stopAuto();
+        sq.mode = m;
+        renderSquat();
+      });
+    });
+
+    // 자동 템포
+    $$('#tempoSeg button').forEach(function (b) {
+      b.addEventListener('click', function () { setTempo(b.getAttribute('data-tempo')); });
+    });
+    $('#autoToggle').addEventListener('click', function () {
+      if (squatAllDone()) return;
+      if (sq.autoRunning) { stopAuto(); renderSquat(); }
+      else autoStart();
+    });
+
+    // 도구
+    $('#squatUndo').addEventListener('click', sqUndo);
+    $('#squatSetReset').addEventListener('click', sqResetSet);
+
+    $('#squatSets').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-sset]') : null;
+      if (!b) return;
+      var idx = parseInt(b.getAttribute('data-sset'), 10);
+      if (isNaN(idx) || idx >= todayData().squatSets) return;
+      confirmBox((idx + 1) + '세트 완료를 취소할까요?', '이 세트부터 다시 하게 됩니다.', '완료 취소', function () { undoSquatSet(idx); });
+    });
+
+    // 달력
+    $('#calPrev').addEventListener('click', function () {
+      state.calM--; if (state.calM < 1) { state.calM = 12; state.calY--; }
+      renderCalendar();
+    });
+    $('#calNext').addEventListener('click', function () {
+      state.calM++; if (state.calM > 12) { state.calM = 1; state.calY++; }
+      renderCalendar();
+    });
+    $('#calToday').addEventListener('click', function () {
+      var p = state.today.split('-');
+      state.calY = parseInt(p[0], 10);
+      state.calM = parseInt(p[1], 10);
+      renderCalendar();
+    });
+    $('#calGrid').addEventListener('click', function (e) {
+      var cell = e.target.closest ? e.target.closest('[data-date]') : null;
+      if (!cell) return;
+      var key = cell.getAttribute('data-date');
+      var rec = dayData(key);
+      var p = key.split('-');
+      var label = parseInt(p[1], 10) + '월 ' + parseInt(p[2], 10) + '일';
+      if (!rec) { toast(label + ' · 기록 없음'); return; }
+      var msg = label + ' · 줄넘기 ' + rec.jumpRopeSets + '/2 · 스쿼트 ' + rec.squatSets + '/3';
+      if (rec.completed) msg += ' · 완료 ✓';
+      toast(msg);
+    });
+
+    // 확인 대화상자
+    $('#confirmCancel').addEventListener('click', closeConfirm);
+    $('#confirmOk').addEventListener('click', function () {
+      var cb = confirmCb;
+      closeConfirm();
+      if (cb) cb();
+    });
+    $('#confirmOverlay').addEventListener('click', function (e) { if (e.target === this) closeConfirm(); });
+
+    // 설치 버튼
+    $('#installBtn').addEventListener('click', function () {
+      var ev = state.installEvent;
+      if (!ev) {
+        toast('브라우저 메뉴에서 "홈 화면에 추가"를 눌러 주세요.');
+        return;
+      }
+      ev.prompt();
+      ev.userChoice.then(function (res) {
+        if (res && res.outcome === 'accepted') toast('홈 화면에 추가했어요!');
+        state.installEvent = null;
+        $('#installBtn').classList.remove('show');
+      });
+    });
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      state.installEvent = e;
+      $('#installBtn').classList.add('show');
+    });
+    window.addEventListener('appinstalled', function () {
+      state.installEvent = null;
+      $('#installBtn').classList.remove('show');
+    });
+
+    // 네트워크
+    window.addEventListener('online', function () {
+      flushPending();
+      fetchAll(true);
+    });
+    window.addEventListener('offline', function () {
+      if (state.esOpen === 0) setConn('off');
+    });
+
+    // 화면 복귀
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible') {
+        var k = todayKey();
+        if (k !== state.today) { handleRollover(k); return; }
+        if (timer.running) {
+          requestWakeLock();
+          if (Date.now() >= timer.endAt) { if (!timer.finishing) finishRopeSet(); }
+          else renderRope();
+        }
+        if (state.esOpen === 0) fetchAll(true);
+      }
+    });
+
+    window.addEventListener('resize', function () {
+      if (fx.parts.length) sizeFx();
+    });
+  }
+
+  /* ================= 시작 ================= */
+  function init() {
+    state.today = todayKey();
+    state.settings = loadSettings();
+    var p = state.today.split('-');
+    state.calY = parseInt(p[0], 10);
+    state.calM = parseInt(p[1], 10);
+    $('#todayLabel').textContent = fmtKoreanDate(state.today);
+    state.pending = loadPending();
+
+    timer.totalMs = ropeTotalMs();
+    timer.remainingMs = timer.totalMs;
+    sq.count = 0;
+    loadPartial();
+
+    sizeFx();
+    bind();
+    renderAll();
+
+    // 날짜가 바뀌면 자동 전환
+    setInterval(function () {
+      var k = todayKey();
+      if (k !== state.today) handleRollover(k);
+    }, 20000);
+
+    startSync();
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js?v=20261217a').catch(function () {});
+      });
+    }
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
