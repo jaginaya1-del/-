@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217p" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217p" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217p" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217p" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217q" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217q" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217q" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217q" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -513,6 +513,10 @@
       background: var(--meal-soft); color: var(--meal-deep); white-space: nowrap;
     }
     .kcal-badge.big { font-size: 14px; letter-spacing: -0.3px; }
+    .sync-badge {
+      align-self: flex-start; font-size: 10.5px; font-weight: 900; color: var(--muted);
+      background: var(--card2); border: 1px dashed var(--line); padding: 3px 7px; border-radius: 999px;
+    }
     .wait-badge {
       margin-left: auto; font-size: 11px; font-weight: 900; padding: 4px 9px; border-radius: 999px;
       background: var(--card2); color: var(--muted); border: 1px dashed var(--line); white-space: nowrap;
@@ -692,7 +696,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217p" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217q" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -833,7 +837,7 @@
 
       <div class="kcal-card">
         <div class="kcal-main">
-          <span class="kcal-lbl">🍽️ 총 섭취 칼로리</span>
+          <span class="kcal-lbl">총 섭취 칼로리</span>
           <div class="kcal-num"><b id="mealTotalKcal">0</b><span>kcal</span></div>
         </div>
         <div class="kcal-side">
@@ -1022,7 +1026,7 @@
   var MEAL_TYPES = ['아침', '점심', '저녁', '간식'];
   var LS_MEAL_PENDING = 'workout.meals.pending.v1';
   var MEAL_MAX_W = 640;
-  var MEAL_QUALITY = 0.68;
+  var MEAL_QUALITY = 0.6;
 
   /* ================= 상태 ================= */
   var state = {
@@ -1035,6 +1039,8 @@
     mealDate: '',
     mealPending: {},
     mealInflight: {},
+    lsOk: true,
+    lsWarned: false,
     daySheetKey: '',
     settings: null,
     calY: 2026,
@@ -1733,7 +1739,12 @@
     return {};
   }
   function saveMealPending() {
-    try { localStorage.setItem(LS_MEAL_PENDING, JSON.stringify(state.mealPending)); } catch (e) {}
+    try {
+      localStorage.setItem(LS_MEAL_PENDING, JSON.stringify(state.mealPending));
+      state.lsOk = true;
+    } catch (e) {
+      state.lsOk = false;
+    }
   }
 
   function setLocalMeal(key, id, obj) {
@@ -1783,6 +1794,10 @@
     var ref = { op: obj ? 'put' : 'del', data: obj || null };
     state.mealPending[k] = ref;
     saveMealPending();
+    if (!state.lsOk && !state.lsWarned) {
+      state.lsWarned = true;
+      toast('대기 기록을 기기에 저장하지 못했어요. 앱을 닫으면 사라질 수 있어요.');
+    }
     if (state.mealInflight[k]) return Promise.resolve('queued');
     state.mealInflight[k] = true;
     return writeMeal(key, id, obj).then(function () {
@@ -2037,7 +2052,7 @@
     $('#photoOverlay').classList.remove('open');
   }
 
-  function mealCardHtml(m) {
+  function mealCardHtml(m, pending) {
     var id = m._key;
     var kcal = mealKcal(m);
     var cls = m.mealType === '점심' ? 'lunch' : m.mealType === '저녁' ? 'dinner' : m.mealType === '간식' ? 'snack' : '';
@@ -2054,6 +2069,7 @@
     if (kcal !== null) h += '<b class="kcal-badge big">' + kcal.toLocaleString('ko-KR') + ' kcal</b>';
     else h += '<span class="wait-badge">⏳ 칼로리 분석 대기 중</span>';
     h += '</div>';
+    if (pending) h += '<span class="sync-badge" title="아직 서버에 못 올렸어요">☁️ 저장 대기</span>';
     if (m.summary) h += '<div class="meal-summary">' + esc(m.summary) + '</div>';
     if (m.memo) h += '<div class="meal-memo-text">' + esc(m.memo) + '</div>';
     if (m.comment) h += '<div class="meal-comment">' + esc(m.comment) + '</div>';
@@ -2092,7 +2108,9 @@
         '<br />사진 한 장이면 칼로리까지 정리해 둘게요 🍽️</p>';
     } else {
       var html = '';
-      for (var i = sum.meals.length - 1; i >= 0; i--) html += mealCardHtml(sum.meals[i]);
+      for (var i = sum.meals.length - 1; i >= 0; i--) {
+        html += mealCardHtml(sum.meals[i], has(state.mealPending, key + '/' + sum.meals[i]._key));
+      }
       list.innerHTML = html;
     }
     renderMealForm();
@@ -3163,7 +3181,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217p').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217q').catch(function () {});
       });
     }
   }
