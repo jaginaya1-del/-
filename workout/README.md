@@ -12,7 +12,7 @@
 | --- | --- |
 | ⏳ 줄넘기 | 모래시계 애니메이션 + 남은 시간(기본 10:00), 2세트 진행. 시작/일시정지/리셋 |
 | 🦵 스쿼트 | 화면 가득 대왕 숫자(기본 30개×3세트). 직접 터치 / 자동 템포(2·2.5·3초) |
-| 🍽️ 식단 | 식사 사진 기록 + 총 칼로리 카드. 사진은 640px JPEG 로 줄여 저장, 분석 결과가 오면 kcal·메뉴·탄단지 표시 |
+| 🍽️ 식단 | 식사 사진 기록 + 총 칼로리 카드. 사진은 640px JPEG 로 줄여 저장, 분석 결과가 오면 kcal·메뉴·탄단지 표시. 날짜 이동·수정·삭제·사진 크게보기 |
 | 📅 달력 | 완료일 도장, 연속 달성일 스트릭, 이번 달 완료일. 날짜를 누르면 그날 운동 + 식단·총 kcal 상세 |
 
 기본값: 줄넘기 10분 × 2세트, 스쿼트 30개 × 3세트, 자동 템포 2.5초.
@@ -59,10 +59,15 @@ https://heung-office-default-rtdb.firebaseio.com/apps/workout-2026/days/{YYYY-MM
 }
 ```
 
-- 사진은 긴 쪽 640px 이하 JPEG(quality 0.68) 로 줄여 `imageData` 에 Data URL 문자열로 저장합니다(보통 40~100KB).
+- 사진은 긴 쪽 640px 이하 JPEG(quality 0.6) 로 줄여 `imageData` 에 Data URL 문자열로 저장합니다(보통 60~90KB).
 - `mealType` 은 `아침` / `점심` / `저녁` / `간식` 중 하나.
 - **운동 필드와 섞이지 않게 주의**: 운동 저장은 `days/{날짜}.json` 에 `completed`·`jumpRopeSets`·`squatSets`·`completedAt` 만 PATCH 하고,
-  식단은 `days/{날짜}/meals/{mealId}.json` 노드만 PUT/DELETE 합니다. 어느 쪽도 `days/{날짜}.json` 을 PUT 으로 통째 덮어쓰지 않습니다.
+  식단은 `days/{날짜}/meals/{mealId}.json` 노드만 건드립니다. 어느 쪽도 `days/{날짜}.json` 을 PUT 으로 통째 덮어쓰지 않습니다.
+- 새 식단은 `PUT`(노드 전체), 수정은 `PATCH`(바뀐 필드만: `mealType`·`memo`·`editedAt`, 사진을 바꿨을 때만 `imageData` 와 분석 필드 초기화).
+  → 수정할 때 서버가 채워 둔 분석 결과(`analyzed`·`calories`·`summary`·`comment`·`details`)를 지우지 않습니다.
+- 연결이 불안정하면 식단 저장은 기기 대기렬(localStorage `workout.meals.pending.v1`)에 남았다가 8초마다 자동 재시도하고,
+  그동안 카드에 `☁️ 저장 대기` 배지가 붙습니다. 앱을 닫았다 열어도 대기분은 화면에 남습니다.
+- 날짜를 바꿔 지난 식단도 볼 수 있고(‹ ›), 달력에서 날짜를 누르면 그날 운동 + 식단·총 kcal 상세 시트가 열립니다.
 
 ### 분석 결과 채우는 법 (자동 분석 작업용)
 
