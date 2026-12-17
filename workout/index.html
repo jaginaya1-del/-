@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217e" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217e" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217e" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217e" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217f" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217f" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217f" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217f" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -467,7 +467,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217e" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217f" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -1055,8 +1055,8 @@
       state.days = base;
     } else if (segs.length === 1) {
       var key = segs[0];
-      if (type === 'patch' && data && typeof data === 'object') {
-        // patch 이벤트는 바뀐 자식만 담겨 온다 → 기존 기록에 병합
+      if (data && typeof data === 'object') {
+        // put/patch 이벤트 모두 바뀐 자식만 담겨 올 수 있다 → 기존 기록에 병합 (통째로 덮어쓰지 않음)
         var cur = (state.days[key] && typeof state.days[key] === 'object') ? state.days[key] : {};
         var merged = {};
         for (k in cur) merged[k] = cur[k];
@@ -1064,6 +1064,9 @@
           if (!Object.prototype.hasOwnProperty.call(data, k)) continue;
           if (data[k] === null || typeof data[k] === 'undefined') delete merged[k];
           else merged[k] = data[k];
+        }
+        if (data.completed === false && !Object.prototype.hasOwnProperty.call(data, 'completedAt')) {
+          delete merged.completedAt;
         }
         state.days[key] = merged;
       } else if (data === null || typeof data === 'undefined') {
@@ -1095,6 +1098,9 @@
           var m;
           try { m = JSON.parse(e.data); } catch (_) { return; }
           if (!m) return;
+          if (window.__sse) {
+            try { window.__sse.push({ t: Date.now() % 1000000, type: type, path: m.path, data: JSON.stringify(m.data).slice(0, 200) }); } catch (err) {}
+          }
           applyRemote(m.path, m.data, type);
         };
       };
@@ -2111,6 +2117,7 @@
 
   /* ================= 시작 ================= */
   function init() {
+    if (location.search.indexOf('debug=1') >= 0) window.__sse = [];
     state.today = todayKey();
     state.settings = loadSettings();
     // [debug] ?clearpending=1 이면 저장 대기열만 비운다 (테스트용, 추후 제거)
@@ -2147,7 +2154,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217e').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217f').catch(function () {});
       });
     }
   }
