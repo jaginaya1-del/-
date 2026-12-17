@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217q" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217q" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217q" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217q" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217r" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217r" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217r" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217r" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -696,7 +696,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217q" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217r" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -1218,39 +1218,7 @@
     };
   }
 
-  // 못 올린 식단 대기렬 정리: 서버에 이미 (더 새로) 들어가 있는 건 대기렬에서 뺀다
-  function reconcileMealQueue() {
-    var keys = Object.keys(state.mealPending);
-    var dirty = false;
-    for (var i = 0; i < keys.length; i++) {
-      var k = keys[i];
-      var q = state.mealPending[k];
-      if (!q || q.op !== 'put' || !q.data) continue;
-      var idx = k.indexOf('/');
-      if (idx < 1) continue;
-      var dk = k.slice(0, idx), mid = k.slice(idx + 1);
-      var remote = dayMeals(dk)[mid];
-      if (!remote || typeof remote !== 'object') continue;
-      var b = q.data;
-      // 서버에 분석 결과가 이미 있으면 그게 더 새 자료다 → 내 오래된 대기분으로 되돌리면 안 된다
-      if (remote.analyzed === true && b.analyzed !== true) {
-        delete state.mealPending[k];
-        dirty = true;
-        continue;
-      }
-      // 이미 똑같이 저장돼 있으면 보낼 필요가 없다
-      var same = true;
-      for (var f in b) {
-        if (!has(b, f)) continue;
-        if (String(remote[f] == null ? '' : remote[f]) !== String(b[f] == null ? '' : b[f])) { same = false; break; }
-      }
-      if (same) { delete state.mealPending[k]; dirty = true; }
-    }
-    if (dirty) saveMealPending();
-  }
-
   function applyPendingOverlay() {
-    reconcileMealQueue();
     for (var key in state.pending) {
       if (!Object.prototype.hasOwnProperty.call(state.pending, key)) continue;
       var p = state.pending[key];
@@ -1769,11 +1737,11 @@
     return DAYS_URL + '/' + key + '/meals/' + encodeURIComponent(id) + '.json';
   }
 
-  function writeMeal(key, id, obj) {
+  function writeMeal(key, id, obj, method) {
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     // 사진(100KB 안객)은 느린 회선에서 오래 걸릴 수 있어 넉넉하게 기다린다
     var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, obj ? 60000 : 15000);
-    var opts = { method: obj ? 'PUT' : 'DELETE', signal: ctrl ? ctrl.signal : undefined };
+    var opts = { method: obj ? (method || 'PUT') : 'DELETE', signal: ctrl ? ctrl.signal : undefined };
     if (obj) {
       opts.headers = { 'Content-Type': 'application/json' };
       opts.body = JSON.stringify(obj);
@@ -1788,10 +1756,11 @@
     });
   }
 
-  // 식단 한 건만 PUT/DELETE — 운동 필드와 같은 날짜 노드에 있지만 이 노드만 건드린다
-  function pushMeal(key, id, obj) {
+  // 식단 한 건만 PUT/PATCH/DELETE — 운동 필드와 같은 날짜 노드에 있지만 이 노드만 건드린다
+  //  · 새 기록은 PUT(노드 전체), 수정은 PATCH(바뀜 필드만) → 서버가 채운 분석 결과를 지우지 않는다
+  function pushMeal(key, id, data, send, op) {
     var k = key + '/' + id;
-    var ref = { op: obj ? 'put' : 'del', data: obj || null };
+    var ref = { op: op || 'put', data: data || null, send: send || data || null };
     state.mealPending[k] = ref;
     saveMealPending();
     if (!state.lsOk && !state.lsWarned) {
@@ -1800,7 +1769,8 @@
     }
     if (state.mealInflight[k]) return Promise.resolve('queued');
     state.mealInflight[k] = true;
-    return writeMeal(key, id, obj).then(function () {
+    var method = ref.op === 'patch' ? 'PATCH' : 'PUT';
+    return writeMeal(key, id, ref.op === 'del' ? null : ref.send, method).then(function () {
       delete state.mealInflight[k];
       if (state.mealPending[k] === ref) { delete state.mealPending[k]; saveMealPending(); }
       else if (state.mealPending[k]) setTimeout(flushMeals, 400);
@@ -1820,7 +1790,8 @@
       if (idx < 1) return;
       var key = k.slice(0, idx), id = k.slice(idx + 1);
       state.mealInflight[k] = true;
-      writeMeal(key, id, p.op === 'put' ? p.data : null).then(function () {
+      var method = p.op === 'patch' ? 'PATCH' : 'PUT';
+      writeMeal(key, id, p.op === 'del' ? null : (p.send || p.data), method).then(function () {
         delete state.mealInflight[k];
         if (state.mealPending[k] === p) { delete state.mealPending[k]; saveMealPending(); }
         else if (state.mealPending[k]) setTimeout(flushMeals, 400);
@@ -1965,7 +1936,7 @@
       return;
     }
     var editing = meal.editingId;
-    var id, obj, now = seoulNowIso();
+    var id, obj, send, op, now = seoulNowIso();
     if (editing) {
       var cur = dayMeals(key)[editing];
       if (!cur || typeof cur !== 'object') {
@@ -1981,6 +1952,9 @@
       obj.memo = memo;
       obj.imageData = meal.image;
       obj.editedAt = now;
+      // 수정은 PATCH — 바뀜 필드만 보내서 서버가 채운 분석 결과를 건드리지 않는다
+      send = { mealType: meal.type, memo: memo, imageData: meal.image, editedAt: now };
+      op = 'patch';
       if (meal.imageChanged) {
         // 사진이 바뀌면 예전 분석 결과는 의미가 없다 → 다시 분석 대기로
         obj.analyzed = false;
@@ -1989,6 +1963,12 @@
         obj.comment = null;
         obj.details = null;
         obj.analyzedAt = null;
+        send.analyzed = false;
+        send.calories = null;
+        send.summary = null;
+        send.comment = null;
+        send.details = null;
+        send.analyzedAt = null;
       }
     } else {
       id = 'meal_' + Date.now();
@@ -2004,6 +1984,8 @@
         comment: null,
         details: null
       };
+      send = obj;
+      op = 'put';
     }
 
     meal.saving = true;
@@ -2017,10 +1999,12 @@
     closeMealForm();
     toast(editing ? '식단을 수정했어요.' : '식단을 올렸어요! 사진을 분석하면 칼로리가 채워져요.');
 
-    pushMeal(key, id, obj).then(function (res) {
+    pushMeal(key, id, obj, send, op).then(function (res) {
+      renderMeals();
       if (res === 'ok') return;
       toast('연결이 불안정해요. 다시 연결되면 자동으로 저장할게요.');
     });
+    renderMeals();
   }
 
   function onMealDelete(key, id) {
@@ -2028,7 +2012,8 @@
       setLocalMeal(key, id, null);
       renderMeals();
       if (key === state.today) renderCalendar();
-      pushMeal(key, id, null).then(function (res) {
+      pushMeal(key, id, null, null, 'del').then(function (res) {
+        renderMeals();
         toast(res === 'ok' ? '식단 기록을 지웠어요.' : '삭제를 미뤄 뒀어요. 연결되면 다시 보낼게요.');
       });
     });
@@ -3181,7 +3166,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217q').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217r').catch(function () {});
       });
     }
   }
