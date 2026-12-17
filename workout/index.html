@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217a" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217a" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217a" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217a" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217b" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217b" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217b" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217b" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -467,7 +467,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217a" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217b" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -895,34 +895,63 @@
     }
   }
 
+  function normalizeRecord(d) {
+    var completed = d.completed === true;
+    var out = {
+      completed: completed,
+      jumpRopeSets: clampInt(d.jumpRopeSets, 0, JUMP_SETS),
+      squatSets: clampInt(d.squatSets, 0, SQUAT_SETS)
+    };
+    if (completed) out.completedAt = d.completedAt || new Date().toISOString();
+    return out;
+  }
+
+  function patchDay(key, send) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+    return fetch(DAYS_URL + '/' + key + '.json', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(send),
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      clearTimeout(to);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return true;
+    }, function (err) {
+      clearTimeout(to);
+      throw err;
+    });
+  }
+
   function saveToday(patch) {
     var key = state.today;
     var cur = (state.days[key] && typeof state.days[key] === 'object') ? state.days[key] : {};
     var next = {};
     for (var k in cur) next[k] = cur[k];
-    var send = {};
     for (var k2 in patch) {
       var v = patch[k2];
-      if (v === null || typeof v === 'undefined') { delete next[k2]; send[k2] = null; }
-      else { next[k2] = v; send[k2] = v; }
+      if (v === null || typeof v === 'undefined') delete next[k2];
+      else next[k2] = v;
     }
-    if (typeof next.completed === 'undefined') next.completed = false;
-    if (typeof next.jumpRopeSets === 'undefined') next.jumpRopeSets = 0;
-    if (typeof next.squatSets === 'undefined') next.squatSets = 0;
-    state.days[key] = next;
+    var rec = normalizeRecord(next);
+    state.days[key] = rec;
     renderAll();
 
-    fetch(DAYS_URL + '/' + key + '.json', {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(send)
-    }).then(function (r) {
-      if (!r.ok) throw new Error('HTTP ' + r.status);
+    // JSON 구조를 항상 꽉 채워 보낸다 (null 은 삭제)
+    var send = {
+      completed: rec.completed,
+      jumpRopeSets: rec.jumpRopeSets,
+      squatSets: rec.squatSets,
+      completedAt: rec.completed ? rec.completedAt : null
+    };
+
+    patchDay(key, send).then(function () {
       delete state.pending[key];
       savePending();
       if (state.conn === 'off') setConn('poll');
     }).catch(function () {
-      state.pending[key] = Object.assign({}, state.pending[key] || {}, send);
+      state.pending[key] = send;
       savePending();
       toast('연결이 불안정해요. 다시 연결되면 저장할게요.');
     });
@@ -932,14 +961,11 @@
     var keys = Object.keys(state.pending);
     keys.forEach(function (key) {
       var send = state.pending[key];
-      fetch(DAYS_URL + '/' + key + '.json', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(send)
-      }).then(function (r) {
-        if (!r.ok) throw new Error('HTTP ' + r.status);
-        delete state.pending[key];
-        savePending();
+      patchDay(key, send).then(function () {
+        if (state.pending[key] === send) {
+          delete state.pending[key];
+          savePending();
+        }
       }).catch(function () {});
     });
   }
@@ -1985,6 +2011,7 @@
       if (document.visibilityState === 'visible') {
         var k = todayKey();
         if (k !== state.today) { handleRollover(k); return; }
+        if (Object.keys(state.pending).length) flushPending();
         if (timer.running) {
           requestWakeLock();
           if (Date.now() >= timer.endAt) { if (!timer.finishing) finishRopeSet(); }
@@ -2024,11 +2051,16 @@
       if (k !== state.today) handleRollover(k);
     }, 20000);
 
+    // 저장 못 한 기록(retry outbox)은 주기적으로 다시 보낸다
+    setInterval(function () {
+      if (Object.keys(state.pending).length) flushPending();
+    }, 8000);
+
     startSync();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217a').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217b').catch(function () {});
       });
     }
   }
