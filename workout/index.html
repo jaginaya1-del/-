@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217b" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217b" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217b" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217b" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217c" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217c" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217c" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217c" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -467,7 +467,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217b" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217c" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -729,6 +729,7 @@
     es: null,
     esOpen: 0,
     pollTimer: null,
+    retryTO: null,
     installEvent: null,
     toastTimer: null,
     celebrateTimer: null,
@@ -971,22 +972,33 @@
   }
 
   function fetchAll(isRetry) {
-    return fetch(DAYS_URL + '.json', { cache: 'no-store' }).then(function (r) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
+    return fetch(DAYS_URL + '.json', {
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      clearTimeout(to);
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (data) {
       state.days = (data && typeof data === 'object') ? data : {};
       applyPendingOverlay();
       state.loaded = true;
+      clearTimeout(state.retryTO);
       afterRemote();
       if (state.esOpen === 0 && !state.pollTimer) setConn('poll');
-    }).catch(function () {
+    }).catch(function (err) {
+      clearTimeout(to);
       if (!state.loaded) {
         state.loaded = true;
         renderAll();
       }
       if (state.esOpen === 0) setConn('off');
-      if (!isRetry) toast('기록을 불러오지 못했어요. 연결을 확인할게요.');
+      if (!isRetry) toast('기록을 불러오지 못했어요. 다시 시도할게요.');
+      // 연결이 안 될 때는 몇 초 뒤 스스로 다시 붙어 본다
+      clearTimeout(state.retryTO);
+      state.retryTO = setTimeout(function () { fetchAll(true); }, 5000);
     });
   }
 
@@ -995,7 +1007,7 @@
   }
   function startPolling() {
     if (state.pollTimer || state.esOpen > 0) return;
-    state.pollTimer = setInterval(function () { fetchAll(true); }, 20000);
+    state.pollTimer = setInterval(function () { fetchAll(true); }, 15000);
     setConn('poll');
   }
 
@@ -1027,6 +1039,7 @@
         if (!es._open) { es._open = true; state.esOpen++; }
         setConn('live');
         stopPolling();
+        fetchAll(true); // 연결이 맺어지면 달력·기록을 한번 새로 맞춰 본다
       };
       es.onerror = function () {
         if (es._open) { es._open = false; state.esOpen = Math.max(0, state.esOpen - 1); }
@@ -1046,6 +1059,10 @@
       if (!ok) { startPolling(); return; }
       setTimeout(function () { if (state.esOpen === 0) startPolling(); }, 6000);
     });
+    // 워치독: 연결이 끊져 있거나 기록을 못 불러온 상태면 10초마다 재시도
+    setInterval(function () {
+      if (state.esOpen === 0 && (state.conn === 'off' || !state.loaded)) fetchAll(true);
+    }, 10000);
   }
 
   function afterRemote() {
@@ -2060,7 +2077,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217b').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217c').catch(function () {});
       });
     }
   }
