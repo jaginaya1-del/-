@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217u" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217u" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217u" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217u" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217v" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217v" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217v" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217v" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -719,7 +719,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217u" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217v" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -1321,7 +1321,9 @@
       // 서버에 이미 분석 결과가 있으면 그게 더 새 자료다
       var cur2 = dayMeals(dk)[mid];
       if (q.op === 'put' && cur2 && cur2.analyzed === true && (!q.data || q.data.analyzed !== true)) continue;
-      setLocalMeal(dk, mid, q.op === 'put' ? q.data : null);
+      // put·patch 모두 대기 중인 내 변경을 화면에 그대로 남긴다 (del 만 지운다)
+      //  ⚠ patch 에 null 을 넘기면 수정 저장 직후 원격 이벤트가 올 때 카드가 사라진다
+      setLocalMeal(dk, mid, q.data || null);
     }
   }
 
@@ -3343,7 +3345,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217u').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217v').catch(function () {});
       });
     }
   }
