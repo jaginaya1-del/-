@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217n" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217n" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217n" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217n" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217o" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217o" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217o" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217o" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -691,7 +691,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217n" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217o" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -1265,6 +1265,9 @@
       var idx = mk.indexOf('/');
       if (idx < 1) continue;
       var dk = mk.slice(0, idx), mid = mk.slice(idx + 1);
+      // 서버에 이미 분석 결과가 있으면 그게 더 새 자료다
+      var cur2 = dayMeals(dk)[mid];
+      if (q.op === 'put' && cur2 && cur2.analyzed === true && (!q.data || q.data.analyzed !== true)) continue;
       setLocalMeal(dk, mid, q.op === 'put' ? q.data : null);
     }
   }
@@ -1558,8 +1561,24 @@
       cur = cur[s];
     }
     var last = segs[segs.length - 1];
-    if (data === null || typeof data === 'undefined') delete cur[last];
-    else cur[last] = data;
+    if (data === null || typeof data === 'undefined') { delete cur[last]; return; }
+    var prev = cur[last];
+    var isObj = function (o) {
+      return !!o && typeof o === 'object' && Object.prototype.toString.call(o) !== '[object Array]';
+    };
+    // 부분 patch 이벤트(예: 분석 결과만 담겨 옴)로 기존 필드가 지워지지 않게 병합한다
+    if (isObj(prev) && isObj(data)) {
+      var merged = {};
+      for (var k in prev) { if (has(prev, k)) merged[k] = prev[k]; }
+      for (var k2 in data) {
+        if (!has(data, k2)) continue;
+        if (data[k2] === null || typeof data[k2] === 'undefined') delete merged[k2];
+        else merged[k2] = data[k2];
+      }
+      cur[last] = merged;
+    } else {
+      cur[last] = data;
+    }
   }
 
   function dayMeals(key) {
@@ -3143,7 +3162,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217n').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217o').catch(function () {});
       });
     }
   }
