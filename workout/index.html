@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217f" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217f" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217f" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217f" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217g" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217g" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217g" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217g" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -467,7 +467,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217f" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217g" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -720,6 +720,7 @@
   var state = {
     days: {},
     loaded: false,
+    failCount: 0,
     conn: 'connecting',
     today: '',
     tab: 'rope',
@@ -1010,17 +1011,19 @@
       state.days = mergeRemoteDays((data && typeof data === 'object') ? data : {}, startedAt);
       applyPendingOverlay();
       state.loaded = true;
+      state.failCount = 0;
       clearTimeout(state.retryTO);
       afterRemote();
       if (state.esOpen === 0 && !state.pollTimer) setConn('poll');
     }).catch(function (err) {
       clearTimeout(to);
+      state.failCount++;
       if (!state.loaded) {
         state.loaded = true;
         renderAll();
       }
       if (state.esOpen === 0) setConn('off');
-      if (!isRetry) toast('기록을 불러오지 못했어요. 다시 시도할게요.');
+      if (!isRetry && state.failCount >= 2) toast('기록을 불러오지 못했어요. 다시 시도할게요.');
       // 연결이 안 될 때는 몇 초 뒤 스스로 다시 붙어 본다
       clearTimeout(state.retryTO);
       state.retryTO = setTimeout(function () { fetchAll(true); }, 5000);
@@ -1627,12 +1630,13 @@
 
   function renderTodayBar() {
     var t = todayData();
-    $('#chipRopeNum').textContent = t.jumpRopeSets;
-    $('#chipSquatNum').textContent = t.squatSets;
-    $('#tchipRope').classList.toggle('full', t.jumpRopeSets >= JUMP_SETS);
-    $('#tchipSquat').classList.toggle('full', t.squatSets >= SQUAT_SETS);
+    var known = state.loaded && state.failCount === 0;
+    $('#chipRopeNum').textContent = known ? t.jumpRopeSets : '·';
+    $('#chipSquatNum').textContent = known ? t.squatSets : '·';
+    $('#tchipRope').classList.toggle('full', known && t.jumpRopeSets >= JUMP_SETS);
+    $('#tchipSquat').classList.toggle('full', known && t.squatSets >= SQUAT_SETS);
     var btn = $('#doneBtn');
-    if (t.completed) {
+    if (known && t.completed) {
       if (!btn.classList.contains('is-done')) btn.textContent = '✓ 완료!';
       btn.classList.add('is-done');
     } else {
@@ -2154,7 +2158,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217f').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217g').catch(function () {});
       });
     }
   }
