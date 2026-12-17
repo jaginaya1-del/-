@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217l" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217l" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217l" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217l" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217m" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217m" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217m" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217m" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -536,7 +536,7 @@
     .meal-actions button.del { color: var(--stamp); }
     .meal-empty {
       text-align: center; color: var(--muted); font-size: 13px; font-weight: 800;
-      padding: 26px 12px; line-height: 1.7; margin: 0;
+      padding: 26px 12px; line-height: 1.7; margin: 0 0 10px;
     }
 
     /* 사진 크게 보기 */
@@ -691,7 +691,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217l" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217m" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -1224,6 +1224,16 @@
         else merged[k2] = p[k2];
       }
       state.days[key] = merged;
+    }
+    // 아직 못 올린 식단도 화면에는 남겨 둔다 (앱을 꺼다 켜도 보이게)
+    for (var mk in state.mealPending) {
+      if (!has(state.mealPending, mk)) continue;
+      var q = state.mealPending[mk];
+      if (!q) continue;
+      var idx = mk.indexOf('/');
+      if (idx < 1) continue;
+      var dk = mk.slice(0, idx), mid = mk.slice(idx + 1);
+      setLocalMeal(dk, mid, q.op === 'put' ? q.data : null);
     }
   }
 
@@ -3101,7 +3111,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217l').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217m').catch(function () {});
       });
     }
   }
