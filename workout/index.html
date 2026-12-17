@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217t" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217t" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217t" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217t" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217u" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217u" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217u" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217u" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -719,7 +719,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217t" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217u" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -897,13 +897,13 @@
         </div>
         <label class="photo-pick" id="photoPick">
           <input type="file" id="mealPhotoInput" accept="image/*" />
-          <span id="photoPickInner">📷 식단 사진 고르기<br /><small>카메라로 찍거나 앨범에서</small></span>
+          <span id="photoPickInner">📷 식단 사진 고르기 (선택)<br /><small>카메라로 찍거나 앨범에서</small></span>
           <img id="photoPreview" alt="식단 사진 미리보기" hidden />
           <span class="size" id="photoSize" hidden></span>
           <span class="retake" id="photoRetake" hidden>다시 고르기</span>
         </label>
         <input class="meal-memo" id="mealMemo" type="text" maxlength="80" autocomplete="off"
-               placeholder="메모 (선택) 예: 아이스아메리카노랑 빵 반쪽" />
+               placeholder="먹은 내용 예: 아이스아메리카노랑 빵 반쪽 (사진 없이도 저장돼요)" />
         <div class="meal-form-btns">
           <button id="mealCancel" type="button">취소</button>
           <button id="mealSave" type="submit">저장</button>
@@ -911,7 +911,7 @@
       </form>
 
       <div class="meal-list" id="mealList"></div>
-      <p class="footnote">사진을 올리면 칼로리·메뉴를 분석해 카드에 표시해요.</p>
+      <p class="footnote">사진이나 먹은 내용을 남기면 칼로리·메뉴를 분석해 카드에 표시해요.</p>
     </section>
 
     <!-- ============ 달력 ============ -->
@@ -2028,7 +2028,7 @@
       pick.classList.remove('has');
       img.hidden = true;
       inner.hidden = false;
-      inner.innerHTML = '📷 식단 사진 고르기<br /><small>카메라로 찍거나 앨범에서</small>';
+      inner.innerHTML = '📷 식단 사진 고르기 (선택)<br /><small>카메라로 찍거나 앨범에서</small>';
       size.hidden = true;
       retake.hidden = true;
     }
@@ -2066,10 +2066,15 @@
     if (meal.busy) { toast('사진을 준비하는 중이에요. 잠깐만 기다려 주세요!'); return; }
     var key = state.mealDate || state.today;
     var memo = ($('#mealMemo').value || '').trim();
-    if (!meal.image) {
-      toast('식단 사진을 먼저 골라 주세요 📷');
-      var pick = $('#photoPick');
-      if (pick && pick.scrollIntoView) pick.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    // 사진과 메모 중 하나만 있어도 저장 (사진 없이 글만 적은 기록도 OK)
+    if (!meal.image && !memo) {
+      toast('사진이나 먹은 내용을 한 줄 적어 주세요 🍽️');
+      var memoEl = $('#mealMemo');
+      if (memoEl && memoEl.focus) memoEl.focus();
+      else {
+        var pick = $('#photoPick');
+        if (pick && pick.scrollIntoView) pick.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
       return;
     }
     var editing = meal.editingId;
@@ -2087,7 +2092,7 @@
       obj.id = cur.id || id;
       obj.mealType = meal.type;
       obj.memo = memo;
-      obj.imageData = meal.image;
+      if (meal.image) obj.imageData = meal.image;
       obj.editedAt = now;
       // 수정은 PATCH — 바뀜 필드만 보내서 서버가 채운 분석 결과를 건드리지 않는다
       send = { mealType: meal.type, memo: memo, editedAt: now };
@@ -2114,7 +2119,6 @@
         id: id,
         mealType: meal.type,
         memo: memo,
-        imageData: meal.image,
         createdAt: now,
         analyzed: false,
         calories: null,
@@ -2122,6 +2126,8 @@
         comment: null,
         details: null
       };
+      // 사진이 없으면 imageData 필드를 아예 넣지 않는다 (목록·달력 카드는 🍽️ 자리표시자로 그려짐)
+      if (meal.image) obj.imageData = meal.image;
       send = obj;
       op = 'put';
     }
@@ -2135,7 +2141,7 @@
 
     // 저장은 바로 화면에 반영하고, 사진 업로드는 뒤에서 마저 한다 (느린 회선에서 기다리지 않게)
     closeMealForm();
-    toast(editing ? '식단을 수정했어요.' : '식단을 올렸어요! 사진을 분석하면 칼로리가 채워져요.');
+    toast(editing ? '식단을 수정했어요.' : '식단을 올렸어요! 곧 칼로리가 채워져요.');
 
     pushMeal(key, id, obj, send, op).then(function (res) {
       renderMeals();
@@ -2229,7 +2235,7 @@
     var list = $('#mealList');
     if (!sum.meals.length) {
       list.innerHTML = '<p class="meal-empty">' + (isToday ? '오늘은 아직 식단 기록이 없어요.' : '이 날은 식단 기록이 없어요.') +
-        '<br />사진 한 장이면 칼로리까지 정리해 둘게요 🍽️</p>';
+        '<br />사진 한 장 또는 한 줄 메모면 칼로리까지 정리해 둘게요 🍽️</p>';
     } else {
       var html = '';
       for (var i = sum.meals.length - 1; i >= 0; i--) {
@@ -3337,7 +3343,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217t').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217u').catch(function () {});
       });
     }
   }
