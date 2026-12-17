@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217k" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217k" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217k" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217k" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217l" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217l" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217l" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217l" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -691,7 +691,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217k" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217l" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -1698,7 +1698,8 @@
 
   function writeMeal(key, id, obj) {
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
-    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 15000);
+    // 사진(100KB 안객)은 느린 회선에서 오래 걸릴 수 있어 넉넉하게 기다린다
+    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, obj ? 60000 : 15000);
     var opts = { method: obj ? 'PUT' : 'DELETE', signal: ctrl ? ctrl.signal : undefined };
     if (obj) {
       opts.headers = { 'Content-Type': 'application/json' };
@@ -1729,7 +1730,7 @@
       return 'ok';
     }, function (err) {
       delete state.mealInflight[k];
-      return 'queued:' + ((err && (err.name + ' ' + err.message)) || 'error');
+      return 'queued';
     });
   }
 
@@ -1935,12 +1936,13 @@
     renderMeals();
     if (key === state.today) renderCalendar();
 
+    // 저장은 바로 화면에 반영하고, 사진 업로드는 뒤에서 마저 한다 (느린 회선에서 기다리지 않게)
+    closeMealForm();
+    toast(editing ? '식단을 수정했어요.' : '식단을 올렸어요! 사진을 분석하면 칼로리가 채워져요.');
+
     pushMeal(key, id, obj).then(function (res) {
-      meal.saving = false;
-      closeMealForm();
-      toast(res === 'ok'
-        ? (editing ? '식단을 수정했어요.' : '식단을 올렸어요! 분석되면 칼로리가 표시돼요.')
-        : '저장을 미뤄 뒀어요 (' + String(res) + '). 연결되면 다시 보낼게요.');
+      if (res === 'ok') return;
+      toast('연결이 불안정해요. 다시 연결되면 자동으로 저장할게요.');
     });
   }
 
@@ -3099,7 +3101,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217k').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217l').catch(function () {});
       });
     }
   }
