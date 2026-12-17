@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217d" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217d" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217d" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217d" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217e" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217e" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217e" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217e" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -467,7 +467,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217d" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217e" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -1036,16 +1036,49 @@
     setConn('poll');
   }
 
-  function applyRemote(path, data) {
-    if (!path || path === '/') {
-      state.days = mergeRemoteDays((data && typeof data === 'object') ? data : {}, state.streamOpenedAt);
-    } else {
-      var key = path.replace(/^\//, '');
-      if (data === null || typeof data === 'undefined') {
+  function applyRemote(path, data, type) {
+    var segs = (path || '/').split('/').filter(function (s) { return s.length > 0; });
+    var k;
+    if (segs.length === 0) {
+      // 루트: 전체 스냅샷
+      var base = mergeRemoteDays((data && typeof data === 'object') ? data : {}, state.streamOpenedAt);
+      if (type === 'patch' && data && typeof data === 'object') {
+        for (k in data) {
+          if (!Object.prototype.hasOwnProperty.call(data, k)) continue;
+          if (data[k] === null || typeof data[k] === 'undefined') {
+            if (!(state.localChangedAt[k] && state.localChangedAt[k] > state.streamOpenedAt)) delete base[k];
+          } else {
+            base[k] = data[k];
+          }
+        }
+      }
+      state.days = base;
+    } else if (segs.length === 1) {
+      var key = segs[0];
+      if (type === 'patch' && data && typeof data === 'object') {
+        // patch 이벤트는 바뀐 자식만 담겨 온다 → 기존 기록에 병합
+        var cur = (state.days[key] && typeof state.days[key] === 'object') ? state.days[key] : {};
+        var merged = {};
+        for (k in cur) merged[k] = cur[k];
+        for (k in data) {
+          if (!Object.prototype.hasOwnProperty.call(data, k)) continue;
+          if (data[k] === null || typeof data[k] === 'undefined') delete merged[k];
+          else merged[k] = data[k];
+        }
+        state.days[key] = merged;
+      } else if (data === null || typeof data === 'undefined') {
         // 로컬에 최근에 바꾼 기록이 있으면 오래된 삭제 이벤트로 지워 버리지 않는다
         if (!(state.localChangedAt[key] && state.localChangedAt[key] > state.streamOpenedAt)) delete state.days[key];
       } else {
         state.days[key] = data;
+      }
+    } else {
+      // 하위 경로 (예: "/날짜/필드") — 필드 단위 갱신
+      var k0 = segs[0], fld = segs[1];
+      var rec = (state.days[k0] && typeof state.days[k0] === 'object') ? state.days[k0] : null;
+      if (rec) {
+        if (data === null || typeof data === 'undefined') delete rec[fld];
+        else rec[fld] = data;
       }
     }
     applyPendingOverlay();
@@ -1057,13 +1090,16 @@
     if (typeof EventSource === 'undefined') return false;
     try {
       var es = new EventSource(DAYS_URL + '.json');
-      var onEvent = function (e) {
-        var m;
-        try { m = JSON.parse(e.data); } catch (_) { return; }
-        applyRemote(m.path, m.data);
+      var onEvent = function (type) {
+        return function (e) {
+          var m;
+          try { m = JSON.parse(e.data); } catch (_) { return; }
+          if (!m) return;
+          applyRemote(m.path, m.data, type);
+        };
       };
-      es.addEventListener('put', onEvent);
-      es.addEventListener('patch', onEvent);
+      es.addEventListener('put', onEvent('put'));
+      es.addEventListener('patch', onEvent('patch'));
       es.onopen = function () {
         if (!es._open) { es._open = true; state.esOpen++; }
         state.streamOpenedAt = Date.now();
@@ -2077,6 +2113,10 @@
   function init() {
     state.today = todayKey();
     state.settings = loadSettings();
+    // [debug] ?clearpending=1 이면 저장 대기열만 비운다 (테스트용, 추후 제거)
+    if (location.search.indexOf('clearpending=1') >= 0) {
+      try { localStorage.removeItem(LS_PENDING); } catch (e) {}
+    }
     var p = state.today.split('-');
     state.calY = parseInt(p[0], 10);
     state.calM = parseInt(p[1], 10);
@@ -2107,7 +2147,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217d').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217e').catch(function () {});
       });
     }
   }
