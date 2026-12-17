@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217s" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217s" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217s" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217s" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217t" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217t" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217t" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217t" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -400,28 +400,51 @@
     }
 
     .kcal-card {
-      position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 13px 15px; border-radius: 22px; border: 1px solid var(--kcal-line);
+      position: relative; display: flex; flex-direction: column; gap: 10px;
+      padding: 13px 15px 14px; border-radius: 22px; border: 1px solid var(--kcal-line);
       background: var(--kcal-bg); box-shadow: var(--shadow); overflow: hidden;
     }
     .kcal-card:before {
       content: ""; position: absolute; right: -26px; top: -32px; width: 110px; height: 110px; border-radius: 50%;
       background: radial-gradient(circle, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0)); pointer-events: none;
     }
+    .kcal-top { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
     .kcal-main { position: relative; display: flex; flex-direction: column; gap: 1px; min-width: 0; }
     .kcal-lbl { font-size: 11.5px; font-weight: 900; color: var(--meal-deep); letter-spacing: 0.2px; }
-    .kcal-num { display: flex; align-items: baseline; gap: 4px; }
+    .kcal-num { display: flex; align-items: baseline; gap: 4px; flex-wrap: wrap; }
     .kcal-num b {
       font-size: 33px; font-weight: 900; letter-spacing: -1.2px; color: var(--ink);
       font-variant-numeric: tabular-nums; line-height: 1.12;
     }
-    .kcal-num span { font-size: 12.5px; font-weight: 900; color: var(--meal-deep); }
+    .kcal-num span { font-size: 12.5px; font-weight: 900; color: var(--meal-deep); font-variant-numeric: tabular-nums; }
     .kcal-side { position: relative; display: flex; flex-direction: column; gap: 5px; align-items: flex-end; }
     .kcal-pill {
       font-size: 11.5px; font-weight: 900; padding: 5px 10px; border-radius: 999px;
       background: var(--pill-bg); color: var(--ink); white-space: nowrap;
     }
     .kcal-pill.wait { color: var(--meal-deep); }
+
+    /* 하루 목표 게이지 (칼로리·단백질) */
+    .goal-row { position: relative; display: flex; flex-direction: column; gap: 5px; }
+    .goal-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+    .goal-lbl { font-size: 12px; font-weight: 900; color: var(--meal-deep); letter-spacing: -0.1px; white-space: nowrap; }
+    .goal-lbl b { font-size: 14.5px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .goal-lbl small { font-size: 12px; font-weight: 900; color: var(--meal-deep); font-variant-numeric: tabular-nums; }
+    .goal-status { font-size: 12px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .goal-status.done { color: var(--green); }
+    .goal-status.over { color: var(--stamp); }
+    .gauge {
+      height: 9px; border-radius: 999px; background: rgba(255, 255, 255, 0.72); overflow: hidden;
+      box-shadow: inset 0 1px 2px rgba(120, 60, 0, 0.10);
+    }
+    .gauge > span {
+      display: block; height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #ffc249, #ef8f0c); transition: width 0.35s ease;
+    }
+    .gauge > span.on { min-width: 6px; }
+    .gauge.over > span { background: linear-gradient(90deg, #ff8a3d, #ef4444); }
+    .gauge.protein > span { background: linear-gradient(90deg, #4ade80, #16a34a); }
+    @media (prefers-color-scheme: dark) { .gauge { background: rgba(255, 255, 255, 0.12); } }
 
     .add-meal-btn {
       display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%;
@@ -696,7 +719,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217s" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217t" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -704,7 +727,7 @@
     </div>
     <div class="top-actions">
       <span id="conn" class="conn">연결 중…</span>
-      <button class="iconbtn" id="settingsBtn" type="button" aria-label="운동 설정">⚙</button>
+      <button class="iconbtn" id="settingsBtn" type="button" aria-label="설정">⚙</button>
     </div>
   </header>
 
@@ -836,13 +859,29 @@
       </div>
 
       <div class="kcal-card">
-        <div class="kcal-main">
-          <span class="kcal-lbl">총 섭취 칼로리</span>
-          <div class="kcal-num"><b id="mealTotalKcal">0</b><span>kcal</span></div>
+        <div class="kcal-top">
+          <div class="kcal-main">
+            <span class="kcal-lbl">총 섭취 칼로리</span>
+            <div class="kcal-num"><b id="mealTotalKcal">0</b><span>/ <span id="mealGoalKcal">1,500</span> kcal</span></div>
+          </div>
+          <div class="kcal-side">
+            <span class="kcal-pill" id="mealCount">기록 0개</span>
+            <span class="kcal-pill wait" id="mealWaiting" hidden>분석 대기 0개</span>
+          </div>
         </div>
-        <div class="kcal-side">
-          <span class="kcal-pill" id="mealCount">기록 0개</span>
-          <span class="kcal-pill wait" id="mealWaiting" hidden>분석 대기 0개</span>
+        <div class="goal-row">
+          <div class="goal-head">
+            <span class="goal-lbl">🔥 목표 <span id="mealGoalKcalLbl">1,500</span> kcal</span>
+            <span class="goal-status" id="mealKcalStatus">1,500 kcal 남음</span>
+          </div>
+          <div class="gauge" id="mealKcalGauge" role="progressbar" aria-label="목표 칼로리 진행" aria-valuemin="0" aria-valuemax="1500" aria-valuenow="0"><span id="mealKcalBar"></span></div>
+        </div>
+        <div class="goal-row">
+          <div class="goal-head">
+            <span class="goal-lbl">💪 단백질 <b id="mealProteinNow">0g</b><small> / <span id="mealGoalProtein">85g</span></small></span>
+            <span class="goal-status" id="mealProteinStatus">85g 남음</span>
+          </div>
+          <div class="gauge protein" id="mealProteinGauge" role="progressbar" aria-label="목표 단백질 진행" aria-valuemin="0" aria-valuemax="85" aria-valuenow="0"><span id="mealProteinBar"></span></div>
         </div>
       </div>
 
@@ -917,7 +956,7 @@
 <div class="overlay" id="settingsOverlay" aria-hidden="true">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
     <div class="sheet-handle"></div>
-    <h2 id="settingsTitle">운동 설정</h2>
+    <h2 id="settingsTitle">운동·식단 설정</h2>
 
     <div class="sheet-row">
       <div class="sheet-lbl">⏳ 줄넘기 세트당 시간</div>
@@ -954,6 +993,34 @@
         <button type="button" data-tempo="2">2초</button>
         <button type="button" data-tempo="2.5">2.5초</button>
         <button type="button" data-tempo="3">3초</button>
+      </div>
+    </div>
+
+    <div class="sheet-row">
+      <div class="sheet-lbl">🍽️ 하루 목표 칼로리</div>
+      <div class="stepper">
+        <button id="kcalGoalMinus" type="button" aria-label="100 kcal 줄이기">−</button>
+        <b id="kcalGoalVal">1,500 kcal</b>
+        <button id="kcalGoalPlus" type="button" aria-label="100 kcal 늘리기">+</button>
+      </div>
+      <div class="quick" id="kcalGoalQuick">
+        <button type="button" data-kcal="1200">1,200</button>
+        <button type="button" data-kcal="1500">1,500</button>
+        <button type="button" data-kcal="1800">1,800</button>
+      </div>
+    </div>
+
+    <div class="sheet-row">
+      <div class="sheet-lbl">💪 하루 목표 단백질</div>
+      <div class="stepper">
+        <button id="proteinGoalMinus" type="button" aria-label="5g 줄이기">−</button>
+        <b id="proteinGoalVal">85 g</b>
+        <button id="proteinGoalPlus" type="button" aria-label="5g 늘리기">+</button>
+      </div>
+      <div class="quick" id="proteinGoalQuick">
+        <button type="button" data-protein="60">60 g</button>
+        <button type="button" data-protein="85">85 g</button>
+        <button type="button" data-protein="100">100 g</button>
       </div>
     </div>
 
@@ -1022,7 +1089,9 @@
   var LS_SETTINGS = 'workout.settings.v1';
   var LS_PARTIAL = 'workout.squatPartial.v1';
   var LS_PENDING = 'workout.pending.v1';
-  var DEFAULT_SETTINGS = { jumpMinutes: 10, squatTarget: 30, tempoSec: 2.5 };
+  var DEFAULT_SETTINGS = { jumpMinutes: 10, squatTarget: 30, tempoSec: 2.5, mealGoalKcal: 1500, mealGoalProtein: 85 };
+  var MEAL_GOAL_KCAL_MIN = 500, MEAL_GOAL_KCAL_MAX = 5000, MEAL_GOAL_KCAL_STEP = 100;
+  var MEAL_GOAL_PROTEIN_MIN = 20, MEAL_GOAL_PROTEIN_MAX = 300, MEAL_GOAL_PROTEIN_STEP = 5;
   var MEAL_TYPES = ['아침', '점심', '저녁', '간식'];
   var LS_MEAL_PENDING = 'workout.meals.pending.v1';
   var MEAL_MAX_W = 640;
@@ -1152,11 +1221,20 @@
         return {
           jumpMinutes: clampInt(raw.jumpMinutes, 1, 60) || 10,
           squatTarget: clampInt(raw.squatTarget, 5, 100) || 30,
-          tempoSec: (Number(raw.tempoSec) === 2 || Number(raw.tempoSec) === 3) ? Number(raw.tempoSec) : 2.5
+          tempoSec: (Number(raw.tempoSec) === 2 || Number(raw.tempoSec) === 3) ? Number(raw.tempoSec) : 2.5,
+          mealGoalKcal: (raw.mealGoalKcal == null || isNaN(parseInt(raw.mealGoalKcal, 10)))
+            ? DEFAULT_SETTINGS.mealGoalKcal
+            : clampInt(raw.mealGoalKcal, MEAL_GOAL_KCAL_MIN, MEAL_GOAL_KCAL_MAX),
+          mealGoalProtein: (raw.mealGoalProtein == null || isNaN(parseInt(raw.mealGoalProtein, 10)))
+            ? DEFAULT_SETTINGS.mealGoalProtein
+            : clampInt(raw.mealGoalProtein, MEAL_GOAL_PROTEIN_MIN, MEAL_GOAL_PROTEIN_MAX)
         };
       }
     } catch (e) {}
-    return { jumpMinutes: DEFAULT_SETTINGS.jumpMinutes, squatTarget: DEFAULT_SETTINGS.squatTarget, tempoSec: DEFAULT_SETTINGS.tempoSec };
+    return {
+      jumpMinutes: DEFAULT_SETTINGS.jumpMinutes, squatTarget: DEFAULT_SETTINGS.squatTarget, tempoSec: DEFAULT_SETTINGS.tempoSec,
+      mealGoalKcal: DEFAULT_SETTINGS.mealGoalKcal, mealGoalProtein: DEFAULT_SETTINGS.mealGoalProtein
+    };
   }
   function saveSettings() {
     try { localStorage.setItem(LS_SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
@@ -1597,15 +1675,74 @@
     return Math.round(n);
   }
 
+  function mealProtein(m) {
+    if (!m || m.analyzed !== true) return null;
+    var d = m.details;
+    if (!d || typeof d !== 'object' || Object.prototype.toString.call(d) === '[object Array]') return null;
+    var raw = d.protein;
+    if (raw === null || typeof raw === 'undefined' || raw === '') return null;
+    var n = (typeof raw === 'number') ? raw : parseFloat(String(raw));
+    if (!isFinite(n) || n <= 0) return null;
+    return n;
+  }
+
   function daySummary(key) {
     var arr = mealList(key);
-    var total = 0, waiting = 0;
+    var total = 0, waiting = 0, protein = 0;
     for (var i = 0; i < arr.length; i++) {
       var k = mealKcal(arr[i]);
       if (k === null) waiting++;
       else total += k;
+      var p = mealProtein(arr[i]);
+      if (p !== null) protein += p;
     }
-    return { total: total, waiting: waiting, count: arr.length, meals: arr };
+    protein = Math.round(protein * 10) / 10;
+    return { total: total, waiting: waiting, count: arr.length, protein: protein, meals: arr };
+  }
+
+  // 목표 게이지 숫자 표기: 1,500 / 15 / 12.5
+  function fmtGoalNum(n) {
+    n = Math.round(Number(n) * 10) / 10;
+    if (!isFinite(n)) n = 0;
+    return n.toLocaleString('ko-KR', { maximumFractionDigits: 1 });
+  }
+
+  function renderMealGoals(sum) {
+    var s = state.settings || DEFAULT_SETTINGS;
+    var goalKcal = s.mealGoalKcal || DEFAULT_SETTINGS.mealGoalKcal;
+    var goalProtein = s.mealGoalProtein || DEFAULT_SETTINGS.mealGoalProtein;
+
+    // 칼로리
+    $('#mealGoalKcal').textContent = fmtGoalNum(goalKcal);
+    $('#mealGoalKcalLbl').textContent = fmtGoalNum(goalKcal);
+    var kcalPct = Math.max(0, Math.min(100, Math.round((sum.total / goalKcal) * 100)));
+    var kcalBar = $('#mealKcalBar');
+    kcalBar.style.width = kcalPct + '%';
+    kcalBar.classList.toggle('on', sum.total > 0);
+    var kcalGauge = $('#mealKcalGauge');
+    kcalGauge.className = 'gauge' + (sum.total > goalKcal ? ' over' : '');
+    kcalGauge.setAttribute('aria-valuemax', String(goalKcal));
+    kcalGauge.setAttribute('aria-valuenow', String(sum.total));
+    var kcalLeft = goalKcal - sum.total;
+    var ks = $('#mealKcalStatus');
+    if (kcalLeft > 0) { ks.textContent = fmtGoalNum(kcalLeft) + ' kcal 남음'; ks.className = 'goal-status'; }
+    else if (kcalLeft === 0) { ks.textContent = '✓ 목표 달성!'; ks.className = 'goal-status done'; }
+    else { ks.textContent = fmtGoalNum(-kcalLeft) + ' kcal 초과'; ks.className = 'goal-status over'; }
+
+    // 단백질
+    $('#mealProteinNow').textContent = fmtGoalNum(sum.protein) + 'g';
+    $('#mealGoalProtein').textContent = fmtGoalNum(goalProtein) + 'g';
+    var protPct = Math.max(0, Math.min(100, Math.round((sum.protein / goalProtein) * 100)));
+    var protBar = $('#mealProteinBar');
+    protBar.style.width = protPct + '%';
+    protBar.classList.toggle('on', sum.protein > 0);
+    var protGauge = $('#mealProteinGauge');
+    protGauge.setAttribute('aria-valuemax', String(goalProtein));
+    protGauge.setAttribute('aria-valuenow', String(sum.protein));
+    var protLeft = Math.round((goalProtein - sum.protein) * 10) / 10;
+    var ps = $('#mealProteinStatus');
+    if (protLeft > 0) { ps.textContent = fmtGoalNum(protLeft) + 'g 남음'; ps.className = 'goal-status'; }
+    else { ps.textContent = '✓ 목표 달성!'; ps.className = 'goal-status done'; }
   }
 
   function seoulHm(iso) {
@@ -2083,6 +2220,7 @@
 
     var sum = daySummary(key);
     $('#mealTotalKcal').textContent = sum.total > 0 ? sum.total.toLocaleString('ko-KR') : '0';
+    renderMealGoals(sum);
     $('#mealCount').textContent = '기록 ' + sum.count + '개';
     var w = $('#mealWaiting');
     if (sum.waiting > 0) { w.hidden = false; w.textContent = '분석 대기 ' + sum.waiting + '개'; }
@@ -2859,9 +2997,13 @@
     var s = state.settings;
     $('#jumpMinVal').textContent = s.jumpMinutes + '분';
     $('#sqTargetVal').textContent = s.squatTarget + '개';
+    $('#kcalGoalVal').textContent = fmtGoalNum(s.mealGoalKcal) + ' kcal';
+    $('#proteinGoalVal').textContent = fmtGoalNum(s.mealGoalProtein) + ' g';
     $$('#jumpQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-min')) === s.jumpMinutes); });
     $$('#squatQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-count')) === s.squatTarget); });
     $$('#tempoQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-tempo')) === s.tempoSec); });
+    $$('#kcalGoalQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-kcal')) === s.mealGoalKcal); });
+    $$('#proteinGoalQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-protein')) === s.mealGoalProtein); });
   }
   function setJumpMinutes(m) {
     m = Math.max(1, Math.min(60, Math.round(m)));
@@ -2896,6 +3038,24 @@
     renderSettings();
     if (sq.autoRunning) { stopAuto(); autoStart(); }
     renderSquat();
+  }
+  function setMealGoalKcal(n) {
+    n = Math.max(MEAL_GOAL_KCAL_MIN, Math.min(MEAL_GOAL_KCAL_MAX, Math.round(n)));
+    if (n === state.settings.mealGoalKcal) { renderSettings(); return; }
+    state.settings.mealGoalKcal = n;
+    saveSettings();
+    renderSettings();
+    renderMeals();
+    toast('하루 목표 칼로리를 ' + fmtGoalNum(n) + ' kcal로 바꿨어요.');
+  }
+  function setMealGoalProtein(n) {
+    n = Math.max(MEAL_GOAL_PROTEIN_MIN, Math.min(MEAL_GOAL_PROTEIN_MAX, Math.round(n)));
+    if (n === state.settings.mealGoalProtein) { renderSettings(); return; }
+    state.settings.mealGoalProtein = n;
+    saveSettings();
+    renderSettings();
+    renderMeals();
+    toast('하루 목표 단백질을 ' + fmtGoalNum(n) + ' g으로 바꿨어요.');
   }
 
   /* ================= 이벤트 연결 ================= */
@@ -2932,6 +3092,16 @@
     });
     $$('#tempoQuick button').forEach(function (b) {
       b.addEventListener('click', function () { setTempo(b.getAttribute('data-tempo')); });
+    });
+    $('#kcalGoalMinus').addEventListener('click', function () { setMealGoalKcal(state.settings.mealGoalKcal - MEAL_GOAL_KCAL_STEP); });
+    $('#kcalGoalPlus').addEventListener('click', function () { setMealGoalKcal(state.settings.mealGoalKcal + MEAL_GOAL_KCAL_STEP); });
+    $$('#kcalGoalQuick button').forEach(function (b) {
+      b.addEventListener('click', function () { setMealGoalKcal(Number(b.getAttribute('data-kcal'))); });
+    });
+    $('#proteinGoalMinus').addEventListener('click', function () { setMealGoalProtein(state.settings.mealGoalProtein - MEAL_GOAL_PROTEIN_STEP); });
+    $('#proteinGoalPlus').addEventListener('click', function () { setMealGoalProtein(state.settings.mealGoalProtein + MEAL_GOAL_PROTEIN_STEP); });
+    $$('#proteinGoalQuick button').forEach(function (b) {
+      b.addEventListener('click', function () { setMealGoalProtein(Number(b.getAttribute('data-protein'))); });
     });
 
     // 줄넘기
@@ -3167,7 +3337,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217s').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217t').catch(function () {});
       });
     }
   }
