@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217c" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217c" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217c" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217c" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261217d" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217d" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217d" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217d" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -467,7 +467,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217c" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261217d" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -728,6 +728,9 @@
     calM: 1,
     es: null,
     esOpen: 0,
+    streamOpenedAt: 0,
+    localChangedAt: {},
+    inflight: {},
     pollTimer: null,
     retryTO: null,
     installEvent: null,
@@ -925,6 +928,22 @@
     });
   }
 
+  // 원격 스냅샷이 로컬의 더 새로운 변경을 덮어쓰지 않도록 병합한다.
+  // (느린 연결에서 예전에 시작한 GET 응답이 뒤늦게 도착하는 경우 대비)
+  function mergeRemoteDays(remote, startedAt) {
+    var out = {};
+    var k;
+    if (remote && typeof remote === 'object') {
+      for (k in remote) out[k] = remote[k];
+    }
+    for (k in state.days) {
+      if (!Object.prototype.hasOwnProperty.call(state.days, k)) continue;
+      var ch = state.localChangedAt[k];
+      if (ch && ch > startedAt) out[k] = state.days[k];
+    }
+    return out;
+  }
+
   function saveToday(patch) {
     var key = state.today;
     var cur = (state.days[key] && typeof state.days[key] === 'object') ? state.days[key] : {};
@@ -937,6 +956,7 @@
     }
     var rec = normalizeRecord(next);
     state.days[key] = rec;
+    state.localChangedAt[key] = Date.now();
     renderAll();
 
     // JSON 구조를 항상 꽉 채워 보낸다 (null 은 삭제)
@@ -946,15 +966,22 @@
       squatSets: rec.squatSets,
       completedAt: rec.completed ? rec.completedAt : null
     };
+    state.pending[key] = send;
+    savePending();
+    sendDayPatch(key, send, false);
+  }
 
+  function sendDayPatch(key, send, fromOutbox) {
+    if (state.inflight[key] === send) return;
+    state.inflight[key] = send;
     patchDay(key, send).then(function () {
-      delete state.pending[key];
-      savePending();
+      if (state.inflight[key] === send) delete state.inflight[key];
+      if (state.pending[key] === send) { delete state.pending[key]; savePending(); }
       if (state.conn === 'off') setConn('poll');
     }).catch(function () {
-      state.pending[key] = send;
-      savePending();
-      toast('연결이 불안정해요. 다시 연결되면 저장할게요.');
+      if (state.inflight[key] === send) delete state.inflight[key];
+      if (state.pending[key] !== send) { state.pending[key] = send; savePending(); }
+      if (!fromOutbox) toast('연결이 불안정해요. 다시 연결되면 저장할게요.');
     });
   }
 
@@ -962,16 +989,14 @@
     var keys = Object.keys(state.pending);
     keys.forEach(function (key) {
       var send = state.pending[key];
-      patchDay(key, send).then(function () {
-        if (state.pending[key] === send) {
-          delete state.pending[key];
-          savePending();
-        }
-      }).catch(function () {});
+      if (!send || typeof send !== 'object') return;
+      if (state.inflight[key] === send) return;
+      sendDayPatch(key, send, true);
     });
   }
 
   function fetchAll(isRetry) {
+    var startedAt = Date.now();
     var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
     var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
     return fetch(DAYS_URL + '.json', {
@@ -982,7 +1007,7 @@
       if (!r.ok) throw new Error('HTTP ' + r.status);
       return r.json();
     }).then(function (data) {
-      state.days = (data && typeof data === 'object') ? data : {};
+      state.days = mergeRemoteDays((data && typeof data === 'object') ? data : {}, startedAt);
       applyPendingOverlay();
       state.loaded = true;
       clearTimeout(state.retryTO);
@@ -1013,11 +1038,15 @@
 
   function applyRemote(path, data) {
     if (!path || path === '/') {
-      state.days = (data && typeof data === 'object') ? data : {};
+      state.days = mergeRemoteDays((data && typeof data === 'object') ? data : {}, state.streamOpenedAt);
     } else {
       var key = path.replace(/^\//, '');
-      if (data === null || typeof data === 'undefined') delete state.days[key];
-      else state.days[key] = data;
+      if (data === null || typeof data === 'undefined') {
+        // 로컬에 최근에 바꾼 기록이 있으면 오래된 삭제 이벤트로 지워 버리지 않는다
+        if (!(state.localChangedAt[key] && state.localChangedAt[key] > state.streamOpenedAt)) delete state.days[key];
+      } else {
+        state.days[key] = data;
+      }
     }
     applyPendingOverlay();
     state.loaded = true;
@@ -1037,6 +1066,7 @@
       es.addEventListener('patch', onEvent);
       es.onopen = function () {
         if (!es._open) { es._open = true; state.esOpen++; }
+        state.streamOpenedAt = Date.now();
         setConn('live');
         stopPolling();
         fetchAll(true); // 연결이 맺어지면 달력·기록을 한번 새로 맞춰 본다
@@ -2077,7 +2107,7 @@
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217c').catch(function () {});
+        navigator.serviceWorker.register('./sw.js?v=20261217d').catch(function () {});
       });
     }
   }
