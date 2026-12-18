@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261217v" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261217v" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261217v" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261217v" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261218a" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261218a" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261218a" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261218a" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -156,6 +156,21 @@
       animation: donePop 0.45s cubic-bezier(0.2, 1.6, 0.4, 1);
     }
     @keyframes donePop { 0% { transform: scale(0.8); } 60% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+    /* ---------- 푸시 알림 ---------- */
+    .push-bar { padding: 0 14px 8px; display: flex; flex-direction: column; gap: 5px; }
+    .push-btn {
+      width: 100%; min-height: 42px; display: flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 9px 12px; border-radius: 14px; border: 1.5px solid var(--brand);
+      background: var(--card); color: var(--brand-deep); font-size: 14px; font-weight: 900;
+      letter-spacing: -0.2px; cursor: pointer; box-shadow: var(--shadow); touch-action: manipulation;
+      transition: transform 0.08s;
+    }
+    .push-btn:active { transform: scale(0.98); }
+    .push-btn.on { border-color: transparent; background: var(--green-soft); color: var(--green); }
+    .push-btn:disabled { opacity: 0.55; cursor: default; }
+    .push-msg { margin: 0; text-align: center; font-size: 11.8px; font-weight: 700; line-height: 1.45; color: var(--muted); }
+    .push-msg.warn { color: var(--stamp); }
 
     /* ---------- 본문 ---------- */
     main { flex: 1; min-height: 0; position: relative; overflow: hidden; }
@@ -719,7 +734,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261217v" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261218a" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -738,6 +753,14 @@
       <button class="tchip" id="tchipSquat" type="button" data-go="squat">🦵 <span>스쿼트</span> <b id="chipSquatNum">0</b>/3</button>
     </div>
     <button class="done-btn" id="doneBtn" type="button">오늘 운동 완료!</button>
+  </section>
+
+  <!-- 푸시 알림 -->
+  <section class="push-bar" aria-label="푸시 알림">
+    <button class="push-btn" id="pushBtn" type="button" aria-pressed="false" aria-describedby="pushMsg">
+      <span id="pushBtnLabel">🔔 푸시 알림 켜기</span>
+    </button>
+    <p class="push-msg" id="pushMsg" hidden></p>
   </section>
 
   <main>
@@ -1084,6 +1107,9 @@
   /* ================= 상수 ================= */
   var DB_ROOT = 'https://heung-office-default-rtdb.firebaseio.com/apps/workout-2026';
   var DAYS_URL = DB_ROOT + '/days';
+  var PUSH_SUBS_URL = DB_ROOT + '/pushSubscriptions';
+  // VAPID 공개키(applicationServerKey) — 개인키는 저장소가 아니라 예약 액션의 state/vapid.json 에만 있다.
+  var VAPID_PUBLIC_KEY = 'BOZQNxkMdVTRh5JtZdk5E4h12OfoGJTbMJth0xz3wA9aY84-YaoKgJW63W6OeNxiNQITiE5OjfH0ffa7Cm5rGkA';
   var JUMP_SETS = 2;
   var SQUAT_SETS = 3;
   var LS_SETTINGS = 'workout.settings.v1';
@@ -3066,6 +3092,198 @@
     toast('하루 목표 단백질을 ' + fmtGoalNum(n) + ' g으로 바꿨어요.');
   }
 
+  /* ================= 푸시 알림 (Web Push) ================= */
+  var push = { supported: false, subscribed: false, permission: 'default', busy: false };
+
+  function pushIsIos() {
+    return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  }
+  function pushIsStandalone() {
+    return !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  }
+  function pushAvailability() {
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window) ||
+        !(window.crypto && crypto.subtle) || typeof TextEncoder === 'undefined') {
+      return { ok: false, note: '이 브라우저에서는 푸시 알림을 켤 수 없어요. 안드로이드 크롬이나 홈 화면에 추가한 앱에서 열어 주세요.' };
+    }
+    if (pushIsIos() && !pushIsStandalone()) {
+      return { ok: false, note: '아이폰은 공유 → “홈 화면에 추가”로 앱을 설치한 뒤, 그 앱을 열어서 알림을 켤 수 있어요.' };
+    }
+    return { ok: true, note: '' };
+  }
+  function urlBase64ToUint8Array(base64String) {
+    var padding = '='.repeat((4 - base64String.length % 4) % 4);
+    var base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+    var raw = atob(base64);
+    var out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+  function bufToB64url(buf) {
+    var bytes = new Uint8Array(buf);
+    var s = '';
+    for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+    return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  // Firebase 키로 안전한 문자열: endpoint 의 SHA-256 hex (64자)
+  function pushKeyFor(endpoint) {
+    return crypto.subtle.digest('SHA-256', new TextEncoder().encode(endpoint)).then(function (d) {
+      var bytes = new Uint8Array(d), hex = '';
+      for (var i = 0; i < bytes.length; i++) hex += (bytes[i] < 16 ? '0' : '') + bytes[i].toString(16);
+      return hex;
+    });
+  }
+  function swReady() {
+    return new Promise(function (resolve, reject) {
+      var done = false;
+      var to = setTimeout(function () { if (!done) { done = true; reject(new Error('service worker timeout')); } }, 12000);
+      navigator.serviceWorker.ready.then(function (reg) {
+        if (done) return; done = true; clearTimeout(to); resolve(reg);
+      }, function (err) {
+        if (done) return; done = true; clearTimeout(to); reject(err);
+      });
+    });
+  }
+  function pushPut(sub) {
+    var record = {
+      endpoint: sub.endpoint,
+      keys: {
+        p256dh: sub.getKey('p256dh') ? bufToB64url(sub.getKey('p256dh')) : '',
+        auth: sub.getKey('auth') ? bufToB64url(sub.getKey('auth')) : ''
+      },
+      userAgent: navigator.userAgent,
+      updatedAt: new Date().toISOString()
+    };
+    return pushKeyFor(sub.endpoint).then(function (key) {
+      return fetch(PUSH_SUBS_URL + '/' + key + '.json', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(record)
+      }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return key;
+      });
+    });
+  }
+  function pushDelete(endpoint) {
+    if (!endpoint) return Promise.resolve();
+    return pushKeyFor(endpoint).then(function (key) {
+      return fetch(PUSH_SUBS_URL + '/' + key + '.json', { method: 'DELETE' }).then(function () {}, function () {});
+    });
+  }
+  function renderPush() {
+    var btn = $('#pushBtn'), label = $('#pushBtnLabel'), msg = $('#pushMsg');
+    if (!btn || !label || !msg) return;
+    var avail = pushAvailability();
+    push.supported = avail.ok;
+    btn.classList.toggle('on', push.subscribed);
+    btn.setAttribute('aria-pressed', push.subscribed ? 'true' : 'false');
+    btn.disabled = !avail.ok || push.busy;
+    label.textContent = push.subscribed ? '🔔 푸시 알림 켜짐 ✅' : (push.busy ? '🔔 설정 중…' : '🔔 푸시 알림 켜기');
+    var note = '', warn = false;
+    if (!avail.ok) { note = avail.note; warn = true; }
+    else if (push.subscribed) { note = '운동 시간마다 폰으로 알림을 보내 드려요 · 끄려면 버튼을 다시 누르세요'; }
+    else if (push.permission === 'denied') {
+      note = '알림이 차단돼 있어요. 주소창의 자물쇠(사이트 설정) → 알림을 “허용”으로 바꾼 뒤 다시 눌러 주세요.';
+      warn = true;
+    }
+    msg.textContent = note;
+    msg.hidden = !note;
+    msg.classList.toggle('warn', warn);
+  }
+  function refreshPush() {
+    push.permission = ('Notification' in window) ? Notification.permission : 'unsupported';
+    if (!pushAvailability().ok) { push.subscribed = false; push.busy = false; renderPush(); return Promise.resolve(); }
+    return swReady().then(function (reg) {
+      return reg.pushManager.getSubscription();
+    }).then(function (sub) {
+      push.subscribed = !!sub;
+      push.busy = false;
+      renderPush();
+      if (sub) pushPut(sub).catch(function () {}); // 서버 쪽 구독 정보를 최신으로 맞춰 둔다
+    }).catch(function () {
+      renderPush();
+    });
+  }
+  function requestNotifyPermission() {
+    return new Promise(function (resolve) {
+      var settled = false;
+      function finish(p) { if (!settled) { settled = true; resolve(p); } }
+      try {
+        var r = Notification.requestPermission(finish); // 구형 사파리는 콜백 방식
+        if (r && typeof r.then === 'function') r.then(finish, function () { finish('denied'); });
+      } catch (e) { finish('default'); }
+    });
+  }
+  function subscribePush() {
+    if (push.busy) return;
+    if (!pushAvailability().ok) { renderPush(); return; }
+    push.busy = true;
+    renderPush();
+    requestNotifyPermission().then(function (perm) {
+      push.permission = perm || Notification.permission;
+      if (push.permission !== 'granted') {
+        push.busy = false;
+        renderPush();
+        toast(push.permission === 'denied'
+          ? '알림이 차단돼 있어요. 주소창의 자물쇠(사이트 설정)에서 허용으로 바꿔 주세요.'
+          : '알림 권한을 허용해야 푸시 알림을 켤 수 있어요.');
+        return null;
+      }
+      return swReady().then(function (reg) {
+        return reg.pushManager.getSubscription().then(function (existing) {
+          if (existing) return existing;
+          return reg.pushManager.subscribe({
+            userVisibleOnly: true,
+            applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+          });
+        });
+      }).then(function (sub) {
+        return pushPut(sub).then(function () { return { sub: sub, saved: true }; },
+                                 function () { return { sub: sub, saved: false }; });
+      });
+    }).then(function (res) {
+      if (!res) return;
+      push.subscribed = true;
+      push.busy = false;
+      renderPush();
+      toast(res.saved ? '푸시 알림을 켰어요! 이제 운동 시간에 알림이 와요 🔔'
+                      : '알림은 켜졌어요. 서버 저장에 실패해서 앱을 다시 열 때까지 기다려 주세요.');
+    }).catch(function () {
+      push.busy = false;
+      push.subscribed = false;
+      renderPush();
+      toast('푸시 알림을 켜지 못했어요. 잠시 후 다시 눌러 주세요.');
+    });
+  }
+  function unsubscribePush() {
+    if (push.busy) return;
+    push.busy = true;
+    renderPush();
+    swReady().then(function (reg) {
+      return reg.pushManager.getSubscription();
+    }).then(function (sub) {
+      if (!sub) return null;
+      var endpoint = sub.endpoint;
+      return pushDelete(endpoint).then(function () { return sub.unsubscribe(); });
+    }).then(function () {
+      push.subscribed = false;
+      push.busy = false;
+      renderPush();
+      toast('푸시 알림을 껐어요.');
+    }).catch(function () {
+      push.busy = false;
+      renderPush();
+      toast('푸시 알림을 끄지 못했어요. 잠시 후 다시 눌러 주세요.');
+    });
+  }
+  function togglePush() {
+    if (push.busy) return;
+    if (push.subscribed) unsubscribePush();
+    else subscribePush();
+  }
+
   /* ================= 이벤트 연결 ================= */
   function switchTab(tab) {
     state.tab = tab;
@@ -3083,6 +3301,9 @@
 
     // 오늘 완료 버튼
     $('#doneBtn').addEventListener('click', onDoneBtn);
+
+    // 푸시 알림 토글
+    $('#pushBtn').addEventListener('click', togglePush);
 
     // 설정
     $('#settingsBtn').addEventListener('click', openSettings);
@@ -3295,6 +3516,7 @@
         var k = todayKey();
         if (k !== state.today) { handleRollover(k); return; }
         if (Object.keys(state.pending).length) flushPending();
+        if (push.supported) { push.permission = Notification.permission; renderPush(); }
         if (timer.running) {
           requestWakeLock();
           if (Date.now() >= timer.endAt) { if (!timer.finishing) finishRopeSet(); }
@@ -3343,10 +3565,19 @@
 
     startSync();
 
+    renderPush();
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261217v').catch(function () {});
-      });
+      var registerSW = function () {
+        navigator.serviceWorker.register('./sw.js?v=20261218a').then(function () {
+          return navigator.serviceWorker.ready;
+        }).then(function () {
+          refreshPush();
+        }).catch(function () {
+          renderPush();
+        });
+      };
+      if (document.readyState === 'complete') registerSW();
+      else window.addEventListener('load', registerSW);
     }
   }
 
