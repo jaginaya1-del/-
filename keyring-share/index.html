@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Noto+Serif+KR:wght@500;600;700;900&display=swap" rel="stylesheet">
-<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" defer></script>
+<script src="https://t1.kakaocdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js" defer></script>
 <style>
   :root{
     --crimson:#8B0029;
@@ -344,6 +344,9 @@
   /* ── 완료 화면 ── */
   .done-card{text-align:center;}
   .done-card[hidden]{display:none;}
+  .closed-card{text-align:center;}
+  .closed-card[hidden]{display:none;}
+  .closed-card .done-mark{background:radial-gradient(circle at 35% 28%, #7A6A64, #463934);box-shadow:0 14px 30px -14px rgba(40,28,24,.6), inset 0 2px 0 rgba(255,255,255,.18);}
   .done-mark{
     width:74px;height:74px;margin:2px auto 16px;
     border-radius:50%;
@@ -496,6 +499,16 @@
     </form>
   </section>
 
+  <!-- 1차 나눔 마감 (선착순 80건 도달 시) -->
+  <section class="card closed-card" id="closedView" hidden aria-labelledby="closedTitle" tabindex="-1">
+    <div class="done-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
+    </div>
+    <p class="done-eyebrow">1차 나눔 마감</p>
+    <h2 class="done-title" id="closedTitle">1차 제작 물량이 모두 소진되었습니다</h2>
+    <p class="done-sub">키링 나눔에 함께해 주셔서 감사합니다. 1차 제작 물량(80개)이 모두 소진되어 더 이상 신청을 받지 않습니다.</p>
+  </section>
+
   <!-- 접수 완료 -->
   <section class="card done-card" id="doneView" hidden aria-labelledby="doneTitle" tabindex="-1">
     <div class="done-mark" aria-hidden="true">
@@ -547,8 +560,11 @@
   'use strict';
 
   var ENDPOINT = 'https://heung-office-default-rtdb.firebaseio.com/apps/keyring-share-2026/entries.json';
+  var SHALLOW_ENDPOINT = ENDPOINT + '?shallow=true';
+  var CAP = 80;
   var MAX_MSG = 200;
   var busy = false;
+  var capReached = false;
 
   function $(sel) { return document.querySelector(sel); }
 
@@ -558,6 +574,7 @@
   var submitBtn = $('#submitBtn');
   var submitLabel = $('#submitLabel');
   var formError = $('#formError');
+  var closedView = $('#closedView');
   var postcodeLayer = $('#postcodeLayer');
   var postcodeEmbed = $('#postcodeEmbed');
   var postcodeBuilt = false;
@@ -682,6 +699,25 @@
     if (ev.key === 'Escape' && !postcodeLayer.hidden) closePostcode();
   });
 
+  /* ── 선착순 정원(80건) 확인 ── ?shallow=true 로 키 개수만 센다 (신청자 내용은 받지 않음) ── */
+  function fetchCount() {
+    return fetch(SHALLOW_ENDPOINT, { cache: 'no-store' }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      return (data && typeof data === 'object') ? Object.keys(data).length : 0;
+    });
+  }
+
+  function showClosed() {
+    capReached = true;
+    formView.hidden = true;
+    doneView.hidden = true;
+    closedView.hidden = false;
+    window.scrollTo({ top: Math.max(0, closedView.getBoundingClientRect().top + window.pageYOffset - 14), behavior: 'auto' });
+    try { closedView.focus({ preventScroll: true }); } catch (e) {}
+  }
+
   /* ── 검증 ── */
   function validate() {
     var firstBad = null;
@@ -737,8 +773,27 @@
     ev.preventDefault();
     if (busy) return;
     formError.hidden = true;
+    if (capReached) { showClosed(); return; }
     if (!validate()) return;
 
+    /* 제출 버튼 클릭 직전에도 ?shallow=true 로 정원을 한 번 더 확인 */
+    setBusy(true);
+    fetchCount().then(function (count) {
+      if (count >= CAP) {
+        setBusy(false);
+        showClosed();
+        return;
+      }
+      submitEntry();
+    }).catch(function () {
+      setBusy(false);
+      formError.textContent = '신청 현황을 확인하지 못했습니다. 연결을 확인하고 잠시 후 다시 시도해 주세요.';
+      formError.hidden = false;
+      formError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    });
+  });
+
+  function submitEntry() {
     var now = new Date();
     var no = makeNo(now);
     var payload = {
@@ -754,7 +809,6 @@
       ts: now.getTime()
     };
 
-    setBusy(true);
     fetch(ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -771,7 +825,7 @@
     }).then(function () {
       setBusy(false);
     });
-  });
+  }
 
   /* ── 완료 화면 ── */
   function showDone(data, when) {
@@ -804,10 +858,17 @@
     document.getElementById('consentWrap').classList.remove('bad');
     formError.hidden = true;
     doneView.hidden = true;
+    closedView.hidden = true;
     formView.hidden = false;
     window.scrollTo({ top: Math.max(0, formView.getBoundingClientRect().top + window.pageYOffset - 14), behavior: 'auto' });
     setTimeout(function () { try { el.name.focus({ preventScroll: true }); } catch (e) {} }, 250);
+    fetchCount().then(function (count) { if (count >= CAP) showClosed(); }).catch(function () {});
   });
+
+  /* ── 페이지 로드 시 정원 확인 ── */
+  fetchCount().then(function (count) {
+    if (count >= CAP) showClosed();
+  }).catch(function () {});
 })();
 </script>
 </body>
