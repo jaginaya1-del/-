@@ -261,7 +261,7 @@
 <header class="head">
   <div class="head-inner">
     <div>
-      <p class="brand-eyebrow">조희대 대법원장 탄핵 반대 시국선언 · 5cm 키링 나눔</p>
+      <p class="brand-eyebrow">조희대 대법원장 탄핵 반대 시국선언 · 키링 나눔</p>
       <h1>신청자 명단 관리</h1>
     </div>
     <button class="lock-btn" id="lockBtn" type="button" hidden>잠금</button>
@@ -507,7 +507,6 @@
             zip: String(item.zip || ''),
             addr1: String(item.addr1 || ''),
             addr2: String(item.addr2 || ''),
-            phone: String(item.phone || ''),
             message: String(item.message || ''),
             sent: !!item.sent,
             sentAt: item.sentAt || '',
@@ -622,14 +621,6 @@
     if (e.zip) addr.appendChild(el('span', 'zip', { text: e.zip }));
     addr.appendChild(document.createTextNode([e.addr1, e.addr2].filter(Boolean).join(' ') || '(주소 없음)'));
     card.appendChild(addr);
-
-    /* 연락처 */
-    if (e.phone) {
-      var meta = el('div', 'entry-meta');
-      meta.appendChild(document.createTextNode('연락처 '));
-      meta.appendChild(el('b', null, { text: e.phone }));
-      card.appendChild(meta);
-    }
 
     /* 응원 한마디 */
     if (e.message) {
@@ -751,11 +742,11 @@
 
   $('#csvBtn').addEventListener('click', function () {
     if (!state.entries.length) return;
-    var header = ['접수번호', '이름', '우편번호', '기본주소', '상세주소', '연락처', '응원한마디', '발송완료', '접수일시'];
+    var header = ['접수번호', '이름', '우편번호', '기본주소', '상세주소', '응원한마디', '발송완료', '접수일시'];
     var lines = [header.map(csvCell).join(',')];
     state.entries.forEach(function (e) {
       lines.push([
-        e.no, e.name, e.zip, e.addr1, e.addr2, e.phone, e.message,
+        e.no, e.name, e.zip, e.addr1, e.addr2, e.message,
         e.sent ? '발송 완료' : '미발송',
         fmtFull(e.createdAt)
       ].map(csvCell).join(','));
