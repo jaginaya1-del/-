@@ -788,7 +788,7 @@
 
     formView.hidden = true;
     doneView.hidden = false;
-    window.scrollTo({ top: formView.offsetTop - 12, behavior: 'smooth' });
+    window.scrollTo({ top: Math.max(0, doneView.getBoundingClientRect().top + window.pageYOffset - 14), behavior: 'auto' });
     try { doneView.focus({ preventScroll: true }); } catch (e) {}
   }
 
@@ -805,7 +805,7 @@
     formError.hidden = true;
     doneView.hidden = true;
     formView.hidden = false;
-    window.scrollTo({ top: formView.offsetTop - 12, behavior: 'smooth' });
+    window.scrollTo({ top: Math.max(0, formView.getBoundingClientRect().top + window.pageYOffset - 14), behavior: 'auto' });
     setTimeout(function () { try { el.name.focus({ preventScroll: true }); } catch (e) {} }, 250);
   });
 
