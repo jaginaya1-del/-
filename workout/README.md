@@ -93,13 +93,44 @@ curl -s -X PATCH \
 curl -s "https://heung-office-default-rtdb.firebaseio.com/apps/workout-2026/days/$(TZ=Asia/Seoul date +%F).json"
 ```
 
+## 🔔 푸시 알림 (Web Push)
+
+앱 상단(오늘 요약 바 아래)의 **🔔 푸시 알림 켜기** 버튼을 누르면 브라우저 알림 권한을 묻고,
+`registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey })` 로 구독한 뒤
+Firebase 에 저장합니다. 구독이 있으면 버튼이 **🔔 푸시 알림 켜짐 ✅** 로 바뀌고, 다시 누르면 구독을 해지하고 Firebase 에서 지웁니다.
+
+```
+https://heung-office-default-rtdb.firebaseio.com/apps/workout-2026/pushSubscriptions/{safeKey}.json
+```
+
+- `safeKey` = 구독 `endpoint` 의 SHA-256 hex(64자) — Firebase 키로 안전한 문자열.
+- 구독 JSON:
+
+```json
+{
+  "endpoint": "https://fcm.googleapis.com/fcm/send/...",
+  "keys": { "p256dh": "...", "auth": "..." },
+  "userAgent": "Mozilla/5.0 ...",
+  "updatedAt": "2026-12-18T03:20:00.000Z"
+}
+```
+
+- VAPID **공개키**는 `index.html` 의 `VAPID_PUBLIC_KEY` 상수에만 들어 있습니다.
+  **개인키**는 저장소가 아니라 예약 액션 `scheduled-actions/🏃‍♀️-매일-운동-알림-및-남편-인증/state/vapid.json` 에만 있습니다(절대 커밋 금지).
+- 알림 발송: 같은 예약 액션 폴더의 `send_push.py`
+  (`python3 send_push.py --title "..." --body "..."`, `--dry-run`, `--selftest`). 404/410 만료 구독은 자동 삭제합니다.
+- `sw.js` 의 `push` 이벤트가 `showNotification(title, { body, icon, badge, vibrate, tag, data })` 로 띄우고,
+  알림을 누르면(`notificationclick`) 열려 있는 운동 앱 창을 포커스하거나 앱을 새로 엽니다.
+- 아이폰 사파리는 “홈 화면에 추가”로 설치한 앱(standalone)에서만 푸시가 되므로, 일반 탭에서는 안내 문구만 보여 줍니다.
+  알림 권한이 차단(`denied`)된 경우에도 사이트 설정에서 허용으로 바꾸라는 안내가 뜹니다.
+
 ## 파일
 
 | 파일 | 설명 |
 | --- | --- |
 | `index.html` | 앱 전체 (CSS·JS 인라인) |
 | `manifest.webmanifest` | PWA 설정 — `id`/`start_url`/`scope` 모두 `/-/workout/` |
-| `sw.js` | 앱 껍데기 캐시. `VERSION` 상수를 올리면 새 캐시로 교체 |
+| `sw.js` | 앱 껍데기 캐시 + Web Push(`push`·`notificationclick`). `VERSION` 상수를 올리면 새 캐시로 교체 |
 | `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | 아이콘 |
 | `../tools/make_workout_icon.py` | 아이콘 생성 스크립트(원본 `tools/workout-icon-source.png`) |
 
