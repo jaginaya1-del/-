@@ -292,7 +292,7 @@
   <!-- 관리 화면 -->
   <section id="dashView" hidden aria-label="신청자 명단">
     <div class="stats">
-      <div class="stat"><span>전체 신청</span><div class="num"><strong id="statTotal">0</strong><em>건</em></div></div>
+      <div class="stat"><span>전체 신청</span><div class="num"><strong id="statTotal">0</strong><em id="statCap">/ 80건</em></div></div>
       <div class="stat"><span>미발송</span><div class="num"><strong id="statPending">0</strong><em>건</em></div></div>
       <div class="stat ok"><span>발송 완료</span><div class="num"><strong id="statSent">0</strong><em>건</em></div></div>
     </div>
@@ -335,6 +335,7 @@
   'use strict';
 
   var DB = 'https://heung-office-default-rtdb.firebaseio.com/apps/keyring-share-2026/entries';
+  var CAP = 80;
   var SS_KEY = 'ks_admin_ok_v1';
   var PASS_HASH = '2c916965ff8713248501240d7928fd228472ff4fa418521738ffa8b33ac10619';
 
@@ -766,6 +767,8 @@
 
   /* ── 시작 ── */
   (function init() {
+    var capEl = $('#statCap');
+    if (capEl) capEl.textContent = '/ ' + CAP + '건';
     var unlocked = false;
     try { unlocked = sessionStorage.getItem(SS_KEY) === '1'; } catch (e) {}
     if (unlocked) unlockDash();
