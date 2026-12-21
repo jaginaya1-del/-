@@ -1,0 +1,63 @@
+# [설치용 원본] 이 파일을 저장소의 .github/workflows/workout-challenge-push.yml 로 옮겨야 GitHub Actions 가 실행합니다.
+# (Pickle GitHub 연결 앱에 workflows 권한이 없어 .github/workflows 로 바로 푸시하지 못해 여기 보관했습니다.)
+name: 오운완 챌린지 운동 알림 (Web Push)
+
+# 오운완 챌린지(workout-challenge) 구독자에게 KST 운동 시간표에 맞춰 Web Push 알림을 보냅니다.
+#   KST 09:30 · 11:00 · 14:00 · 15:00 · 16:00 · 18:00 · 20:00  (아래 cron 은 UTC — 9시간 빼고 적음)
+# 필요한 GitHub Secrets (저장소 Settings → Secrets and variables → Actions):
+#   CHALLENGE_FIREBASE_URL, CHALLENGE_VAPID_PRIVATE_KEY, CHALLENGE_VAPID_PUBLIC_KEY, CHALLENGE_VAPID_SUBJECT
+# Secrets 가 비어 있으면 스크립트가 안내만 남기고 exit 0 으로 끝나 Actions 가 빨간불이 되지 않습니다.
+
+on:
+  schedule:
+    - cron: '30 0 * * *'   # 09:30 KST — 줄넘기·제자리 뛰기 1세트
+    - cron: '0 2 * * *'    # 11:00 KST — 스쿼트 1세트 + 스탠딩 킥백 1세트
+    - cron: '0 5 * * *'    # 14:00 KST — 스탠딩 킥백 2세트
+    - cron: '0 6 * * *'    # 15:00 KST — 스쿼트 2세트
+    - cron: '0 7 * * *'    # 16:00 KST — 줄넘기·제자리 뛰기 2세트
+    - cron: '0 9 * * *'    # 18:00 KST — 스쿼트 3세트
+    - cron: '0 11 * * *'   # 20:00 KST — 스탠딩 킥백 3세트
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: '발송할 알림 시간대 (KST, 예: 09:30 · 비우면 지금 시간에 맞는 멘트 · test는 범용 멘트)'
+        required: false
+        default: ''
+      dry_run:
+        description: '구독 목록만 확인하고 실제 발송하지 않음 (true/false)'
+        required: false
+        default: 'false'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: workout-challenge-push
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: 저장소 가져오기
+        uses: actions/checkout@v4
+
+      - name: 파이썬 준비
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: pywebpush 설치
+        run: pip install --quiet pywebpush
+
+      - name: 운동 알림 발송
+        env:
+          CHALLENGE_FIREBASE_URL: ${{ secrets.CHALLENGE_FIREBASE_URL }}
+          CHALLENGE_VAPID_PRIVATE_KEY: ${{ secrets.CHALLENGE_VAPID_PRIVATE_KEY }}
+          CHALLENGE_VAPID_PUBLIC_KEY: ${{ secrets.CHALLENGE_VAPID_PUBLIC_KEY }}
+          CHALLENGE_VAPID_SUBJECT: ${{ secrets.CHALLENGE_VAPID_SUBJECT }}
+          CHALLENGE_SLOT: ${{ github.event.inputs.slot }}
+          CHALLENGE_DRY_RUN: ${{ github.event.inputs.dry_run }}
+          CHALLENGE_SCHEDULE: ${{ github.event.schedule }}
+        run: python3 scripts/send_challenge_push.py
