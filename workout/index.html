@@ -1866,6 +1866,7 @@
     if (t.jumpRopeSets >= JUMP_SETS && rope.count > 0) { rope.count = 0; ropeSavePartial(); }
     if (t.squatSets >= SQUAT_SETS && sq.autoRunning) stopAuto();
     if (t.kickbackSets >= KICKBACK_SETS && kb.autoRunning) kbStopAuto();
+    kbSyncPartialSet(t);
     renderAll();
   }
 
@@ -3053,7 +3054,9 @@
         var right = clampInt(raw.right, 0, KICKBACK_TARGET);
         var left = clampInt(raw.left, 0, KICKBACK_TARGET);
         // 3세트제: 저장된 세트 번호가 지금 세트와 다르거나 좌우를 다 채운 값(세트 완료 직후 닫힌 경우)은 버린다
-        var setOk = !(state.loaded && typeof raw.sets === 'number' && raw.sets !== todayData().kickbackSets);
+        // (오늘 기록을 아직 못 불러온 오프라인 상태에서는 세트 번호를 비교하지 않는다)
+        var hasToday = !!(state.days[state.today] && typeof state.days[state.today] === 'object');
+        var setOk = !(hasToday && typeof raw.sets === 'number' && raw.sets !== todayData().kickbackSets);
         var notFinished = !(right >= KICKBACK_TARGET && left >= KICKBACK_TARGET);
         if (setOk && notFinished) {
           kb.right = right;
@@ -3071,6 +3074,21 @@
   function kbSavePartial() {
     try {
       localStorage.setItem(LS_KICKBACK_PARTIAL, JSON.stringify({ date: state.today, sets: todayData().kickbackSets, side: kb.side, right: kb.right, left: kb.left }));
+    } catch (e) {}
+  }
+  // 원격의 세트 수가 저장된 세트 번호와 달라졌으면(다른 기기에서 완료 등) 옛 세트의 반쯤 센 값은 버린다
+  function kbSyncPartialSet(t) {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_KICKBACK_PARTIAL) || 'null');
+      if (raw && raw.date === state.today && typeof raw.sets === 'number' && raw.sets !== t.kickbackSets && (kb.right > 0 || kb.left > 0)) {
+        kbStopAuto();
+        clearTimeout(kb.resetTO);
+        kb.busy = false;
+        kb.right = 0;
+        kb.left = 0;
+        kb.side = 'right';
+        kbSavePartial();
+      }
     } catch (e) {}
   }
 
