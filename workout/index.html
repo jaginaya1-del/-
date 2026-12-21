@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
-  <title>오늘의 운동 — 줄넘기·스쿼트</title>
-  <meta name="description" content="매일 줄넘기 10분×2세트, 스쿼트 30개×3세트를 기록하고 식단 사진으로 칼로리까지 챙기는 트래커" />
+  <title>오늘의 운동 — 줄넘기·스쿼트·킥백</title>
+  <meta name="description" content="매일 줄넘기 10분×2세트, 스쿼트 30개×3세트, 스탠딩 킥백 오른쪽·왼쪽 50개×1세트를 기록하고 식단 사진으로 칼로리까지 챙기는 트래커" />
   <meta name="theme-color" content="#ff6a2b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261218a" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261218a" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261218a" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261218a" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261221a" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261221a" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261221a" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261221a" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -30,6 +30,9 @@
       --violet: #6a5cff;
       --violet-deep: #5446e8;
       --violet-soft: #efedff;
+      --rose: #ff4d8d;
+      --rose-deep: #d61f69;
+      --rose-soft: #ffeaf2;
       --green: #16a34a;
       --green-soft: #e9f9ef;
       --stamp: #ef4444;
@@ -59,6 +62,9 @@
         --violet: #9a8fff;
         --violet-deep: #b3aaff;
         --violet-soft: rgba(154, 143, 255, 0.16);
+        --rose: #ff7aa8;
+        --rose-deep: #ff9dbf;
+        --rose-soft: rgba(255, 122, 168, 0.16);
         --green: #4ade80;
         --green-soft: rgba(74, 222, 128, 0.14);
         --stamp: #fb7185;
@@ -131,21 +137,23 @@
     .iconbtn:active { transform: scale(0.94); }
 
     /* ---------- 오늘 요약 바 ---------- */
-    .today-bar { display: flex; align-items: center; gap: 8px; padding: 2px 14px 8px; }
-    .today-chips { display: flex; gap: 6px; flex: 1; min-width: 0; }
+    .today-bar { display: flex; align-items: center; gap: 6px; padding: 2px 12px 8px; }
+    .today-chips { display: flex; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+    .today-chips::-webkit-scrollbar { display: none; }
     .tchip {
-      flex: 0 0 auto; display: flex; align-items: center; gap: 4px; padding: 8px 9px;
+      flex: 0 0 auto; display: flex; align-items: center; gap: 3px; padding: 7px 6px;
       border-radius: 14px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
-      font-size: 12px; font-weight: 800; cursor: pointer; box-shadow: var(--shadow); white-space: nowrap;
+      font-size: 11.5px; font-weight: 800; cursor: pointer; box-shadow: var(--shadow); white-space: nowrap;
       touch-action: manipulation;
     }
-    .tchip b { font-size: 13.5px; color: var(--brand-deep); font-variant-numeric: tabular-nums; }
+    .tchip b { font-size: 12.5px; color: var(--brand-deep); font-variant-numeric: tabular-nums; }
     .tchip.full { background: var(--green-soft); border-color: transparent; }
     .tchip.full b { color: var(--green); }
     .done-btn {
-      flex: 0 0 auto; padding: 10px 13px; border: none; border-radius: 14px;
+      flex: 0 0 auto; padding: 7px 7px; border: none; border-radius: 14px;
       background: linear-gradient(135deg, #ff8a3d, #ff5a36); color: #fff;
-      font-size: 13px; font-weight: 900; letter-spacing: -0.2px; white-space: nowrap;
+      font-size: 11.5px; font-weight: 900; letter-spacing: -0.2px; white-space: normal;
+      line-height: 1.15; text-align: center; width: 66px;
       box-shadow: 0 5px 14px rgba(255, 90, 40, 0.35); cursor: pointer; touch-action: manipulation;
       transition: transform 0.08s;
     }
@@ -192,6 +200,7 @@
     .set-pill.done { border-color: transparent; background: var(--green-soft); color: var(--green); cursor: pointer; }
     .set-pill.done:active { transform: scale(0.95); }
     .set-pill.squat.cur { border-color: var(--violet); color: var(--violet-deep); background: var(--violet-soft); box-shadow: 0 3px 10px rgba(106, 92, 255, 0.18); }
+    .set-pill.kickback.cur { border-color: var(--rose); color: var(--rose-deep); background: var(--rose-soft); box-shadow: 0 3px 10px rgba(255, 77, 141, 0.18); }
 
     /* ---------- 줄넘기 ---------- */
     .hg-wrap { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 190px; padding: 2px 0; }
@@ -333,6 +342,44 @@
     }
     .sq-tools button:active { transform: scale(0.97); }
 
+    /* ---------- 스탠딩 킥백 ---------- */
+    .kb-sidebar { display: flex; gap: 8px; margin: 2px 0 8px; }
+    .kbside {
+      flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 4px;
+      padding: 9px 4px; border-radius: 15px; border: 1.5px solid var(--line);
+      background: var(--card); color: var(--muted); font-size: 12.5px; font-weight: 800;
+      cursor: pointer; box-shadow: var(--shadow); touch-action: manipulation; transition: all 0.15s;
+    }
+    .kbside b { font-size: 19px; font-weight: 900; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .kbside small { font-size: 11.5px; font-weight: 800; }
+    .kbside.cur { border-color: var(--rose); color: var(--rose-deep); background: var(--rose-soft); box-shadow: 0 3px 10px rgba(255, 77, 141, 0.18); }
+    .kbside.cur b { color: var(--rose-deep); }
+    .kbside.done { border-color: transparent; background: var(--green-soft); color: var(--green); }
+    .kbside.done b { color: var(--green); }
+    .kbside:active { transform: scale(0.97); }
+    #kickbackStage {
+      background: radial-gradient(circle at 50% 28%, #ffa8c6 0%, #ff4d8d 46%, #c81e65 100%);
+      box-shadow: 0 14px 30px rgba(200, 30, 101, 0.26), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+    #kickbackStage.auto-on {
+      background: radial-gradient(circle at 50% 28%, #b8a4ff 0%, #7b5cff 46%, #4b2bd6 100%);
+      box-shadow: 0 14px 30px rgba(106, 92, 255, 0.28), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+    }
+    #kickbackStage .squat-count { font-size: clamp(104px, 32vw, 210px); letter-spacing: -4px; }
+    #kickbackStage .squat-count.trophy { font-size: clamp(84px, 24vw, 150px); letter-spacing: 0; }
+    .kb-side-label {
+      position: relative; z-index: 1; margin-bottom: 8px; font-size: 15px; font-weight: 900;
+      color: #fff; background: rgba(0, 0, 0, 0.2); padding: 5px 14px; border-radius: 999px;
+      backdrop-filter: blur(4px);
+    }
+    #kbModeToggle .mode-btn.active { background: var(--rose); box-shadow: 0 4px 10px rgba(255, 77, 141, 0.3); }
+    #kbModeToggle .mode-btn[data-mode="auto"].active { background: var(--violet); box-shadow: 0 4px 10px rgba(106, 92, 255, 0.3); }
+    #kbAutoToggle {
+      flex: none; width: 100%; min-height: 56px; font-size: 17px;
+      background: linear-gradient(135deg, #8f83ff, #6a5cff); box-shadow: 0 8px 20px rgba(106, 92, 255, 0.32);
+    }
+    #kbAutoToggle.on { background: linear-gradient(135deg, #4b3fe0, #3b2fc4); }
+
     /* ---------- 달력 ---------- */
     .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 4px 0 10px; }
     .stat {
@@ -378,11 +425,34 @@
     .dots .dot.on { opacity: 1; border-color: transparent; }
     .dots .dot.rope.on { background: var(--brand); }
     .dots .dot.squat.on { background: var(--violet); }
+    .dots .dot.kickback.on { background: var(--rose); }
     .cal-legend { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; padding-top: 10px; font-size: 11.5px; color: var(--muted); font-weight: 800; }
     .legend-item { display: inline-flex; align-items: center; gap: 5px; }
     .legend-stamp { width: 16px; height: 16px; border-radius: 50%; border: 1.5px solid var(--stamp); transform: rotate(-12deg); }
     .legend-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--brand); }
     .legend-dot.violet { background: var(--violet); }
+    .legend-dot.pink { background: var(--rose); }
+
+    /* ---------- 오늘의 운동 시간표 ---------- */
+    .sched-card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 22px;
+      padding: 13px 14px; box-shadow: var(--shadow); margin-top: 12px;
+    }
+    .sched-title { font-size: 13.5px; font-weight: 900; margin-bottom: 8px; }
+    .sched-list { display: flex; flex-direction: column; gap: 5px; }
+    .sched-row {
+      display: flex; align-items: center; gap: 8px; padding: 7px 9px; border-radius: 12px;
+      background: var(--card2); font-size: 12.5px; font-weight: 800; color: var(--ink);
+    }
+    .sched-row .tm { flex: 0 0 42px; font-size: 12px; font-weight: 900; color: var(--brand-deep); font-variant-numeric: tabular-nums; }
+    .sched-row .t { flex: 1; min-width: 0; }
+    .sched-row .chk {
+      flex: 0 0 auto; width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--line);
+      display: grid; place-items: center; font-size: 11px; font-weight: 900; color: transparent;
+    }
+    .sched-row.done { background: var(--green-soft); }
+    .sched-row.done .tm { color: var(--green); }
+    .sched-row.done .chk { border-color: transparent; background: var(--green); color: #fff; }
 
     .install-btn {
       display: none; width: 100%; margin-top: 12px; padding: 14px; border-radius: 18px;
@@ -645,6 +715,7 @@
     .tab .ic { font-size: 20px; line-height: 1.1; }
     .tab.active { color: var(--brand-deep); background: var(--brand-soft); }
     .tab[data-tab="squat"].active { color: var(--violet-deep); background: var(--violet-soft); }
+    .tab[data-tab="kickback"].active { color: var(--rose-deep); background: var(--rose-soft); }
     .tab[data-tab="meal"].active { color: var(--meal-deep); background: var(--meal-soft); }
 
     /* ---------- 모달/시트 ---------- */
@@ -734,7 +805,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261218a" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261221a" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -751,6 +822,7 @@
     <div class="today-chips">
       <button class="tchip" id="tchipRope" type="button" data-go="rope">⏳ <span>줄넘기</span> <b id="chipRopeNum">0</b>/2</button>
       <button class="tchip" id="tchipSquat" type="button" data-go="squat">🦵 <span>스쿼트</span> <b id="chipSquatNum">0</b>/3</button>
+      <button class="tchip" id="tchipKick" type="button" data-go="kickback">🍑 <span>킥백</span> <b id="chipKickNum">0</b>/1</button>
     </div>
     <button class="done-btn" id="doneBtn" type="button">오늘 운동 완료!</button>
   </section>
@@ -871,6 +943,47 @@
       </div>
     </section>
 
+    <!-- ============ 스탠딩 킥백 ============ -->
+    <section class="view" id="view-kickback" aria-label="스탠딩 킥백 카운터">
+      <div class="set-pills" id="kickbackSets"></div>
+
+      <div class="kb-sidebar" id="kbSideBar" role="group" aria-label="스탠딩 킥백 좌우 진행">
+        <button class="kbside" type="button" id="kbSideRight" data-side="right">오른쪽 <b id="kbRightNum">0</b><small>/ 50</small></button>
+        <button class="kbside" type="button" id="kbSideLeft" data-side="left">왼쪽 <b id="kbLeftNum">0</b><small>/ 50</small></button>
+      </div>
+
+      <div class="mode-toggle" id="kbModeToggle" role="tablist" aria-label="스탠딩 킥백 세기 방식">
+        <button class="mode-btn active" type="button" data-mode="touch" role="tab">👆 직접 터치</button>
+        <button class="mode-btn" type="button" data-mode="auto" role="tab">⏱ 자동 템포</button>
+      </div>
+
+      <div class="squat-stage" id="kickbackStage" role="button" tabindex="0" aria-label="스탠딩 킥백 세기">
+        <div class="sq-progress"><span id="kbProgressBar"></span></div>
+        <div class="kb-side-label" id="kbSideLabel">➡ 오른쪽</div>
+        <div class="squat-count" id="kbCount">0</div>
+        <div class="squat-goal" id="kbGoal">오른쪽 50개 · 50개 남음</div>
+        <div class="squat-plus" id="kbPlus">+1</div>
+      </div>
+
+      <div class="squat-controls">
+        <div id="kbTouchControls">
+          <p class="hint">숫자 화면을 톡톡 눌러 하나씩 세요 · 1세트 = 오른쪽 50개 + 왼쪽 50개</p>
+        </div>
+        <div id="kbAutoControls" hidden>
+          <div class="tempo-seg" id="kbTempoSeg" aria-label="자동 간격">
+            <button type="button" data-tempo="2">2초</button>
+            <button type="button" data-tempo="2.5" class="on">2.5초</button>
+            <button type="button" data-tempo="3">3초</button>
+          </div>
+          <button class="btn-main" id="kbAutoToggle" type="button">▶ 자동 시작</button>
+        </div>
+        <div class="sq-tools" id="kbTools">
+          <button id="kbUndo" type="button">− 하나 취소</button>
+          <button id="kbReset" type="button">현재 세트 0으로</button>
+        </div>
+      </div>
+    </section>
+
     <!-- ============ 식단 ============ -->
     <section class="view" id="view-meal" aria-label="식단 기록">
       <div class="meal-datebar">
@@ -958,11 +1071,23 @@
           <span class="legend-item"><i class="legend-stamp"></i>완료 도장</span>
           <span class="legend-item"><i class="legend-dot"></i>줄넘기 세트</span>
           <span class="legend-item"><i class="legend-dot violet"></i>스쿼트 세트</span>
+          <span class="legend-item"><i class="legend-dot pink"></i>킥백 세트</span>
           <span class="legend-item"><i class="legend-meal"></i>식단 기록</span>
         </div>
       </div>
+      <div class="sched-card" aria-label="오늘의 운동 시간표">
+        <div class="sched-title">⏰ 오늘의 운동 시간표</div>
+        <div class="sched-list" id="schedList">
+          <div class="sched-row" data-sched="rope1"><span class="tm">09:30</span><span class="t">⏳ 줄넘기 1세트</span><span class="chk">✓</span></div>
+          <div class="sched-row" data-sched="squat1"><span class="tm">11:00</span><span class="t">🦵 스쿼트 1세트</span><span class="chk">✓</span></div>
+          <div class="sched-row" data-sched="kick"><span class="tm">14:00</span><span class="t">🍑 스탠딩 킥백 (오른쪽 50 · 왼쪽 50)</span><span class="chk">✓</span></div>
+          <div class="sched-row" data-sched="squat2"><span class="tm">15:00</span><span class="t">🦵 스쿼트 2세트</span><span class="chk">✓</span></div>
+          <div class="sched-row" data-sched="rope2"><span class="tm">16:00</span><span class="t">⏳ 줄넘기 2세트</span><span class="chk">✓</span></div>
+          <div class="sched-row" data-sched="squat3"><span class="tm">18:00</span><span class="t">🦵 스쿼트 3세트</span><span class="chk">✓</span></div>
+        </div>
+      </div>
       <button class="install-btn" id="installBtn" type="button">📲 홈 화면에 앱으로 추가</button>
-      <p class="footnote">줄넘기 2세트 + 스쿼트 3세트를 모두 끝내면 자동으로 도장이 찍혀요.</p>
+      <p class="footnote">줄넘기 2세트 + 스쿼트 3세트 + 스탠딩 킥백 1세트(총 6세트)를 모두 끝내면 자동으로 도장이 찍혀요.</p>
     </section>
   </main>
 
@@ -970,6 +1095,7 @@
   <nav class="tabbar" aria-label="운동 선택">
     <button class="tab active" type="button" data-tab="rope"><span class="ic">⏳</span>줄넘기</button>
     <button class="tab" type="button" data-tab="squat"><span class="ic">🦵</span>스쿼트</button>
+    <button class="tab" type="button" data-tab="kickback"><span class="ic">🍑</span>킥백</button>
     <button class="tab" type="button" data-tab="meal"><span class="ic">🍽️</span>식단</button>
     <button class="tab" type="button" data-tab="cal"><span class="ic">📅</span>달력</button>
   </nav>
@@ -1011,7 +1137,7 @@
     </div>
 
     <div class="sheet-row">
-      <div class="sheet-lbl">⏱ 자동 템포 간격</div>
+      <div class="sheet-lbl">⏱ 자동 템포 간격 (스쿼트·킥백)</div>
       <div class="quick violet" id="tempoQuick">
         <button type="button" data-tempo="2">2초</button>
         <button type="button" data-tempo="2.5">2.5초</button>
@@ -1112,8 +1238,12 @@
   var VAPID_PUBLIC_KEY = 'BOZQNxkMdVTRh5JtZdk5E4h12OfoGJTbMJth0xz3wA9aY84-YaoKgJW63W6OeNxiNQITiE5OjfH0ffa7Cm5rGkA';
   var JUMP_SETS = 2;
   var SQUAT_SETS = 3;
+  var KICKBACK_SETS = 1;
+  var KICKBACK_TARGET = 50; // 한쪽당 50개 (1세트 = 오른쪽 50 + 왼쪽 50)
+  var KB_SWITCH_SEC = 5; // 오른쪽 → 왼쪽 전환 휴식
   var LS_SETTINGS = 'workout.settings.v1';
   var LS_PARTIAL = 'workout.squatPartial.v1';
+  var LS_KICKBACK_PARTIAL = 'workout.kickbackPartial.v1';
   var LS_PENDING = 'workout.pending.v1';
   var DEFAULT_SETTINGS = { jumpMinutes: 10, squatTarget: 30, tempoSec: 2.5, mealGoalKcal: 1500, mealGoalProtein: 85 };
   var MEAL_GOAL_KCAL_MIN = 500, MEAL_GOAL_KCAL_MAX = 5000, MEAL_GOAL_KCAL_STEP = 100;
@@ -1170,6 +1300,20 @@
     count: 0,
     autoRunning: false,
     autoTimer: null,
+    busy: false,
+    resetTO: null
+  };
+
+  var kb = {
+    mode: 'touch',
+    side: 'right', // 'right' | 'left'
+    right: 0,
+    left: 0,
+    autoRunning: false,
+    autoTimer: null,
+    switchTimer: null,
+    switching: false,
+    restLeft: 0,
     busy: false,
     resetTO: null
   };
@@ -1307,6 +1451,7 @@
       completed: d.completed === true,
       jumpRopeSets: clampInt(d.jumpRopeSets, 0, JUMP_SETS),
       squatSets: clampInt(d.squatSets, 0, SQUAT_SETS),
+      kickbackSets: clampInt(d.kickbackSets || 0, 0, KICKBACK_SETS),
       completedAt: d.completedAt || null
     };
   }
@@ -1318,6 +1463,7 @@
       completed: d.completed === true,
       jumpRopeSets: clampInt(d.jumpRopeSets, 0, JUMP_SETS),
       squatSets: clampInt(d.squatSets, 0, SQUAT_SETS),
+      kickbackSets: clampInt(d.kickbackSets || 0, 0, KICKBACK_SETS),
       completedAt: d.completedAt || null
     };
   }
@@ -1358,7 +1504,8 @@
     var out = {
       completed: completed,
       jumpRopeSets: clampInt(d.jumpRopeSets, 0, JUMP_SETS),
-      squatSets: clampInt(d.squatSets, 0, SQUAT_SETS)
+      squatSets: clampInt(d.squatSets, 0, SQUAT_SETS),
+      kickbackSets: clampInt(d.kickbackSets || 0, 0, KICKBACK_SETS)
     };
     if (completed) out.completedAt = d.completedAt || new Date().toISOString();
     return out;
@@ -1413,6 +1560,7 @@
     next.completed = rec.completed;
     next.jumpRopeSets = rec.jumpRopeSets;
     next.squatSets = rec.squatSets;
+    next.kickbackSets = rec.kickbackSets;
     if (rec.completed) next.completedAt = rec.completedAt;
     else delete next.completedAt;
     state.days[key] = next;
@@ -1425,6 +1573,7 @@
       completed: rec.completed,
       jumpRopeSets: rec.jumpRopeSets,
       squatSets: rec.squatSets,
+      kickbackSets: rec.kickbackSets,
       completedAt: rec.completed ? rec.completedAt : null
     };
     state.pending[key] = send;
@@ -1608,6 +1757,7 @@
       releaseWakeLock();
     }
     if (t.squatSets >= SQUAT_SETS && sq.autoRunning) stopAuto();
+    if (t.kickbackSets >= KICKBACK_SETS && kb.autoRunning) kbStopAuto();
     renderAll();
   }
 
@@ -1620,6 +1770,11 @@
     sq.busy = false;
     clearTimeout(sq.resetTO);
     stopAuto();
+    kbStopAuto();
+    kb.right = 0;
+    kb.left = 0;
+    kb.side = 'right';
+    kbLoadPartial();
     loadPartial();
     pauseTimer();
     timer.totalMs = ropeTotalMs();
@@ -2285,6 +2440,7 @@
     ex += '<span class="' + (rec && rec.completed ? 'done' : '') + '">' + (rec && rec.completed ? '✓ 운동 완료' : '운동 미완료') + '</span>';
     ex += '<span class="' + (rec && rec.jumpRopeSets > 0 ? 'on' : '') + '">⏳ 줄넘기 ' + (rec ? rec.jumpRopeSets : 0) + '/2</span>';
     ex += '<span class="' + (rec && rec.squatSets > 0 ? 'on' : '') + '">🦵 스쿼트 ' + (rec ? rec.squatSets : 0) + '/3</span>';
+    ex += '<span class="' + (rec && rec.kickbackSets > 0 ? 'on' : '') + '">🍑 킥백 ' + (rec && rec.kickbackSets ? rec.kickbackSets : 0) + '/1</span>';
     $('#dayEx').innerHTML = ex;
 
     $('#dayKcal').textContent = sum.total > 0 ? sum.total.toLocaleString('ko-KR') : '0';
@@ -2554,7 +2710,10 @@
     vibrate([90, 60, 130, 60, 240]);
     confetti(80);
     celebrate('🎉', '줄넘기 ' + newSets + '세트 완료!',
-      newSets >= JUMP_SETS ? '줄넘기 끝! 이제 스쿼트 하러 가요 💪' : '잠깐 숨 고르고, 다음 세트 준비!', 2100);
+      newSets >= JUMP_SETS
+        ? (t.squatSets < SQUAT_SETS ? '줄넘기 끝! 이제 스쿼트 하러 가요 💪'
+          : (t.kickbackSets < KICKBACK_SETS ? '줄넘기 끝! 이제 스탠딩 킥백 하러 가요 🍑' : '줄넘기 끝! 오늘 운동 마무리 예정 💪'))
+        : '잠깐 숨 고르고, 다음 세트 준비!', 2100);
 
     // 다음 세트 대기 상태로 타이머 초기화
     timer.totalMs = ropeTotalMs();
@@ -2671,13 +2830,13 @@
 
   function maybeAutoComplete(delay) {
     var t = todayData();
-    if (t.jumpRopeSets >= JUMP_SETS && t.squatSets >= SQUAT_SETS && !t.completed) {
+    if (t.jumpRopeSets >= JUMP_SETS && t.squatSets >= SQUAT_SETS && t.kickbackSets >= KICKBACK_SETS && !t.completed) {
       saveToday({ completed: true, completedAt: new Date().toISOString() });
       setTimeout(function () {
         playCompleteFanfare();
         vibrate([130, 60, 130, 60, 130, 60, 320]);
         confetti(170);
-        celebrate('🏆', '오늘 운동 완료!', '줄넘기 2세트 · 스쿼트 3세트 — 해냈어요!', 2900);
+        celebrate('🏆', '오늘 운동 완료!', '줄넘기 2세트 · 스쿼트 3세트 · 스탠딩 킥백 1세트 — 해냈어요!', 2900);
       }, delay || 1400);
       return true;
     }
@@ -2701,6 +2860,191 @@
     savePartial();
     renderSquat();
     toast('현재 세트 숫자를 0으로 돌렸어요.');
+  }
+
+  /* ================= 스탠딩 킥백 ================= */
+  // 1세트 = 오른쪽 50개 + 왼쪽 50개 (한 번에 1세트)
+  function kickbackAllDone() { return todayData().kickbackSets >= KICKBACK_SETS; }
+  function kbCurrentCount() { return kb.side === 'left' ? kb.left : kb.right; }
+  function kbSetCurrentCount(v) { if (kb.side === 'left') kb.left = v; else kb.right = v; }
+
+  function kbLoadPartial() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_KICKBACK_PARTIAL) || 'null');
+      if (raw && raw.date === state.today) {
+        kb.right = clampInt(raw.right, 0, KICKBACK_TARGET);
+        kb.left = clampInt(raw.left, 0, KICKBACK_TARGET);
+        kb.side = raw.side === 'left' ? 'left' : 'right';
+        if (kb.right >= KICKBACK_TARGET) kb.side = 'left';
+        return;
+      }
+    } catch (e) {}
+    kb.right = 0;
+    kb.left = 0;
+    kb.side = 'right';
+  }
+  function kbSavePartial() {
+    try {
+      localStorage.setItem(LS_KICKBACK_PARTIAL, JSON.stringify({ date: state.today, side: kb.side, right: kb.right, left: kb.left }));
+    } catch (e) {}
+  }
+
+  function kbClearWorkTimer() {
+    clearInterval(kb.autoTimer);
+    kb.autoTimer = null;
+  }
+  function kbClearSwitchTimer() {
+    clearInterval(kb.switchTimer);
+    kb.switchTimer = null;
+  }
+  function kbStartWorkTimer() {
+    kbClearWorkTimer();
+    kb.autoTimer = setInterval(function () {
+      if (!kb.autoRunning || kb.switching) return;
+      kbIncrement();
+    }, state.settings.tempoSec * 1000);
+  }
+
+  function kbIncrement() {
+    if (kb.busy || kb.switching) return;
+    if (kickbackAllDone()) return;
+    var target = KICKBACK_TARGET;
+    var cur = kbCurrentCount();
+    if (cur >= target) { kbSideDone(); return; }
+    var n = cur + 1;
+    kbSetCurrentCount(n);
+    kbSavePartial();
+    beepSquat(n, target);
+    vibrate(n % 5 === 0 ? [25, 20, 25] : 18);
+    renderKickbackCount(true);
+    if (n >= target) kbSideDone();
+  }
+
+  // 한쪽 50개 완료 → (자동 모드) 전환 휴식 → 왼쪽 / (터치 모드) 바로 왼쪽
+  function kbSideDone() {
+    var side = kb.side;
+    var auto = kb.autoRunning;
+    kb.busy = true;
+    kbClearWorkTimer();
+    kbClearSwitchTimer();
+    if (side === 'right') {
+      playSetDoneSound();
+      vibrate([90, 60, 130, 60, 240]);
+      kb.side = 'left';
+      kbSavePartial();
+      if (auto) {
+        kb.switching = true;
+        kb.restLeft = KB_SWITCH_SEC;
+        toast('오른쪽 50개 완료! 반대쪽 준비! 💪');
+        renderKickback();
+        kb.switchTimer = setInterval(function () {
+          if (!kb.autoRunning) { kbClearSwitchTimer(); return; }
+          kb.restLeft--;
+          if (kb.restLeft <= 0) {
+            kbClearSwitchTimer();
+            kb.switching = false;
+            kb.busy = false;
+            kbStartWorkTimer();
+            renderKickback();
+          } else {
+            if (kb.restLeft <= 3) playCountdownTick(kb.restLeft);
+            vibrate(20);
+            renderKickbackCount(false);
+          }
+        }, 1000);
+      } else {
+        kb.busy = false;
+        toast('오른쪽 50개 완료! 이제 왼쪽 50개 차례예요 💪');
+        renderKickback();
+      }
+    } else {
+      kb.switching = false;
+      kbCompleteSet();
+    }
+  }
+
+  function kbCompleteSet() {
+    kbStopAuto();
+    kb.busy = true;
+    var t = todayData();
+    if (t.kickbackSets >= KICKBACK_SETS) { kb.busy = false; renderKickback(); return; }
+    var newSets = Math.min(KICKBACK_SETS, t.kickbackSets + 1);
+    playSetDoneSound();
+    vibrate([90, 60, 130, 60, 240]);
+    confetti(110);
+    celebrate('🍑', '스탠딩 킥백 완성!', '오른쪽 50개 · 왼쪽 50개 — 해냈어요!', 2400);
+    saveToday({ kickbackSets: newSets });
+    maybeAutoComplete(1500);
+    renderKickback();
+    clearTimeout(kb.resetTO);
+    kb.resetTO = setTimeout(function () {
+      kb.busy = false;
+      kb.right = 0;
+      kb.left = 0;
+      kb.side = 'right';
+      kbSavePartial();
+      renderKickback();
+    }, 1700);
+  }
+
+  function kbAutoStart() {
+    if (kickbackAllDone()) return;
+    if (kb.switching) return;
+    ensureAudio();
+    if (kbCurrentCount() >= KICKBACK_TARGET) { kbSideDone(); return; }
+    kb.autoRunning = true;
+    kbStartWorkTimer();
+    renderKickback();
+  }
+
+  function kbStopAuto() {
+    kb.autoRunning = false;
+    kb.switching = false;
+    kb.busy = false;
+    kbClearWorkTimer();
+    kbClearSwitchTimer();
+  }
+
+  function kbUndo() {
+    if (kb.busy || kb.switching || kickbackAllDone()) return;
+    if (kbCurrentCount() > 0) {
+      kbSetCurrentCount(kbCurrentCount() - 1);
+    } else if (kb.side === 'left' && kb.right > 0) {
+      kb.side = 'right';
+      kb.right--;
+    } else {
+      toast('취소할 숫자가 없어요.');
+      return;
+    }
+    kbSavePartial();
+    tone(392, 0.06, { type: 'triangle', vol: 0.14 });
+    vibrate(12);
+    renderKickback();
+  }
+
+  function kbResetSet() {
+    if (kb.busy || kb.switching) return;
+    kbStopAuto();
+    clearTimeout(kb.resetTO);
+    kb.right = 0;
+    kb.left = 0;
+    kb.side = 'right';
+    kbSavePartial();
+    renderKickback();
+    toast('현재 세트 숫자를 0으로 돌렸어요.');
+  }
+
+  function kbSwitchSide(side) {
+    if (kickbackAllDone() || kb.busy || kb.switching) return;
+    if (kb.mode !== 'touch') { toast('자동 템포 중에는 순서대로 진행돼요.'); return; }
+    if (kb.side === side) return;
+    if ((side === 'right' ? kb.right : kb.left) >= KICKBACK_TARGET) {
+      toast((side === 'right' ? '오른쪽' : '왼쪽') + '은 이미 50개 완료했어요!');
+      return;
+    }
+    kb.side = side;
+    kbSavePartial();
+    renderKickback();
   }
 
   /* ================= 세트/완료 처리 ================= */
@@ -2733,6 +3077,22 @@
     toast((idx + 1) + '세트 완료를 취소했어요.');
   }
 
+  function undoKickbackSet(idx) {
+    var t = todayData();
+    if (idx >= t.kickbackSets) return;
+    kbStopAuto();
+    clearTimeout(kb.resetTO);
+    var patch = { kickbackSets: idx };
+    if (t.completed) { patch.completed = false; patch.completedAt = null; }
+    kb.right = 0;
+    kb.left = 0;
+    kb.side = 'right';
+    kbSavePartial();
+    saveToday(patch);
+    renderKickback();
+    toast((idx + 1) + '세트 완료를 취소했어요.');
+  }
+
   function completeTodayNow() {
     var t = todayData();
     if (t.completed) return;
@@ -2740,7 +3100,7 @@
     playCompleteFanfare();
     vibrate([130, 60, 130, 60, 130, 60, 320]);
     confetti(170);
-    celebrate('🏆', '오늘 운동 완료!', '줄넘기 ' + t.jumpRopeSets + '세트 · 스쿼트 ' + t.squatSets + '세트', 2900);
+    celebrate('🏆', '오늘 운동 완료!', '줄넘기 ' + t.jumpRopeSets + '세트 · 스쿼트 ' + t.squatSets + '세트 · 스탠딩 킥백 ' + t.kickbackSets + '세트', 2900);
   }
 
   function onDoneBtn() {
@@ -2752,12 +3112,12 @@
       });
       return;
     }
-    if (t.jumpRopeSets >= JUMP_SETS && t.squatSets >= SQUAT_SETS) {
+    if (t.jumpRopeSets >= JUMP_SETS && t.squatSets >= SQUAT_SETS && t.kickbackSets >= KICKBACK_SETS) {
       completeTodayNow();
       return;
     }
     confirmBox('아직 남은 세트가 있어요',
-      '줄넘기 ' + t.jumpRopeSets + '/2세트 · 스쿼트 ' + t.squatSets + '/3세트\n그래도 오늘 운동 완료로 표시할까요?',
+      '줄넘기 ' + t.jumpRopeSets + '/2세트 · 스쿼트 ' + t.squatSets + '/3세트 · 스탠딩 킥백 ' + t.kickbackSets + '/1세트\n그래도 오늘 운동 완료로 표시할까요?',
       '그래도 완료!', function () { completeTodayNow(); });
   }
 
@@ -2766,8 +3126,10 @@
     renderTodayBar();
     renderRope();
     renderSquat();
+    renderKickback();
     renderMeals();
     renderCalendar();
+    renderSchedule();
   }
 
   function renderTodayBar() {
@@ -2775,8 +3137,10 @@
     var known = state.loaded && state.failCount === 0;
     $('#chipRopeNum').textContent = known ? t.jumpRopeSets : '·';
     $('#chipSquatNum').textContent = known ? t.squatSets : '·';
+    $('#chipKickNum').textContent = known ? t.kickbackSets : '·';
     $('#tchipRope').classList.toggle('full', known && t.jumpRopeSets >= JUMP_SETS);
     $('#tchipSquat').classList.toggle('full', known && t.squatSets >= SQUAT_SETS);
+    $('#tchipKick').classList.toggle('full', known && t.kickbackSets >= KICKBACK_SETS);
     var btn = $('#doneBtn');
     if (known && t.completed) {
       if (!btn.classList.contains('is-done')) btn.textContent = '✓ 완료!';
@@ -2832,9 +3196,137 @@
     if (allDone && t.squatSets < SQUAT_SETS && !t.completed) {
       next.hidden = false;
       next.textContent = '스쿼트 하러 가기 → (' + t.squatSets + '/3세트)';
+    } else if (allDone && t.squatSets >= SQUAT_SETS && t.kickbackSets < KICKBACK_SETS && !t.completed) {
+      next.hidden = false;
+      next.textContent = '스탠딩 킥백 하러 가기 → (' + t.kickbackSets + '/1세트)';
     } else {
       next.hidden = true;
     }
+  }
+
+  function renderKickback() {
+    var t = todayData();
+    var allDone = t.kickbackSets >= KICKBACK_SETS;
+
+    // 세트 알약
+    var html = '';
+    for (var i = 0; i < KICKBACK_SETS; i++) {
+      var done = i < t.kickbackSets;
+      var cur = i === t.kickbackSets && !allDone;
+      html += '<button type="button" class="set-pill kickback' + (done ? ' done' : '') + (cur ? ' cur' : '') + '" data-kset="' + i + '"' + (done ? '' : ' disabled') + '>' +
+        (done ? '✓ ' : '') + (i + 1) + '세트 · 오른쪽 50 + 왼쪽 50</button>';
+    }
+    $('#kickbackSets').innerHTML = html;
+
+    // 모드 버튼
+    $$('#kbModeToggle .mode-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-mode') === kb.mode);
+    });
+
+    var stage = $('#kickbackStage');
+    stage.classList.toggle('all-done', allDone);
+    stage.classList.toggle('auto-on', !allDone && kb.mode === 'auto');
+    stage.style.cursor = (allDone || kb.mode !== 'touch') ? 'default' : 'pointer';
+
+    // 컨트롤 표시
+    $('#kbTouchControls').hidden = allDone || kb.mode !== 'touch';
+    $('#kbAutoControls').hidden = allDone || kb.mode !== 'auto';
+    $('#kbTools').style.display = allDone ? 'none' : 'flex';
+
+    var autoBtn = $('#kbAutoToggle');
+    autoBtn.classList.toggle('on', kb.autoRunning);
+    autoBtn.textContent = kb.autoRunning ? '⏸ 자동 일시정지' : ((kb.right > 0 || kb.left > 0) ? '▶ 자동 계속' : '▶ 자동 시작');
+
+    $$('#kbTempoSeg button').forEach(function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-tempo')) === state.settings.tempoSec);
+    });
+
+    renderKickbackCount(false);
+  }
+
+  function setKbProgress(ratio) {
+    var bar = $('#kbProgressBar');
+    if (bar) bar.style.width = Math.round(Math.max(0, Math.min(1, ratio)) * 100) + '%';
+  }
+
+  function renderKickbackCount(pop) {
+    var t = todayData();
+    var allDone = t.kickbackSets >= KICKBACK_SETS;
+    var target = KICKBACK_TARGET;
+    var countEl = $('#kbCount');
+    var goalEl = $('#kbGoal');
+    var sideLabel = $('#kbSideLabel');
+
+    var rNum = allDone ? target : kb.right;
+    var lNum = allDone ? target : kb.left;
+    $('#kbRightNum').textContent = rNum;
+    $('#kbLeftNum').textContent = lNum;
+    var rs = $('#kbSideRight'), ls = $('#kbSideLeft');
+    rs.classList.toggle('done', allDone || kb.right >= target);
+    ls.classList.toggle('done', allDone || kb.left >= target);
+    rs.classList.toggle('cur', !allDone && !kb.switching && kb.side === 'right' && kb.right < target);
+    ls.classList.toggle('cur', !allDone && !kb.switching && kb.side === 'left' && kb.left < target);
+
+    if (allDone) {
+      countEl.textContent = '🏆';
+      countEl.classList.add('trophy');
+      sideLabel.textContent = '🍑 스탠딩 킥백';
+      goalEl.textContent = '오늘 스탠딩 킥백 1세트 완성!';
+      setKbProgress(1);
+      return;
+    }
+
+    countEl.classList.remove('trophy');
+    var cur = kbCurrentCount();
+    sideLabel.textContent = kb.side === 'left' ? '⬅ 왼쪽' : '➡ 오른쪽';
+    countEl.textContent = String(cur);
+    if (kb.switching) {
+      sideLabel.textContent = '🔄 반대쪽 준비';
+      countEl.textContent = String(Math.max(0, kb.restLeft));
+      goalEl.textContent = '오른쪽 50개 완료! 곧 왼쪽 50개 시작';
+      setKbProgress(1);
+    } else if (cur >= target) {
+      goalEl.textContent = '세트 완료!';
+      setKbProgress(cur / target);
+    } else {
+      goalEl.textContent = (kb.side === 'left' ? '왼쪽' : '오른쪽') + ' ' + target + '개 · ' + (target - cur) + '개 남음';
+      setKbProgress(cur / target);
+    }
+
+    if (pop) {
+      countEl.classList.remove('pop');
+      void countEl.offsetWidth;
+      var tilt = (Math.random() * 10 - 5).toFixed(1);
+      countEl.style.setProperty('--tilt', tilt + 'deg');
+      countEl.classList.add('pop');
+
+      var stage = $('#kickbackStage');
+      stage.classList.remove('flash');
+      void stage.offsetWidth;
+      stage.classList.add('flash');
+
+      var plus = $('#kbPlus');
+      plus.style.left = (30 + Math.random() * 30) + '%';
+      plus.style.top = (26 + Math.random() * 26) + '%';
+      plus.classList.remove('go');
+      void plus.offsetWidth;
+      plus.classList.add('go');
+    }
+  }
+
+  function renderSchedule() {
+    var t = todayData();
+    var doneMap = {
+      rope1: t.jumpRopeSets >= 1,
+      squat1: t.squatSets >= 1,
+      kick: t.kickbackSets >= 1,
+      squat2: t.squatSets >= 2,
+      rope2: t.jumpRopeSets >= 2,
+      squat3: t.squatSets >= 3
+    };
+    $$('#schedList .sched-row').forEach(function (row) {
+      row.classList.toggle('done', !!doneMap[row.getAttribute('data-sched')]);
+    });
   }
 
   function renderSquat() {
@@ -2962,7 +3454,8 @@
       var done = !!(rec && rec.completed);
       var js = rec ? rec.jumpRopeSets : 0;
       var ss = rec ? rec.squatSets : 0;
-      var partial = !!rec && !done && (js > 0 || ss > 0);
+      var ks = rec ? rec.kickbackSets : 0;
+      var partial = !!rec && !done && (js > 0 || ss > 0 || ks > 0);
       if (done) monthDone++;
 
       var cls = 'cal-cell';
@@ -2981,6 +3474,7 @@
         html += '<span class="dots">';
         for (var a = 0; a < JUMP_SETS; a++) html += '<i class="dot rope' + (a < js ? ' on' : '') + '"></i>';
         for (var c = 0; c < SQUAT_SETS; c++) html += '<i class="dot squat' + (c < ss ? ' on' : '') + '"></i>';
+        for (var k = 0; k < KICKBACK_SETS; k++) html += '<i class="dot kickback' + (k < ks ? ' on' : '') + '"></i>';
         html += '</span>';
       }
       html += '</div>';
@@ -3001,6 +3495,7 @@
     });
     if (state.tab === 'rope') renderRope();
     else if (state.tab === 'squat') renderSquat();
+    else if (state.tab === 'kickback') renderKickback();
     else if (state.tab === 'meal') renderMeals();
     else renderCalendar();
   }
@@ -3072,6 +3567,9 @@
     renderSettings();
     if (sq.autoRunning) { stopAuto(); autoStart(); }
     renderSquat();
+    if (kb.autoRunning) { kbStopAuto(); kbAutoStart(); }
+    renderKickback();
+    toast('자동 템포 간격을 ' + v + '초로 바꿨어요.');
   }
   function setMealGoalKcal(n) {
     n = Math.max(MEAL_GOAL_KCAL_MIN, Math.min(MEAL_GOAL_KCAL_MAX, Math.round(n)));
@@ -3354,7 +3852,10 @@
       if (isNaN(idx) || idx >= todayData().jumpRopeSets) return;
       confirmBox((idx + 1) + '세트 완료를 취소할까요?', '이 세트부터 다시 하게 됩니다.', '완료 취소', function () { undoJumpSet(idx); });
     });
-    $('#ropeNext').addEventListener('click', function () { switchTab('squat'); });
+    $('#ropeNext').addEventListener('click', function () {
+      var t = todayData();
+      switchTab(t.squatSets < SQUAT_SETS ? 'squat' : 'kickback');
+    });
 
     // 스쿼트 - 직접 터치
     var stage = $('#squatStage');
@@ -3400,6 +3901,59 @@
       var idx = parseInt(b.getAttribute('data-sset'), 10);
       if (isNaN(idx) || idx >= todayData().squatSets) return;
       confirmBox((idx + 1) + '세트 완료를 취소할까요?', '이 세트부터 다시 하게 됩니다.', '완료 취소', function () { undoSquatSet(idx); });
+    });
+
+    // 스탠딩 킥백 - 직접 터치
+    var kbStage = $('#kickbackStage');
+    kbStage.addEventListener('pointerdown', function (e) {
+      if (kb.mode !== 'touch') return;
+      if (kickbackAllDone()) return;
+      e.preventDefault();
+      kbIncrement();
+    });
+    kbStage.addEventListener('keydown', function (e) {
+      if (kb.mode !== 'touch') return;
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); kbIncrement(); }
+    });
+
+    // 좌우 선택 (터치 모드에서만)
+    $('#kbSideBar').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-side]') : null;
+      if (!b) return;
+      kbSwitchSide(b.getAttribute('data-side'));
+    });
+
+    // 모드
+    $$('#kbModeToggle .mode-btn').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var m = b.getAttribute('data-mode');
+        if (m === kb.mode) return;
+        if (kb.autoRunning || kb.switching) kbStopAuto();
+        kb.mode = m;
+        renderKickback();
+      });
+    });
+
+    // 자동 템포
+    $$('#kbTempoSeg button').forEach(function (b) {
+      b.addEventListener('click', function () { setTempo(b.getAttribute('data-tempo')); });
+    });
+    $('#kbAutoToggle').addEventListener('click', function () {
+      if (kickbackAllDone()) return;
+      if (kb.autoRunning) { kbStopAuto(); renderKickback(); }
+      else kbAutoStart();
+    });
+
+    // 도구
+    $('#kbUndo').addEventListener('click', kbUndo);
+    $('#kbReset').addEventListener('click', kbResetSet);
+
+    $('#kickbackSets').addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-kset]') : null;
+      if (!b) return;
+      var idx = parseInt(b.getAttribute('data-kset'), 10);
+      if (isNaN(idx) || idx >= todayData().kickbackSets) return;
+      confirmBox((idx + 1) + '세트 완료를 취소할까요?', '킥백 기록이 지워지고 처음부터 다시 하게 됩니다.', '완료 취소', function () { undoKickbackSet(idx); });
     });
 
     // 달력
@@ -3547,6 +4101,7 @@
     timer.remainingMs = timer.totalMs;
     sq.count = 0;
     loadPartial();
+    kbLoadPartial();
 
     sizeFx();
     bind();
@@ -3568,7 +4123,7 @@
     renderPush();
     if ('serviceWorker' in navigator) {
       var registerSW = function () {
-        navigator.serviceWorker.register('./sw.js?v=20261218a').then(function () {
+        navigator.serviceWorker.register('./sw.js?v=20261221a').then(function () {
           return navigator.serviceWorker.ready;
         }).then(function () {
           refreshPush();
