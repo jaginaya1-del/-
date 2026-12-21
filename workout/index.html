@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <title>오늘의 운동 — 줄넘기·스쿼트·킥백</title>
-  <meta name="description" content="매일 줄넘기 10분×2세트, 스쿼트 30개×3세트, 스탠딩 킥백 오른쪽·왼쪽 50개×1세트를 기록하고 식단 사진으로 칼로리까지 챙기는 트래커" />
+  <meta name="description" content="매일 줄넘기 2세트(5·10분 타이머 또는 100개씩 묶음), 스쿼트 30개×3세트, 스탠딩 킥백 오른쪽·왼쪽 50개×1세트를 기록하고 식단 사진으로 칼로리까지 챙기는 트래커" />
   <meta name="theme-color" content="#ff6a2b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261221a" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261221a" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261221a" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261221a" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261221b" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261221b" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261221b" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261221b" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -341,6 +341,19 @@
       cursor: pointer; box-shadow: var(--shadow); touch-action: manipulation;
     }
     .sq-tools button:active { transform: scale(0.97); }
+
+    /* ---------- 줄넘기 모드(시간 / 100개씩) ---------- */
+    #ropeTimeMode, #ropeCountMode { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+    #ropeTimeMode[hidden], #ropeCountMode[hidden] { display: none; }
+    #ropeTimeMode .hg-wrap { min-height: 150px; overflow: hidden; }
+    #ropeTimeMode #hourglass { max-height: 100%; }
+    .rope-seg { margin: 6px 0 2px; }
+    .rope-count-stage { cursor: default; min-height: 180px; }
+    .rope-count-stage .time-big { color: #fff; text-shadow: 0 10px 0 rgba(120, 20, 20, 0.22), 0 0 46px rgba(255, 255, 255, 0.35); }
+    .rope-count-stage .time-big.done { color: #fff; }
+    .rope-count-stage .time-big.pop { animation: countPop 0.32s cubic-bezier(0.2, 1.6, 0.4, 1); }
+    .rope-tools { margin-top: 10px; }
+    .rope-tools button:disabled { opacity: 0.4; cursor: default; }
 
     /* ---------- 스탠딩 킥백 ---------- */
     .kb-sidebar { display: flex; gap: 8px; margin: 2px 0 8px; }
@@ -805,7 +818,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261221a" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261221b" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -840,8 +853,19 @@
     <section class="view active" id="view-rope" aria-label="줄넘기 타이머">
       <div class="set-pills" id="ropeSets"></div>
 
-      <div class="hg-wrap">
-        <svg id="hourglass" viewBox="0 0 240 302" role="img" aria-label="모래시계">
+      <div class="mode-toggle" id="ropeModeToggle" role="tablist" aria-label="줄넘기 세기 방식">
+        <button class="mode-btn active" type="button" data-rkmode="time" role="tab">⏱ 시간(5·10분)</button>
+        <button class="mode-btn" type="button" data-rkmode="count" role="tab">🔢 100개씩</button>
+      </div>
+
+      <div id="ropeTimeMode">
+        <div class="tempo-seg rope-seg" id="ropeMinSeg" role="group" aria-label="줄넘기 시간 선택">
+          <button type="button" data-min="5">5분</button>
+          <button type="button" data-min="10" class="on">10분</button>
+        </div>
+
+        <div class="hg-wrap">
+          <svg id="hourglass" viewBox="0 0 240 302" role="img" aria-label="모래시계">
           <defs>
             <linearGradient id="gWood" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0" stop-color="#dc9c5c" />
@@ -896,15 +920,39 @@
           <rect x="22" y="268" width="196" height="26" rx="13" fill="url(#gWood)" />
           <rect x="30" y="272" width="180" height="7" rx="3.5" fill="#ffffff" opacity="0.18" />
         </svg>
+        </div>
+
+        <div class="time-big" id="ropeTime" aria-live="off">10:00</div>
+        <p class="rope-hint" id="ropeHint">1세트 · 10분</p>
+
+        <div class="rope-controls">
+          <button class="btn-ghost" id="ropeReset" type="button">리셋</button>
+          <button class="btn-main" id="ropeStart" type="button">▶ 시작</button>
+        </div>
       </div>
 
-      <div class="time-big" id="ropeTime" aria-live="off">10:00</div>
-      <p class="rope-hint" id="ropeHint">1세트 · 10분</p>
+      <div id="ropeCountMode" hidden>
+        <div class="tempo-seg rope-seg" id="ropeGoalSeg" role="group" aria-label="줄넘기 목표 개수">
+          <button type="button" data-goal="300">300개</button>
+          <button type="button" data-goal="500">500개</button>
+          <button type="button" data-goal="1000" class="on">1,000개</button>
+        </div>
 
-      <div class="rope-controls">
-        <button class="btn-ghost" id="ropeReset" type="button">리셋</button>
-        <button class="btn-main" id="ropeStart" type="button">▶ 시작</button>
+        <div class="squat-stage rope-count-stage" id="ropeCountStage" aria-label="줄넘기 개수">
+          <div class="time-big" id="ropeCount" aria-live="off">0개</div>
+          <div class="squat-goal" id="ropeCountGoal">1세트 · 1,000개 남음</div>
+        </div>
+
+        <div class="rope-controls">
+          <button class="btn-ghost" id="ropeCountReset" type="button">리셋</button>
+          <button class="btn-main" id="ropeAdd100" type="button">+100개</button>
+        </div>
+        <div class="sq-tools rope-tools" id="ropeCountTools">
+          <button id="ropeCountUndo" type="button">−100 취소</button>
+          <button id="ropeSetDone" type="button">세트 완료!</button>
+        </div>
       </div>
+
       <button class="next-link" id="ropeNext" type="button" hidden>스쿼트 하러 가기 →</button>
     </section>
 
@@ -970,10 +1018,10 @@
           <p class="hint">숫자 화면을 톡톡 눌러 하나씩 세요 · 1세트 = 오른쪽 50개 + 왼쪽 50개</p>
         </div>
         <div id="kbAutoControls" hidden>
-          <div class="tempo-seg" id="kbTempoSeg" aria-label="자동 간격">
-            <button type="button" data-tempo="2">2초</button>
-            <button type="button" data-tempo="2.5" class="on">2.5초</button>
-            <button type="button" data-tempo="3">3초</button>
+          <div class="tempo-seg" id="kbTempoSeg" aria-label="킥백 자동 간격">
+            <button type="button" data-tempo="0.5">0.5초</button>
+            <button type="button" data-tempo="1" class="on">1초</button>
+            <button type="button" data-tempo="1.5">1.5초</button>
           </div>
           <button class="btn-main" id="kbAutoToggle" type="button">▶ 자동 시작</button>
         </div>
@@ -1137,11 +1185,20 @@
     </div>
 
     <div class="sheet-row">
-      <div class="sheet-lbl">⏱ 자동 템포 간격 (스쿼트·킥백)</div>
+      <div class="sheet-lbl">🦵 스쿼트 자동 템포 간격</div>
       <div class="quick violet" id="tempoQuick">
         <button type="button" data-tempo="2">2초</button>
         <button type="button" data-tempo="2.5">2.5초</button>
         <button type="button" data-tempo="3">3초</button>
+      </div>
+    </div>
+
+    <div class="sheet-row">
+      <div class="sheet-lbl">🍑 스탠딩 킥백 자동 템포 간격</div>
+      <div class="quick violet" id="kbTempoQuick">
+        <button type="button" data-tempo="0.5">0.5초</button>
+        <button type="button" data-tempo="1">1초</button>
+        <button type="button" data-tempo="1.5">1.5초</button>
       </div>
     </div>
 
@@ -1244,7 +1301,13 @@
   var LS_SETTINGS = 'workout.settings.v1';
   var LS_PARTIAL = 'workout.squatPartial.v1';
   var LS_KICKBACK_PARTIAL = 'workout.kickbackPartial.v1';
+  var LS_KB_TEMPO = 'workout.kickbackTempo.v1'; // 스탠딩 킥백 전용 자동 템포(스쿼트 workout.settings.v1 과 분리)
+  var LS_ROPE_COUNT = 'workout.ropeCount.v1'; // 줄넘기 100개씩 모드(모드·목표·오늘 센 개수)
   var LS_PENDING = 'workout.pending.v1';
+  var KB_TEMPO_DEFAULT = 1; // 0.5 · 1 · 1.5초
+  var ROPE_COUNT_STEP = 100; // 100개씩 묶음
+  var ROPE_GOALS = [300, 500, 1000];
+  var ROPE_GOAL_DEFAULT = 1000;
   var DEFAULT_SETTINGS = { jumpMinutes: 10, squatTarget: 30, tempoSec: 2.5, mealGoalKcal: 1500, mealGoalProtein: 85 };
   var MEAL_GOAL_KCAL_MIN = 500, MEAL_GOAL_KCAL_MAX = 5000, MEAL_GOAL_KCAL_STEP = 100;
   var MEAL_GOAL_PROTEIN_MIN = 20, MEAL_GOAL_PROTEIN_MAX = 300, MEAL_GOAL_PROTEIN_STEP = 5;
@@ -1268,6 +1331,7 @@
     lsWarned: false,
     daySheetKey: '',
     settings: null,
+    kbTempoSec: KB_TEMPO_DEFAULT,
     calY: 2026,
     calM: 1,
     es: null,
@@ -1293,6 +1357,12 @@
     lastTickSec: -1,
     wakeLock: null,
     finishing: false
+  };
+
+  var rope = {
+    mode: 'time', // 'time' | 'count'
+    count: 0, // count 모드에서 오늘 쌓은 개수 (100개 단위)
+    goal: ROPE_GOAL_DEFAULT
   };
 
   var sq = {
@@ -1408,6 +1478,42 @@
   }
   function saveSettings() {
     try { localStorage.setItem(LS_SETTINGS, JSON.stringify(state.settings)); } catch (e) {}
+  }
+  function loadKbTempo() {
+    try {
+      var v = Number(localStorage.getItem(LS_KB_TEMPO));
+      if (v === 0.5 || v === 1 || v === 1.5) return v;
+    } catch (e) {}
+    return KB_TEMPO_DEFAULT;
+  }
+  function saveKbTempo(v) {
+    try { localStorage.setItem(LS_KB_TEMPO, String(v)); } catch (e) {}
+  }
+  function ropeLoadPartial() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_ROPE_COUNT) || 'null');
+      if (raw && typeof raw === 'object') {
+        var g = Number(raw.goal);
+        rope.goal = (ROPE_GOALS.indexOf(g) >= 0) ? g : ROPE_GOAL_DEFAULT;
+        rope.mode = raw.mode === 'count' ? 'count' : 'time';
+        if (raw.date === state.today) {
+          var c = parseInt(raw.count, 10);
+          if (!isNaN(c) && c >= 0 && c < rope.goal) rope.count = Math.floor(c / ROPE_COUNT_STEP) * ROPE_COUNT_STEP;
+          else rope.count = 0;
+        } else {
+          rope.count = 0;
+        }
+        return;
+      }
+    } catch (e) {}
+    rope.mode = 'time';
+    rope.count = 0;
+    rope.goal = ROPE_GOAL_DEFAULT;
+  }
+  function ropeSavePartial() {
+    try {
+      localStorage.setItem(LS_ROPE_COUNT, JSON.stringify({ date: state.today, mode: rope.mode, count: rope.count, goal: rope.goal }));
+    } catch (e) {}
   }
   function loadPartial() {
     try {
@@ -1756,6 +1862,7 @@
       timer.remainingMs = timer.totalMs;
       releaseWakeLock();
     }
+    if (t.jumpRopeSets >= JUMP_SETS && rope.count > 0) { rope.count = 0; ropeSavePartial(); }
     if (t.squatSets >= SQUAT_SETS && sq.autoRunning) stopAuto();
     if (t.kickbackSets >= KICKBACK_SETS && kb.autoRunning) kbStopAuto();
     renderAll();
@@ -1776,6 +1883,7 @@
     kb.side = 'right';
     kbLoadPartial();
     loadPartial();
+    ropeLoadPartial();
     pauseTimer();
     timer.totalMs = ropeTotalMs();
     timer.remainingMs = timer.totalMs;
@@ -2621,8 +2729,71 @@
     try { if (timer.wakeLock) { timer.wakeLock.release(); timer.wakeLock = null; } } catch (e) {}
   }
 
-  /* ================= 줄넘기 타이머 ================= */
+  /* ================= 줄넘기 타이머 · 100개씩 모드 ================= */
   function ropeTotalMs() { return state.settings.jumpMinutes * 60000; }
+
+  function ropeSetMode(m) {
+    m = m === 'count' ? 'count' : 'time';
+    if (m === rope.mode) return;
+    if (rope.mode === 'time' && timer.running) pauseTimer();
+    rope.mode = m;
+    ropeSavePartial();
+    renderRope();
+  }
+
+  function ropeSetGoal(g) {
+    g = Number(g);
+    if (ROPE_GOALS.indexOf(g) < 0 || g === rope.goal) return;
+    rope.goal = g;
+    ropeSavePartial();
+    renderRope();
+    if (rope.count >= rope.goal && todayData().jumpRopeSets < JUMP_SETS) {
+      completeRopeSet();
+      return;
+    }
+    toast('줄넘기 목표를 ' + fmtGoalNum(g) + '개로 바꿨어요.');
+  }
+
+  function ropeAdd100() {
+    if (todayData().jumpRopeSets >= JUMP_SETS) { toast('오늘 줄넘기는 이미 끝냈어요! 🎉'); return; }
+    ensureAudio();
+    rope.count += ROPE_COUNT_STEP;
+    if (rope.count >= rope.goal) {
+      rope.count = rope.goal;
+      completeRopeSet();
+      return;
+    }
+    ropeSavePartial();
+    tone(784, 0.08, { type: 'triangle', vol: 0.18 });
+    vibrate(18);
+    renderRope();
+    var el = $('#ropeCount');
+    if (el) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  }
+
+  function ropeUndo100() {
+    if (todayData().jumpRopeSets >= JUMP_SETS) return;
+    if (rope.count <= 0) { toast('취소할 묶음이 없어요.'); return; }
+    rope.count = Math.max(0, rope.count - ROPE_COUNT_STEP);
+    ropeSavePartial();
+    tone(392, 0.06, { type: 'triangle', vol: 0.14 });
+    vibrate(12);
+    renderRope();
+  }
+
+  function ropeResetCount() {
+    if (todayData().jumpRopeSets >= JUMP_SETS) return;
+    rope.count = 0;
+    ropeSavePartial();
+    renderRope();
+    toast('줄넘기 개수를 0으로 돌렸어요.');
+  }
+
+  function ropeFinishSetNow() {
+    if (todayData().jumpRopeSets >= JUMP_SETS) return;
+    if (rope.count <= 0) { toast('먼저 +100개로 개수를 세 주세요.'); return; }
+    completeRopeSet();
+  }
 
   function startTimer() {
     ensureAudio();
@@ -2696,7 +2867,11 @@
     cancelAnimationFrame(timer.raf);
     clearTimeout(timer.endTO);
     releaseWakeLock();
+    completeRopeSet();
+  }
 
+  // 시간 모드 · 100개씩 모드 공통: 줄넘기 1세트 완료(jumpRopeSets +1) 및 다음 세트 초기화
+  function completeRopeSet() {
     var t = todayData();
     if (t.jumpRopeSets >= JUMP_SETS) {
       timer.finishing = false;
@@ -2715,11 +2890,13 @@
           : (t.kickbackSets < KICKBACK_SETS ? '줄넘기 끝! 이제 스탠딩 킥백 하러 가요 🍑' : '줄넘기 끝! 오늘 운동 마무리 예정 💪'))
         : '잠깐 숨 고르고, 다음 세트 준비!', 2100);
 
-    // 다음 세트 대기 상태로 타이머 초기화
+    // 다음 세트 대기 상태로 타이머·개수 초기화
     timer.totalMs = ropeTotalMs();
     timer.remainingMs = timer.totalMs;
     timer.lastTickSec = -1;
     timer.finishing = false;
+    rope.count = 0;
+    ropeSavePartial();
 
     saveToday(patch);
     maybeAutoComplete(1500);
@@ -2902,7 +3079,7 @@
     kb.autoTimer = setInterval(function () {
       if (!kb.autoRunning || kb.switching) return;
       kbIncrement();
-    }, state.settings.tempoSec * 1000);
+    }, state.kbTempoSec * 1000);
   }
 
   function kbIncrement() {
@@ -3057,6 +3234,8 @@
     timer.totalMs = ropeTotalMs();
     timer.remainingMs = timer.totalMs;
     timer.lastTickSec = -1;
+    rope.count = 0;
+    ropeSavePartial();
     saveToday(patch);
     toast((idx + 1) + '세트 완료를 취소했어요.');
     renderRope();
@@ -3165,10 +3344,20 @@
     }
     $('#ropeSets').innerHTML = html;
 
-    // 시간
+    // 모드 버튼
+    $$('#ropeModeToggle .mode-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-rkmode') === rope.mode);
+    });
+    $('#ropeTimeMode').hidden = rope.mode !== 'time';
+    $('#ropeCountMode').hidden = rope.mode !== 'count';
+
+    // 시간 모드
     var timeEl = $('#ropeTime');
     var startBtn = $('#ropeStart');
     var resetBtn = $('#ropeReset');
+    $$('#ropeMinSeg button').forEach(function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-min')) === state.settings.jumpMinutes);
+    });
     if (allDone) {
       timeEl.textContent = '완료!';
       timeEl.classList.remove('running');
@@ -3189,6 +3378,38 @@
       resetBtn.disabled = false;
       startBtn.textContent = timer.running ? '⏸ 일시정지' : (partialPause ? '▶ 계속' : '▶ 시작');
       renderHourglass(timer.remainingMs / timer.totalMs, timer.running);
+    }
+
+    // 개수(100개씩) 모드
+    var countEl = $('#ropeCount');
+    var countGoalEl = $('#ropeCountGoal');
+    var addBtn = $('#ropeAdd100');
+    var cResetBtn = $('#ropeCountReset');
+    var undoBtn = $('#ropeCountUndo');
+    var setDoneBtn = $('#ropeSetDone');
+    $$('#ropeGoalSeg button').forEach(function (b) {
+      b.classList.toggle('on', Number(b.getAttribute('data-goal')) === rope.goal);
+      b.disabled = allDone;
+    });
+    if (allDone) {
+      countEl.textContent = '완료!';
+      countEl.classList.add('done');
+      countGoalEl.textContent = '오늘 줄넘기 2세트 완료! 🎉';
+      addBtn.disabled = true;
+      addBtn.textContent = '오늘 줄넘기 끝!';
+      cResetBtn.disabled = true;
+      undoBtn.disabled = true;
+      setDoneBtn.disabled = true;
+    } else {
+      countEl.classList.remove('done');
+      countEl.textContent = fmtGoalNum(rope.count) + '개';
+      countGoalEl.textContent = (t.jumpRopeSets + 1) + '세트 · ' + fmtGoalNum(rope.count) + ' / ' + fmtGoalNum(rope.goal) + '개 · ' +
+        fmtGoalNum(rope.goal - rope.count) + '개 남음';
+      addBtn.disabled = false;
+      addBtn.textContent = '+100개';
+      cResetBtn.disabled = false;
+      undoBtn.disabled = rope.count <= 0;
+      setDoneBtn.disabled = rope.count <= 0;
     }
 
     // 다음 운동 링크
@@ -3238,7 +3459,7 @@
     autoBtn.textContent = kb.autoRunning ? '⏸ 자동 일시정지' : ((kb.right > 0 || kb.left > 0) ? '▶ 자동 계속' : '▶ 자동 시작');
 
     $$('#kbTempoSeg button').forEach(function (b) {
-      b.classList.toggle('on', Number(b.getAttribute('data-tempo')) === state.settings.tempoSec);
+      b.classList.toggle('on', Number(b.getAttribute('data-tempo')) === state.kbTempoSec);
     });
 
     renderKickbackCount(false);
@@ -3531,6 +3752,7 @@
     $$('#jumpQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-min')) === s.jumpMinutes); });
     $$('#squatQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-count')) === s.squatTarget); });
     $$('#tempoQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-tempo')) === s.tempoSec); });
+    $$('#kbTempoQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-tempo')) === state.kbTempoSec); });
     $$('#kcalGoalQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-kcal')) === s.mealGoalKcal); });
     $$('#proteinGoalQuick button').forEach(function (b) { b.classList.toggle('on', Number(b.getAttribute('data-protein')) === s.mealGoalProtein); });
   }
@@ -3567,9 +3789,18 @@
     renderSettings();
     if (sq.autoRunning) { stopAuto(); autoStart(); }
     renderSquat();
+    toast('스쿼트 자동 템포 간격을 ' + v + '초로 바꿨어요.');
+  }
+  function setKbTempo(v) {
+    v = Number(v);
+    if (v !== 0.5 && v !== 1 && v !== 1.5) v = KB_TEMPO_DEFAULT;
+    if (v === state.kbTempoSec) return;
+    state.kbTempoSec = v;
+    saveKbTempo(v);
+    renderSettings();
     if (kb.autoRunning) { kbStopAuto(); kbAutoStart(); }
     renderKickback();
-    toast('자동 템포 간격을 ' + v + '초로 바꿨어요.');
+    toast('킥백 자동 템포 간격을 ' + v + '초로 바꿨어요.');
   }
   function setMealGoalKcal(n) {
     n = Math.max(MEAL_GOAL_KCAL_MIN, Math.min(MEAL_GOAL_KCAL_MAX, Math.round(n)));
@@ -3820,6 +4051,9 @@
     $$('#tempoQuick button').forEach(function (b) {
       b.addEventListener('click', function () { setTempo(b.getAttribute('data-tempo')); });
     });
+    $$('#kbTempoQuick button').forEach(function (b) {
+      b.addEventListener('click', function () { setKbTempo(b.getAttribute('data-tempo')); });
+    });
     $('#kcalGoalMinus').addEventListener('click', function () { setMealGoalKcal(state.settings.mealGoalKcal - MEAL_GOAL_KCAL_STEP); });
     $('#kcalGoalPlus').addEventListener('click', function () { setMealGoalKcal(state.settings.mealGoalKcal + MEAL_GOAL_KCAL_STEP); });
     $$('#kcalGoalQuick button').forEach(function (b) {
@@ -3830,6 +4064,21 @@
     $$('#proteinGoalQuick button').forEach(function (b) {
       b.addEventListener('click', function () { setMealGoalProtein(Number(b.getAttribute('data-protein'))); });
     });
+
+    // 줄넘기 모드 (시간 / 100개씩)
+    $$('#ropeModeToggle .mode-btn').forEach(function (b) {
+      b.addEventListener('click', function () { ropeSetMode(b.getAttribute('data-rkmode')); });
+    });
+    $$('#ropeMinSeg button').forEach(function (b) {
+      b.addEventListener('click', function () { setJumpMinutes(Number(b.getAttribute('data-min'))); });
+    });
+    $$('#ropeGoalSeg button').forEach(function (b) {
+      b.addEventListener('click', function () { ropeSetGoal(b.getAttribute('data-goal')); });
+    });
+    $('#ropeAdd100').addEventListener('click', ropeAdd100);
+    $('#ropeCountUndo').addEventListener('click', ropeUndo100);
+    $('#ropeCountReset').addEventListener('click', ropeResetCount);
+    $('#ropeSetDone').addEventListener('click', ropeFinishSetNow);
 
     // 줄넘기
     $('#ropeStart').addEventListener('click', function () {
@@ -3936,7 +4185,7 @@
 
     // 자동 템포
     $$('#kbTempoSeg button').forEach(function (b) {
-      b.addEventListener('click', function () { setTempo(b.getAttribute('data-tempo')); });
+      b.addEventListener('click', function () { setKbTempo(b.getAttribute('data-tempo')); });
     });
     $('#kbAutoToggle').addEventListener('click', function () {
       if (kickbackAllDone()) return;
@@ -4090,6 +4339,7 @@
     state.today = todayKey();
     state.mealDate = state.today;
     state.settings = loadSettings();
+    state.kbTempoSec = loadKbTempo();
     var p = state.today.split('-');
     state.calY = parseInt(p[0], 10);
     state.calM = parseInt(p[1], 10);
@@ -4102,6 +4352,7 @@
     sq.count = 0;
     loadPartial();
     kbLoadPartial();
+    ropeLoadPartial();
 
     sizeFx();
     bind();
@@ -4123,7 +4374,7 @@
     renderPush();
     if ('serviceWorker' in navigator) {
       var registerSW = function () {
-        navigator.serviceWorker.register('./sw.js?v=20261221a').then(function () {
+        navigator.serviceWorker.register('./sw.js?v=20261221b').then(function () {
           return navigator.serviceWorker.ready;
         }).then(function () {
           refreshPush();
