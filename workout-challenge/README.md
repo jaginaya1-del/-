@@ -1,0 +1,104 @@
+# 오운완 챌린지 — 함께하는 8세트 운동 (PWA)
+
+성은 님의 운동 앱(`../workout/`)을 친구들과 함께 쓰는 **공개 챌린지**로 새로 만든 정적 PWA입니다.
+빌드 도구 없음 — `index.html` 하나에 화면·로직·스타일이 모두 들어 있습니다.
+(기존 개인 운동 앱 `/-/workout/` 과 기존 `heung-office-default-rtdb` 는 건드리지 않습니다. 식단 기능 없음.)
+
+- 주소: <https://jaginaya1-del.github.io/-/workout-challenge/>
+- 저장소 경로: `workout-challenge/` (main) → `deploy_pages.sh` 가 gh-pages 로 복사
+
+## 화면 (탭 4개)
+
+| 탭 | 내용 |
+| --- | --- |
+| ⏳ 오늘 운동 | 히어로(총 8세트 진행률·도장 알약·연속일) + 운동 3개 세그먼트. **줄넘기 · 제자리 뛰기**(2세트): `5분 타이머`(고정, 기본·첫 화면) 또는 `100개씩`(500개 고정 목표, +100개 버튼). **스쿼트**(3세트 × 30개): `3초 자동 템포`(고정) 또는 직접 터치. **스탠딩 킥백**(3세트 × 좌우 50개): `1.5초 자동 템포`(고정) — 오른쪽 50 → 5초 전환 → 왼쪽 50 → 자동 도장. 8세트를 채우면 오늘 완료 자동 도장 |
+| 🏆 챌린지 | 방 코드 생성/입력, 초대 링크(`?room=코드`) 복사, 오늘 멤버별 도장 현황(줄넘기 0/2 · 스쿼트 0/3 · 킥백 0/3 막대, 연속 출석 배지), 응원 버튼 🔥 👏 💪, 수동 새로고침 |
+| 📊 랭킹 | 이번 주(월~일) 총 세트 수 → 완료일수 순위표, 내 순위 강조 |
+| ⚙️ 설정 | 닉네임·아바타 이모지(🐯🐰🐱🐶🐻🦊… 14종), 하루 목표 안내, 🔔 운동 알림 받기(Web Push), 홈 화면 추가(PWA), 데이터 초기화 |
+
+## 지금 상태 — 로컬 체험 모드
+
+`index.html` 상단의 두 상수가 비어 있으면 **로컬 체험 모드**로 동작합니다.
+
+```js
+var FIREBASE_RTDB_URL = '';   // 새 무료 Firebase Realtime Database 주소
+var VAPID_PUBLIC_KEY = '';    // Web Push 공개키(VAPID applicationServerKey)
+```
+
+- 내 기록·프로필·방 코드는 이 기기 `localStorage`(`oc.*`)에 저장됩니다.
+- 방에 들어가면 체험용 샘플 멤버 3명(민지 🐰 · 현우 🐻 · 서아 🦊)이 가상 기록으로 함께 보여서
+  도장 현황·랭킹·응원 버튼을 바로 써 볼 수 있습니다. 상단에는 `로컬 체험 모드 · 실시간 동기화 준비 전` 배지가 표시됩니다.
+- 이 상태에서 [운동 알림 받기]를 누르면 에러 없이 `곧 실시간 알림 서버 연결 후 활성화돼요 (지금은 로컬 체험 모드)` 안내만 뜹니다.
+
+## 실시간 동기화 모드 연결 순서 (다음 단계)
+
+1. **새 무료 Firebase 프로젝트** 생성 → Realtime Database 만들기 (지역: asia-southeast1 등, 규칙은 테스트용으로 시작)
+   → 주소(예: `https://내프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app`)를 `FIREBASE_RTDB_URL` 에 넣습니다.
+   - ⚠️ 기존 `heung-office-default-rtdb` 는 무료 다운로드 한도 초과(31.64GB) 상태라 **절대 재사용하지 않습니다.**
+2. **웹 푸시 인증서(VAPID 키 쌍) 발급** — Firebase 콘솔 → 프로젝트 설정 → 클라우드 메시징 → 웹 푸시 인증서, 또는
+   `npx web-push generate-vapid-keys` / 아래 파이썬으로 발급:
+   ```bash
+   python3 - <<'EOF'
+   import base64
+   from cryptography.hazmat.primitives.asymmetric import ec
+   from cryptography.hazmat.primitives import serialization
+   k = ec.generate_private_key(ec.SECP256R1())
+   b64u = lambda b: base64.urlsafe_b64encode(b).rstrip(b'=').decode()
+   print('private(base64url):', b64u(k.private_numbers().private_value.to_bytes(32, 'big')))
+   print('public (base64url):', b64u(k.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)))
+   EOF
+   ```
+   공개키는 `index.html` 의 `VAPID_PUBLIC_KEY` 에 넣습니다.
+3. **GitHub Secrets 등록** (저장소 Settings → Secrets and variables → Actions):
+   `CHALLENGE_FIREBASE_URL`, `CHALLENGE_VAPID_PRIVATE_KEY`, `CHALLENGE_VAPID_PUBLIC_KEY`, `CHALLENGE_VAPID_SUBJECT`(`mailto:...`)
+4. 커밋·배포 후 **Actions 탭 → `오운완 챌린지 운동 알림 (Web Push)` → Run workflow** 로 수동 실행해 확인합니다.
+   Secrets 가 비어 있는 동안에는 안내 로그만 남기고 `exit 0` 으로 끝나 빨간불이 되지 않습니다.
+
+### 동기화 데이터 모양 (RTDB REST)
+
+```
+/rooms/{roomCode}/meta = { createdAt, createdBy, app }
+/rooms/{roomCode}/members/{memberId}/profile = { nickname, avatar, joinedAt }
+/rooms/{roomCode}/members/{memberId}/days/{YYYY-MM-DD} = { completed, jumpRopeSets, squatSets, kickbackSets, completedAt }
+/rooms/{roomCode}/cheers/{YYYY-MM-DD}/{targetMemberId}/{eventId} = { from, type: fire|clap|muscle, at }
+/pushSubscriptions/{memberId} = { endpoint, keys:{p256dh, auth}, nickname, avatar, userAgent, updatedAt }
+```
+
+- 호출은 **초기 로드 · 기록 저장 시 · 수동 새로고침 버튼 · 탭 전환(챌린지/랭킹) · 온라인 복귀** 때만 일어납니다(주기 폴링 없음 — 무료 한도 보호).
+- 저장 실패는 `oc.pending.v1` 대기열에 남아 다음 새로고침/저장 때 다시 보냅니다.
+
+### 운동 알림 시간표 (KST) — GitHub Actions `workout-challenge-push.yml`
+
+| KST | UTC cron | 멘트 |
+| --- | --- | --- |
+| 09:30 | `30 0 * * *` | ⏳ 줄넘기·제자리 뛰기 1세트 |
+| 11:00 | `0 2 * * *` | 🦵🍑 스쿼트 1세트 + 스탠딩 킥백 1세트 |
+| 14:00 | `0 5 * * *` | 🍑 스탠딩 킥백 2세트 |
+| 15:00 | `0 6 * * *` | 🦵 스쿼트 2세트 |
+| 16:00 | `0 7 * * *` | ⏳ 줄넘기·제자리 뛰기 2세트 |
+| 18:00 | `0 9 * * *` | 🦵 스쿼트 3세트 |
+| 20:00 | `0 11 * * *` | 🍑 스탠딩 킥백 3세트 (오늘 8세트 마무리) |
+
+- 발송기: `scripts/send_challenge_push.py` (pywebpush). `--dry-run`, `--selftest`, `--slot 09:30` 지원.
+- 404/410 만료 구독은 자동으로 `/pushSubscriptions/{memberId}` 에서 지웁니다.
+- 아이폰은 **공유 → “홈 화면에 추가”** 로 설치한 앱(standalone)에서만 푸시 허용이 됩니다. 안드로이드 크롬은 바로 가능합니다.
+
+## 파일
+
+| 파일 | 설명 |
+| --- | --- |
+| `index.html` | 앱 전체 (CSS·JS 인라인, `APP_NAME`·`FIREBASE_RTDB_URL`·`VAPID_PUBLIC_KEY` 상수 포함) |
+| `manifest.webmanifest` | PWA 설정 — `id`/`start_url`/`scope` 모두 `/-/workout-challenge/` |
+| `sw.js` | 앱 껍데기 캐시 + Web Push(`push`·`notificationclick`). `VERSION` 을 올리면 새 캐시로 교체 |
+| `icon-*.png`, `apple-touch-icon.png`, `favicon-32.png` | 아이콘 (`../tools/make_challenge_icon.py` 로 생성) |
+| `../scripts/send_challenge_push.py` | GitHub Actions Web Push 발송기 |
+| `../.github/workflows/workout-challenge-push.yml` | KST 7개 시간대 cron + 수동 실행(workflow_dispatch) |
+
+## 배포
+
+```bash
+git add -A && git commit -m "..." && git push origin main
+./deploy_pages.sh      # main → gh-pages 복사 (Pages 소스가 gh-pages)
+```
+
+파일을 고치면 `index.html` 의 `?v=` 값(manifest·아이콘·sw.js)과 `sw.js` 의 `VERSION` 을 함께 올려 주세요.
