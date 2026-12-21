@@ -4,16 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
   <title>오늘의 운동 — 줄넘기·스쿼트·킥백</title>
-  <meta name="description" content="매일 줄넘기 2세트(5·10분 타이머 또는 100개씩 묶음), 스쿼트 30개×3세트, 스탠딩 킥백 오른쪽·왼쪽 50개×1세트를 기록하고 식단 사진으로 칼로리까지 챙기는 트래커" />
+  <meta name="description" content="매일 줄넘기 2세트(5·10분 타이머 또는 100개씩 묶음), 스쿼트 30개×3세트, 스탠딩 킥백 오른쪽·왼쪽 50개×3세트를 기록하고 식단 사진으로 칼로리까지 챙기는 트래커" />
   <meta name="theme-color" content="#ff6a2b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261221b" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261221b" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261221b" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261221b" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261222a" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261222a" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261222a" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261222a" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -433,7 +433,7 @@
       animation: stampIn 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
     }
     @keyframes stampIn { 0% { transform: rotate(-12deg) scale(2.2); opacity: 0; } 100% { transform: rotate(-12deg) scale(1); opacity: 1; } }
-    .dots { position: absolute; bottom: 5px; left: 0; right: 0; display: flex; justify-content: center; gap: 2px; }
+    .dots { position: absolute; bottom: 5px; left: 0; right: 0; display: flex; justify-content: center; gap: 1px; }
     .dots .dot { width: 4px; height: 4px; border-radius: 50%; border: 1px solid var(--muted); opacity: 0.45; }
     .dots .dot.on { opacity: 1; border-color: transparent; }
     .dots .dot.rope.on { background: var(--brand); }
@@ -818,7 +818,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261221b" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261222a" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -835,7 +835,7 @@
     <div class="today-chips">
       <button class="tchip" id="tchipRope" type="button" data-go="rope">⏳ <span>줄넘기</span> <b id="chipRopeNum">0</b>/2</button>
       <button class="tchip" id="tchipSquat" type="button" data-go="squat">🦵 <span>스쿼트</span> <b id="chipSquatNum">0</b>/3</button>
-      <button class="tchip" id="tchipKick" type="button" data-go="kickback">🍑 <span>킥백</span> <b id="chipKickNum">0</b>/1</button>
+      <button class="tchip" id="tchipKick" type="button" data-go="kickback">🍑 <span>킥백</span> <b id="chipKickNum">0</b>/3</button>
     </div>
     <button class="done-btn" id="doneBtn" type="button">오늘 운동 완료!</button>
   </section>
@@ -1015,7 +1015,7 @@
 
       <div class="squat-controls">
         <div id="kbTouchControls">
-          <p class="hint">숫자 화면을 톡톡 눌러 하나씩 세요 · 1세트 = 오른쪽 50개 + 왼쪽 50개</p>
+          <p class="hint">숫자 화면을 톡톡 눌러 하나씩 세요 · 1세트 = 오른쪽 50개 + 왼쪽 50개 (하루 3세트)</p>
         </div>
         <div id="kbAutoControls" hidden>
           <div class="tempo-seg" id="kbTempoSeg" aria-label="킥백 자동 간격">
@@ -1127,15 +1127,16 @@
         <div class="sched-title">⏰ 오늘의 운동 시간표</div>
         <div class="sched-list" id="schedList">
           <div class="sched-row" data-sched="rope1"><span class="tm">09:30</span><span class="t">⏳ 줄넘기 1세트</span><span class="chk">✓</span></div>
-          <div class="sched-row" data-sched="squat1"><span class="tm">11:00</span><span class="t">🦵 스쿼트 1세트</span><span class="chk">✓</span></div>
-          <div class="sched-row" data-sched="kick"><span class="tm">14:00</span><span class="t">🍑 스탠딩 킥백 (오른쪽 50 · 왼쪽 50)</span><span class="chk">✓</span></div>
+          <div class="sched-row" data-sched="squat1 kick1"><span class="tm">11:00</span><span class="t">🦵 스쿼트 1세트 + 🍑 킥백 1세트</span><span class="chk">✓</span></div>
+          <div class="sched-row" data-sched="kick2"><span class="tm">14:00</span><span class="t">🍑 스탠딩 킥백 2세트 (좌우 50)</span><span class="chk">✓</span></div>
           <div class="sched-row" data-sched="squat2"><span class="tm">15:00</span><span class="t">🦵 스쿼트 2세트</span><span class="chk">✓</span></div>
           <div class="sched-row" data-sched="rope2"><span class="tm">16:00</span><span class="t">⏳ 줄넘기 2세트</span><span class="chk">✓</span></div>
           <div class="sched-row" data-sched="squat3"><span class="tm">18:00</span><span class="t">🦵 스쿼트 3세트</span><span class="chk">✓</span></div>
+          <div class="sched-row" data-sched="kick3"><span class="tm">20:00</span><span class="t">🍑 스탠딩 킥백 3세트 (좌우 50)</span><span class="chk">✓</span></div>
         </div>
       </div>
       <button class="install-btn" id="installBtn" type="button">📲 홈 화면에 앱으로 추가</button>
-      <p class="footnote">줄넘기 2세트 + 스쿼트 3세트 + 스탠딩 킥백 1세트(총 6세트)를 모두 끝내면 자동으로 도장이 찍혀요.</p>
+      <p class="footnote">줄넘기 2세트 + 스쿼트 3세트 + 스탠딩 킥백 3세트(총 8세트)를 모두 끝내면 자동으로 도장이 찍혀요.</p>
     </section>
   </main>
 
@@ -1295,7 +1296,7 @@
   var VAPID_PUBLIC_KEY = 'BOZQNxkMdVTRh5JtZdk5E4h12OfoGJTbMJth0xz3wA9aY84-YaoKgJW63W6OeNxiNQITiE5OjfH0ffa7Cm5rGkA';
   var JUMP_SETS = 2;
   var SQUAT_SETS = 3;
-  var KICKBACK_SETS = 1;
+  var KICKBACK_SETS = 3;
   var KICKBACK_TARGET = 50; // 한쪽당 50개 (1세트 = 오른쪽 50 + 왼쪽 50)
   var KB_SWITCH_SEC = 5; // 오른쪽 → 왼쪽 전환 휴식
   var LS_SETTINGS = 'workout.settings.v1';
@@ -2548,7 +2549,7 @@
     ex += '<span class="' + (rec && rec.completed ? 'done' : '') + '">' + (rec && rec.completed ? '✓ 운동 완료' : '운동 미완료') + '</span>';
     ex += '<span class="' + (rec && rec.jumpRopeSets > 0 ? 'on' : '') + '">⏳ 줄넘기 ' + (rec ? rec.jumpRopeSets : 0) + '/2</span>';
     ex += '<span class="' + (rec && rec.squatSets > 0 ? 'on' : '') + '">🦵 스쿼트 ' + (rec ? rec.squatSets : 0) + '/3</span>';
-    ex += '<span class="' + (rec && rec.kickbackSets > 0 ? 'on' : '') + '">🍑 킥백 ' + (rec && rec.kickbackSets ? rec.kickbackSets : 0) + '/1</span>';
+    ex += '<span class="' + (rec && rec.kickbackSets > 0 ? 'on' : '') + '">🍑 킥백 ' + (rec && rec.kickbackSets ? rec.kickbackSets : 0) + '/3</span>';
     $('#dayEx').innerHTML = ex;
 
     $('#dayKcal').textContent = sum.total > 0 ? sum.total.toLocaleString('ko-KR') : '0';
@@ -3013,7 +3014,7 @@
         playCompleteFanfare();
         vibrate([130, 60, 130, 60, 130, 60, 320]);
         confetti(170);
-        celebrate('🏆', '오늘 운동 완료!', '줄넘기 2세트 · 스쿼트 3세트 · 스탠딩 킥백 1세트 — 해냈어요!', 2900);
+        celebrate('🏆', '오늘 운동 완료!', '줄넘기 2세트 · 스쿼트 3세트 · 스탠딩 킥백 3세트 — 해냈어요!', 2900);
       }, delay || 1400);
       return true;
     }
@@ -3040,7 +3041,7 @@
   }
 
   /* ================= 스탠딩 킥백 ================= */
-  // 1세트 = 오른쪽 50개 + 왼쪽 50개 (한 번에 1세트)
+  // 1세트 = 오른쪽 50개 + 왼쪽 50개 · 하루 3세트(KICKBACK_SETS)
   function kickbackAllDone() { return todayData().kickbackSets >= KICKBACK_SETS; }
   function kbCurrentCount() { return kb.side === 'left' ? kb.left : kb.right; }
   function kbSetCurrentCount(v) { if (kb.side === 'left') kb.left = v; else kb.right = v; }
@@ -3049,11 +3050,18 @@
     try {
       var raw = JSON.parse(localStorage.getItem(LS_KICKBACK_PARTIAL) || 'null');
       if (raw && raw.date === state.today) {
-        kb.right = clampInt(raw.right, 0, KICKBACK_TARGET);
-        kb.left = clampInt(raw.left, 0, KICKBACK_TARGET);
-        kb.side = raw.side === 'left' ? 'left' : 'right';
-        if (kb.right >= KICKBACK_TARGET) kb.side = 'left';
-        return;
+        var right = clampInt(raw.right, 0, KICKBACK_TARGET);
+        var left = clampInt(raw.left, 0, KICKBACK_TARGET);
+        // 3세트제: 저장된 세트 번호가 지금 세트와 다르거나 좌우를 다 채운 값(세트 완료 직후 닫힌 경우)은 버린다
+        var setOk = !(state.loaded && typeof raw.sets === 'number' && raw.sets !== todayData().kickbackSets);
+        var notFinished = !(right >= KICKBACK_TARGET && left >= KICKBACK_TARGET);
+        if (setOk && notFinished) {
+          kb.right = right;
+          kb.left = left;
+          kb.side = raw.side === 'left' ? 'left' : 'right';
+          if (kb.right >= KICKBACK_TARGET) kb.side = 'left';
+          return;
+        }
       }
     } catch (e) {}
     kb.right = 0;
@@ -3062,7 +3070,7 @@
   }
   function kbSavePartial() {
     try {
-      localStorage.setItem(LS_KICKBACK_PARTIAL, JSON.stringify({ date: state.today, side: kb.side, right: kb.right, left: kb.left }));
+      localStorage.setItem(LS_KICKBACK_PARTIAL, JSON.stringify({ date: state.today, sets: todayData().kickbackSets, side: kb.side, right: kb.right, left: kb.left }));
     } catch (e) {}
   }
 
@@ -3149,7 +3157,11 @@
     playSetDoneSound();
     vibrate([90, 60, 130, 60, 240]);
     confetti(110);
-    celebrate('🍑', '스탠딩 킥백 완성!', '오른쪽 50개 · 왼쪽 50개 — 해냈어요!', 2400);
+    if (newSets >= KICKBACK_SETS) {
+      celebrate('🍑', '스탠딩 킥백 ' + KICKBACK_SETS + '세트 완성!', '오른쪽 50개 · 왼쪽 50개 × ' + KICKBACK_SETS + '세트 — 해냈어요!', 2400);
+    } else {
+      celebrate('🍑', '스탠딩 킥백 ' + newSets + '세트 완료!', '오른쪽 50개 · 왼쪽 50개 — ' + (KICKBACK_SETS - newSets) + '세트 남았어요!', 2200);
+    }
     saveToday({ kickbackSets: newSets });
     maybeAutoComplete(1500);
     renderKickback();
@@ -3266,8 +3278,8 @@
     kb.right = 0;
     kb.left = 0;
     kb.side = 'right';
-    kbSavePartial();
     saveToday(patch);
+    kbSavePartial();
     renderKickback();
     toast((idx + 1) + '세트 완료를 취소했어요.');
   }
@@ -3296,7 +3308,7 @@
       return;
     }
     confirmBox('아직 남은 세트가 있어요',
-      '줄넘기 ' + t.jumpRopeSets + '/2세트 · 스쿼트 ' + t.squatSets + '/3세트 · 스탠딩 킥백 ' + t.kickbackSets + '/1세트\n그래도 오늘 운동 완료로 표시할까요?',
+      '줄넘기 ' + t.jumpRopeSets + '/2세트 · 스쿼트 ' + t.squatSets + '/3세트 · 스탠딩 킥백 ' + t.kickbackSets + '/3세트\n그래도 오늘 운동 완료로 표시할까요?',
       '그래도 완료!', function () { completeTodayNow(); });
   }
 
@@ -3419,7 +3431,7 @@
       next.textContent = '스쿼트 하러 가기 → (' + t.squatSets + '/3세트)';
     } else if (allDone && t.squatSets >= SQUAT_SETS && t.kickbackSets < KICKBACK_SETS && !t.completed) {
       next.hidden = false;
-      next.textContent = '스탠딩 킥백 하러 가기 → (' + t.kickbackSets + '/1세트)';
+      next.textContent = '스탠딩 킥백 하러 가기 → (' + t.kickbackSets + '/3세트)';
     } else {
       next.hidden = true;
     }
@@ -3435,7 +3447,7 @@
       var done = i < t.kickbackSets;
       var cur = i === t.kickbackSets && !allDone;
       html += '<button type="button" class="set-pill kickback' + (done ? ' done' : '') + (cur ? ' cur' : '') + '" data-kset="' + i + '"' + (done ? '' : ' disabled') + '>' +
-        (done ? '✓ ' : '') + (i + 1) + '세트 · 오른쪽 50 + 왼쪽 50</button>';
+        (done ? '✓ ' : '') + (i + 1) + '세트</button>';
     }
     $('#kickbackSets').innerHTML = html;
 
@@ -3492,7 +3504,7 @@
       countEl.textContent = '🏆';
       countEl.classList.add('trophy');
       sideLabel.textContent = '🍑 스탠딩 킥백';
-      goalEl.textContent = '오늘 스탠딩 킥백 1세트 완성!';
+      goalEl.textContent = '오늘 스탠딩 킥백 ' + KICKBACK_SETS + '세트 완성!';
       setKbProgress(1);
       return;
     }
@@ -3540,13 +3552,18 @@
     var doneMap = {
       rope1: t.jumpRopeSets >= 1,
       squat1: t.squatSets >= 1,
-      kick: t.kickbackSets >= 1,
+      kick1: t.kickbackSets >= 1,
+      kick2: t.kickbackSets >= 2,
       squat2: t.squatSets >= 2,
       rope2: t.jumpRopeSets >= 2,
-      squat3: t.squatSets >= 3
+      squat3: t.squatSets >= 3,
+      kick3: t.kickbackSets >= 3
     };
     $$('#schedList .sched-row').forEach(function (row) {
-      row.classList.toggle('done', !!doneMap[row.getAttribute('data-sched')]);
+      // data-sched 에 여러 키(예: "squat1 kick1")가 있으면 모두 끝났을 때만 ✓
+      var keys = (row.getAttribute('data-sched') || '').split(/\s+/);
+      var rowDone = keys.length > 0 && keys.every(function (k) { return !!doneMap[k]; });
+      row.classList.toggle('done', rowDone);
     });
   }
 
@@ -4374,7 +4391,7 @@
     renderPush();
     if ('serviceWorker' in navigator) {
       var registerSW = function () {
-        navigator.serviceWorker.register('./sw.js?v=20261221b').then(function () {
+        navigator.serviceWorker.register('./sw.js?v=20261222a').then(function () {
           return navigator.serviceWorker.ready;
         }).then(function () {
           refreshPush();
