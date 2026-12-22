@@ -55,6 +55,29 @@ https://heung-office-default-rtdb.firebaseio.com/apps/workout-2026/days/{YYYY-MM
 - 리마인드 알림(check.sh)은 이 URL을 GET 해서 `completed !== true` 이면 알리면 됩니다.
   기록이 아예 없으면 응답이 `null` 입니다(그날 아무것도 안 한 상태).
 
+## 🔥 오운완 챌린지 자동 연동 (운동 세트 수만)
+
+개인 앱의 **운동 세트 도장(완료·취소·수정)** 이 챌린지 앱(`../workout-challenge/`)의 새 Firebase RTDB 로도 자동 전송됩니다.
+**식단(`meals`)은 절대 보내지 않습니다.**
+
+- 설정 위치: **📅 달력 탭 하단 '오운완 챌린지 자동 연동' 카드** (방 코드 입력 · 연동 켜기/끄기 · 지금 동기화 · 마지막 동기화 상태)
+- 방 코드는 카드에서 입력하거나 `?challengeRoom=코드` 로 열면 저장됩니다.
+- 저장 키: `w.challenge.room`(방 코드) · `w.challenge.memberId`(기기 고유값) · `w.challenge.enabled` · `w.challenge.profile.v1`(기본 `{ nickname: '성은', avatar: '🐯', joinedAt }`) · `w.challenge.pending.v1` · `w.challenge.status.v1`
+- 전송 주소(`PUT`):
+
+```
+https://owunwan-challenge-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/{roomCode}/members/{memberId}/profile.json
+https://owunwan-challenge-default-rtdb.asia-southeast1.firebasedatabase.app/rooms/{roomCode}/members/{memberId}/days/{YYYY-MM-DD}.json
+```
+
+```json
+{ "completed": true, "jumpRopeSets": 2, "squatSets": 3, "kickbackSets": 3, "completedAt": "2026-12-22T01:35:49.352Z" }
+```
+
+- 도장을 찍을 때마다 그 날짜 하나를 `PUT` 합니다(350ms 모아서). 실패(오프라인 등)는 개인 기록을 막지 않고 `w.challenge.pending.v1` 대기열에 남아 다음에 다시 보냅니다.
+- **[지금 동기화]** 는 프로필과 개인 앱에 기록된 운동 날짜 전체를 `/days.json` 로 한 번에 보냅니다.
+- 기존 개인 저장소 `heung-office-default-rtdb` (`apps/workout-2026/days/{날짜}`) 와 식단·8세트 로직·템포·알림 기능은 그대로입니다.
+
 ## 식단 경로 (같은 날짜 노드 안)
 
 ```

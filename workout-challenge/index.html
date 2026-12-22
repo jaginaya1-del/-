@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오운완 챌린지" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261222b" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261222b" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261222b" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261222b" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261222c" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261222c" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261222c" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261222c" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -583,7 +583,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261222b" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261222c" alt="" />
       <div>
         <h1 id="appTitle">오운완 챌린지</h1>
         <p id="todayLabel">오늘</p>
@@ -596,7 +596,7 @@
 
   <!-- 동기화 모드 배지 -->
   <div class="mode-strip local" id="modeStrip" role="status">
-    <span id="modeText">로컬 체험 모드 · 실시간 동기화 준비 전</span>
+    <span id="modeText">실시간 동기화 모드</span>
   </div>
 
   <main id="main">
@@ -886,7 +886,7 @@
         <button class="btn-danger" id="resetBtn" type="button">내 데이터 초기화</button>
       </div>
 
-      <p class="footnote center" id="appInfo">오운완 챌린지 · v20261222b</p>
+      <p class="footnote center" id="appInfo">오운완 챌린지 · v20261222c</p>
     </section>
   </main>
 
@@ -931,11 +931,11 @@
      새 무료 Firebase RTDB 주소를 넣으면 같은 어댑터로 실시간 동기화 모드가 됩니다.
      ===================================================================== */
   var APP_NAME = '오운완 챌린지';
-  var APP_VERSION = '20261222b';
-  var FIREBASE_RTDB_URL = '';
+  var APP_VERSION = '20261222c';
+  var FIREBASE_RTDB_URL = 'https://owunwan-challenge-default-rtdb.asia-southeast1.firebasedatabase.app';
   // Web Push 공개키(VAPID applicationServerKey, base64url) — 새 Firebase 프로젝트의 웹 푸시 인증서에서 발급.
   // FIREBASE_RTDB_URL 과 둘 다 채워야 [운동 알림 받기]가 활성화됩니다.
-  var VAPID_PUBLIC_KEY = '';
+  var VAPID_PUBLIC_KEY = 'BNmrgSfK5JK7Ttqbc5cNIHMjVo_hchiRRZzVFcDTo0_MwybFtnHd1j29wBuvC8SNw6EjlamwWfFaENg5miu2VDY';
 
   var JUMP_SETS = 2, SQUAT_SETS = 3, KICKBACK_SETS = 3, TOTAL_SETS = 8;
   var JUMP_MINUTES = 5;        // 줄넘기 · 제자리 뛰기: 5분 고정

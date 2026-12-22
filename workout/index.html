@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261222a" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261222a" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261222a" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261222a" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261222b" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261222b" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261222b" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261222b" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -475,6 +475,43 @@
     .install-btn.show { display: block; }
     .footnote { text-align: center; color: var(--muted); font-size: 11.5px; font-weight: 700; margin: 12px 0 4px; }
 
+    /* ---------- 오운완 챌린지 자동 연동 카드 ---------- */
+    .ch-card { margin-top: 12px; }
+    .ch-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .ch-toggle {
+      flex: none; padding: 6px 12px; border-radius: 999px; border: 1.5px solid var(--line);
+      background: var(--card2); color: var(--muted); font-size: 12px; font-weight: 900; cursor: pointer;
+      touch-action: manipulation;
+    }
+    .ch-toggle.on { border-color: transparent; background: var(--green-soft); color: var(--green); }
+    .ch-desc { margin: 0 0 10px; font-size: 11.8px; font-weight: 700; line-height: 1.45; color: var(--muted); }
+    .ch-desc b { color: var(--brand-deep); }
+    .ch-row { display: flex; gap: 8px; align-items: center; }
+    .ch-row + .ch-row { margin-top: 8px; }
+    .ch-input {
+      flex: 1; min-width: 0; height: 46px; padding: 0 14px; border-radius: 14px;
+      border: 1.5px solid var(--line); background: var(--card2); color: var(--ink);
+      font-size: 15px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase;
+      font-family: inherit; outline: none;
+    }
+    .ch-input:focus { border-color: var(--brand); box-shadow: 0 0 0 3px var(--brand-soft); }
+    .ch-input::placeholder { letter-spacing: 0; text-transform: none; font-weight: 700; color: var(--muted); }
+    .ch-btn {
+      flex: none; height: 46px; padding: 0 16px; border-radius: 14px; border: none;
+      background: linear-gradient(135deg, #ff8a3d, #ff6a2b); color: #fff; font-size: 13.5px; font-weight: 900;
+      cursor: pointer; box-shadow: 0 5px 14px rgba(255, 106, 43, 0.25); touch-action: manipulation;
+    }
+    .ch-btn:active { transform: scale(0.97); }
+    .ch-btn.ghost { background: var(--card); color: var(--brand-deep); border: 1.5px solid var(--brand); box-shadow: none; }
+    .ch-btn:disabled { opacity: 0.5; cursor: default; }
+    .ch-who {
+      flex: 1; min-width: 0; font-size: 12.5px; font-weight: 800; color: var(--muted);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .ch-status { margin-top: 9px; font-size: 11.8px; font-weight: 800; color: var(--muted); line-height: 1.45; }
+    .ch-status.ok { color: var(--green); }
+    .ch-status.err { color: var(--stamp); }
+
     /* ---------- 식단 ---------- */
     #view-meal > * { flex: 0 0 auto; }
     .meal-datebar { display: flex; align-items: center; gap: 7px; padding: 2px 0 8px; }
@@ -818,7 +855,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261222a" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261222b" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -1135,6 +1172,22 @@
           <div class="sched-row" data-sched="kick3"><span class="tm">20:00</span><span class="t">🍑 스탠딩 킥백 3세트 (좌우 50)</span><span class="chk">✓</span></div>
         </div>
       </div>
+      <div class="sched-card ch-card" id="challengeCard" aria-label="오운완 챌린지 자동 연동">
+        <div class="ch-head">
+          <div class="sched-title" style="margin:0">🔥 오운완 챌린지 자동 연동</div>
+          <button type="button" class="ch-toggle" id="chToggle" aria-pressed="false">연동 꺼짐</button>
+        </div>
+        <p class="ch-desc">운동 세트 도장을 찍으면 챌린지 방으로 <b>운동 세트 수만</b> 자동 전송돼요. 식단은 보내지 않아요.</p>
+        <div class="ch-row">
+          <input type="text" id="chRoomInput" class="ch-input" maxlength="12" placeholder="방 코드 (예: ABCDE)" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="챌린지 방 코드" />
+          <button type="button" class="ch-btn" id="chSaveRoom">저장</button>
+        </div>
+        <div class="ch-row">
+          <span class="ch-who" id="chWho">🐯 성은</span>
+          <button type="button" class="ch-btn ghost" id="chSyncNow">지금 동기화</button>
+        </div>
+        <div class="ch-status" id="chStatus" role="status">방 코드를 입력하면 자동 연동을 시작해요.</div>
+      </div>
       <button class="install-btn" id="installBtn" type="button">📲 홈 화면에 앱으로 추가</button>
       <p class="footnote">줄넘기 2세트 + 스쿼트 3세트 + 스탠딩 킥백 3세트(총 8세트)를 모두 끝내면 자동으로 도장이 찍혀요.</p>
     </section>
@@ -1314,6 +1367,17 @@
   var MEAL_GOAL_PROTEIN_MIN = 20, MEAL_GOAL_PROTEIN_MAX = 300, MEAL_GOAL_PROTEIN_STEP = 5;
   var MEAL_TYPES = ['아침', '점심', '저녁', '간식'];
   var LS_MEAL_PENDING = 'workout.meals.pending.v1';
+  // [오운완 챌린지 자동 연동] 공개 챌린지 앱(workout-challenge)과 같은 새 무료 Firebase RTDB.
+  //  ⚠ 기존 heung-office DB 와 별개다. 운동 세트 수(completed·jumpRopeSets·squatSets·kickbackSets·completedAt)만 PUT — 식단(meals)은 절대 보내지 않는다.
+  var CHALLENGE_RTDB_URL = 'https://owunwan-challenge-default-rtdb.asia-southeast1.firebasedatabase.app';
+  var LS_CH_ROOM = 'w.challenge.room';
+  var LS_CH_MEMBER = 'w.challenge.memberId';
+  var LS_CH_ENABLED = 'w.challenge.enabled';
+  var LS_CH_PROFILE = 'w.challenge.profile.v1';
+  var LS_CH_STATUS = 'w.challenge.status.v1';
+  var LS_CH_PENDING = 'w.challenge.pending.v1';
+  var CH_DEFAULT_NICK = '성은';
+  var CH_DEFAULT_AVATAR = '🐯';
   var MEAL_MAX_W = 640;
   var MEAL_QUALITY = 0.6;
 
@@ -1345,7 +1409,11 @@
     installEvent: null,
     toastTimer: null,
     celebrateTimer: null,
-    pending: {}
+    pending: {},
+    challenge: {
+      room: '', enabled: false, memberId: '', profile: null, status: null,
+      pending: {}, timer: null, busy: false, rerun: false, profileSent: false, lastAttemptAt: 0
+    }
   };
 
   var timer = {
@@ -1686,6 +1754,7 @@
     state.pending[key] = send;
     savePending();
     sendDayPatch(key, send, false);
+    chScheduleDaySync(key); // 오운완 챌린지 방에도 운동 세트 수만 동기화
   }
 
   function sendDayPatch(key, send, fromOutbox) {
@@ -1711,6 +1780,274 @@
       if (state.inflight[key] === send) return;
       sendDayPatch(key, send, true);
     });
+  }
+
+  /* ================= 오운완 챌린지 자동 연동 (운동 세트 수만) ================= */
+  // 공개 챌린지(workout-challenge)의 새 Firebase RTDB 로 운동 세트 수만 PUT 한다.
+  //  - /rooms/{roomCode}/members/{memberId}/profile = { nickname, avatar, joinedAt }
+  //  - /rooms/{roomCode}/members/{memberId}/days/{YYYY-MM-DD} = { completed, jumpRopeSets, squatSets, kickbackSets, completedAt }
+  //  ⚠ 식단(meals)은 어떤 경우에도 보내지 않는다. 연동 실패는 개인 앱 기록을 막지 않는다(조용히 대기열에 남김).
+  function chNormalizeRoom(v) {
+    return String(v == null ? '' : v).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  }
+  function chValidRoom(c) { return /^[A-Z0-9]{3,8}$/.test(c); }
+  function chMemberId() {
+    if (state.challenge.memberId) return state.challenge.memberId;
+    var id = '';
+    try { id = localStorage.getItem(LS_CH_MEMBER) || ''; } catch (e) {}
+    if (!id) {
+      id = 'w' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+      try { localStorage.setItem(LS_CH_MEMBER, id); } catch (e) {}
+    }
+    state.challenge.memberId = id;
+    return id;
+  }
+  function chLoadProfileLocal() {
+    var nick = CH_DEFAULT_NICK, av = CH_DEFAULT_AVATAR, joinedAt = 0;
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_CH_PROFILE) || 'null');
+      if (raw && typeof raw === 'object') {
+        if (typeof raw.nickname === 'string' && raw.nickname.trim()) nick = raw.nickname.trim().slice(0, 12);
+        if (typeof raw.avatar === 'string' && raw.avatar) av = raw.avatar;
+        joinedAt = Number(raw.joinedAt) || 0;
+      }
+    } catch (e) {}
+    if (!joinedAt) joinedAt = Date.now();
+    return { nickname: nick, avatar: av, joinedAt: joinedAt };
+  }
+  function chSaveProfileLocal() {
+    try { localStorage.setItem(LS_CH_PROFILE, JSON.stringify(state.challenge.profile)); } catch (e) {}
+  }
+  function chLoadPendingLocal() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_CH_PENDING) || 'null');
+      if (raw && typeof raw === 'object') {
+        var out = {};
+        Object.keys(raw).forEach(function (k) { if (/^\d{4}-\d{2}-\d{2}$/.test(k) && raw[k]) out[k] = true; });
+        return out;
+      }
+    } catch (e) {}
+    return {};
+  }
+  function chSavePendingLocal() {
+    try { localStorage.setItem(LS_CH_PENDING, JSON.stringify(state.challenge.pending)); } catch (e) {}
+  }
+  function chLoadStatusLocal() {
+    try {
+      var raw = JSON.parse(localStorage.getItem(LS_CH_STATUS) || 'null');
+      if (raw && typeof raw === 'object') return raw;
+    } catch (e) {}
+    return null;
+  }
+  function chSaveStatusLocal() {
+    try { localStorage.setItem(LS_CH_STATUS, JSON.stringify(state.challenge.status)); } catch (e) {}
+  }
+  function chSaveRoomLocal() {
+    try {
+      if (state.challenge.room) localStorage.setItem(LS_CH_ROOM, state.challenge.room);
+      else localStorage.removeItem(LS_CH_ROOM);
+    } catch (e) {}
+  }
+  function chSetEnabledLocal() {
+    try { localStorage.setItem(LS_CH_ENABLED, state.challenge.enabled ? '1' : '0'); } catch (e) {}
+  }
+  function chLoadState() {
+    var c = state.challenge;
+    c.profile = chLoadProfileLocal();
+    c.memberId = chMemberId();
+    c.pending = chLoadPendingLocal();
+    c.status = chLoadStatusLocal();
+    try {
+      var room = chNormalizeRoom(localStorage.getItem(LS_CH_ROOM) || '');
+      c.room = chValidRoom(room) ? room : '';
+      var en = localStorage.getItem(LS_CH_ENABLED);
+      c.enabled = (en === null) ? !!c.room : (en === '1');
+    } catch (e) { c.room = ''; c.enabled = false; }
+    // ?challengeRoom=코드 로 들어온 경우 — 방 코드를 저장하고 연동을 켠다.
+    var urlRoom = '';
+    try { urlRoom = chNormalizeRoom(new URLSearchParams(location.search).get('challengeRoom') || ''); } catch (e) {}
+    if (urlRoom && chValidRoom(urlRoom)) {
+      c.room = urlRoom;
+      c.enabled = true;
+      chSaveRoomLocal();
+      chSetEnabledLocal();
+    }
+    chSaveProfileLocal();
+  }
+  function chActive() { return !!(CHALLENGE_RTDB_URL && state.challenge.enabled && state.challenge.room); }
+  function chMemberBase() {
+    return CHALLENGE_RTDB_URL.replace(/\/+$/, '') + '/rooms/' + encodeURIComponent(state.challenge.room) +
+      '/members/' + encodeURIComponent(chMemberId());
+  }
+  function chPut(path, body) {
+    var ctrl = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+    var to = setTimeout(function () { if (ctrl) ctrl.abort(); }, 10000);
+    return fetch(chMemberBase() + path, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      cache: 'no-store',
+      signal: ctrl ? ctrl.signal : undefined
+    }).then(function (r) {
+      clearTimeout(to);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json().catch(function () { return null; });
+    }, function (err) {
+      clearTimeout(to);
+      throw err;
+    });
+  }
+  // 운동 세트 수만 뽑는다 — normalizeRecord 는 meals 를 포함하지 않는다.
+  function chDayPayload(key) {
+    var d = state.days[key];
+    var rec = normalizeRecord((d && typeof d === 'object') ? d : {});
+    return {
+      completed: rec.completed === true,
+      jumpRopeSets: rec.jumpRopeSets,
+      squatSets: rec.squatSets,
+      kickbackSets: rec.kickbackSets,
+      completedAt: rec.completed ? (rec.completedAt || null) : null
+    };
+  }
+  function chAllDaysPayload() {
+    var out = {};
+    Object.keys(state.days).forEach(function (k) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(k)) return;
+      var p = chDayPayload(k);
+      if (p.completed || p.jumpRopeSets + p.squatSets + p.kickbackSets > 0) out[k] = p;
+    });
+    return out;
+  }
+  function chFmtAt(ms) {
+    var d = new Date(ms);
+    if (isNaN(d.getTime())) return '';
+    var hm = pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+    var key = d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    return key === todayKey() ? hm : ((d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + hm);
+  }
+  function chSetStatus(ok, msg) {
+    state.challenge.status = { ok: !!ok, at: Date.now(), room: state.challenge.room, msg: msg || '' };
+    chSaveStatusLocal();
+    renderChallengeCard();
+  }
+  // 도장(완료·취소·수정) 때 호출 — 그 날짜 하나만 대기열에 넣고 잠깐 모아서 보낸다.
+  function chScheduleDaySync(key) {
+    if (!chActive()) return;
+    state.challenge.pending[key] = true;
+    chSavePendingLocal();
+    clearTimeout(state.challenge.timer);
+    state.challenge.timer = setTimeout(function () { chFlushPending(); }, 350);
+    renderChallengeCard();
+  }
+  // 대기 중인 날짜(또는 인자로 준 날짜 목록)를 하나씩 PUT. 실패해도 조용히 대기열에 남긴다.
+  function chFlushPending(keys) {
+    if (!chActive()) { renderChallengeCard(); return Promise.resolve(false); }
+    var c = state.challenge;
+    var list = (keys && keys.length) ? keys.slice() : Object.keys(c.pending);
+    if (!list.length) return Promise.resolve(true);
+    if (c.busy) { c.rerun = true; return Promise.resolve(false); }
+    c.busy = true;
+    c.rerun = false;
+    c.lastAttemptAt = Date.now();
+    renderChallengeCard();
+    var chain = c.profileSent ? Promise.resolve() : chPut('/profile.json', c.profile).then(function () { c.profileSent = true; });
+    list.forEach(function (k) {
+      chain = chain.then(function () {
+        return chPut('/days/' + k + '.json', chDayPayload(k)).then(function () {
+          if (c.pending[k]) { delete c.pending[k]; chSavePendingLocal(); }
+        });
+      });
+    });
+    return chain.then(function () {
+      c.busy = false;
+      chSetStatus(true);
+      if (c.rerun) { c.rerun = false; return chFlushPending(); }
+      return true;
+    }).catch(function () {
+      c.busy = false;
+      chSetStatus(false, 'offline');
+      if (c.rerun) { c.rerun = false; return chFlushPending(); }
+      return false;
+    });
+  }
+  // "지금 동기화" — 프로필 + 개인 앱에 기록된 운동 날짜 전체를 한 번에 보낸다(식단 미포함).
+  function chSyncNow(manual) {
+    if (!chActive()) {
+      if (manual) toast(state.challenge.room ? '연동이 꺼져 있어요. 먼저 연동을 켜 주세요.' : '먼저 챌린지 방 코드를 저장해 주세요.');
+      renderChallengeCard();
+      return Promise.resolve(false);
+    }
+    var c = state.challenge;
+    if (c.busy) { c.rerun = true; return Promise.resolve(false); }
+    c.busy = true;
+    c.lastAttemptAt = Date.now();
+    renderChallengeCard();
+    var days = chAllDaysPayload();
+    var chain = chPut('/profile.json', c.profile).then(function () { c.profileSent = true; });
+    if (Object.keys(days).length) {
+      chain = chain.then(function () { return chPut('/days.json', days); });
+    }
+    return chain.then(function () {
+      c.pending = {};
+      chSavePendingLocal();
+      c.busy = false;
+      chSetStatus(true);
+      if (manual) toast('챌린지 방 ' + c.room + '에 운동 세트 수를 동기화했어요.');
+      return true;
+    }).catch(function () {
+      c.pending = {};
+      Object.keys(days).forEach(function (k) { c.pending[k] = true; });
+      chSavePendingLocal();
+      c.busy = false;
+      chSetStatus(false, 'offline');
+      if (manual) toast('지금은 연결이 안 돼요. 나중에 다시 시도할게요.');
+      return false;
+    });
+  }
+  function renderChallengeCard() {
+    var card = $('#challengeCard');
+    if (!card) return;
+    var c = state.challenge;
+    var tg = $('#chToggle');
+    if (tg) {
+      tg.classList.toggle('on', !!(c.enabled && c.room));
+      tg.setAttribute('aria-pressed', c.enabled ? 'true' : 'false');
+      tg.textContent = (c.enabled && c.room) ? '연동 켜짐' : '연동 꺼짐';
+    }
+    var inp = $('#chRoomInput');
+    if (inp && document.activeElement !== inp) inp.value = c.room || '';
+    var who = $('#chWho');
+    if (who) {
+      var nick = c.profile ? c.profile.nickname : CH_DEFAULT_NICK;
+      var av = c.profile ? c.profile.avatar : CH_DEFAULT_AVATAR;
+      who.textContent = av + ' ' + nick + (c.room ? ' · 방 ' + c.room : '');
+    }
+    var st = $('#chStatus');
+    if (st) {
+      var pc = c.pending ? Object.keys(c.pending).length : 0;
+      st.className = 'ch-status';
+      if (!c.room) {
+        st.textContent = '방 코드를 입력하면 운동 세트 수만 자동 전송을 시작해요.';
+      } else if (!c.enabled) {
+        st.textContent = '연동 꺼짐 · 방 ' + c.room + ' (도장을 찍어도 전송하지 않아요)';
+      } else if (c.busy) {
+        st.textContent = '동기화 중…';
+      } else if (pc) {
+        if (c.status && c.status.ok === false) {
+          st.className = 'ch-status err';
+          st.textContent = '연결이 불안정해요 · 마지막 시도 ' + chFmtAt(c.status.at) + ' · 다시 시도할게요';
+        } else {
+          st.textContent = '동기화 대기 중… (' + pc + '일)';
+        }
+      } else if (c.status && c.status.ok) {
+        st.className = 'ch-status ok';
+        st.textContent = '● 마지막 동기화 ' + chFmtAt(c.status.at) + ' · 방 ' + c.room;
+      } else {
+        st.textContent = '아직 동기화 전이에요 · [지금 동기화]를 눌러 보세요.';
+      }
+    }
+    var sb = $('#chSyncNow');
+    if (sb) sb.disabled = !!c.busy;
   }
 
   function fetchAll(isRetry) {
@@ -1841,6 +2178,17 @@
   function startSync() {
     fetchAll().then(function () {
       flushPending();
+      // 처음 기록을 받아온 뒤: 오늘 기록과 밀린 챌린지 대기열을 동기화
+      if (state.failCount === 0 && chActive()) {
+        var k0 = state.today;
+        var pl = chDayPayload(k0);
+        if (pl.completed || pl.jumpRopeSets + pl.squatSets + pl.kickbackSets > 0) {
+          state.challenge.pending[k0] = true;
+          chSavePendingLocal();
+        }
+        if (Object.keys(state.challenge.pending).length) chFlushPending();
+        renderChallengeCard();
+      }
       var ok = openStream();
       if (!ok) { startPolling(); return; }
       setTimeout(function () { if (state.esOpen === 0) startPolling(); }, 6000);
@@ -3339,6 +3687,7 @@
     renderMeals();
     renderCalendar();
     renderSchedule();
+    renderChallengeCard();
   }
 
   function renderTodayBar() {
@@ -4339,10 +4688,45 @@
       $('#installBtn').classList.remove('show');
     });
 
+    // 오운완 챌린지 자동 연동 카드
+    var chInp = $('#chRoomInput');
+    if (chInp) {
+      chInp.addEventListener('input', function () {
+        var up = chInp.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+        if (chInp.value !== up) chInp.value = up;
+      });
+      chInp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); $('#chSaveRoom').click(); }
+      });
+    }
+    $('#chSaveRoom').addEventListener('click', function () {
+      var code = chNormalizeRoom($('#chRoomInput').value);
+      if (!chValidRoom(code)) { toast('방 코드는 영문·숫자 3~8자예요.'); $('#chRoomInput').focus(); return; }
+      state.challenge.room = code;
+      state.challenge.enabled = true;
+      chSaveRoomLocal();
+      chSetEnabledLocal();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      renderChallengeCard();
+      toast('챌린지 방 ' + code + ' 연동을 시작했어요.');
+      chSyncNow(false);
+    });
+    $('#chToggle').addEventListener('click', function () {
+      var c = state.challenge;
+      if (!c.room) { toast('먼저 방 코드를 입력해 주세요.'); $('#chRoomInput').focus(); return; }
+      c.enabled = !c.enabled;
+      chSetEnabledLocal();
+      renderChallengeCard();
+      if (c.enabled) { toast('챌린지 자동 연동을 켰어요.'); chSyncNow(false); }
+      else toast('챌린지 자동 연동을 껐어요. 개인 기록은 그대로예요.');
+    });
+    $('#chSyncNow').addEventListener('click', function () { chSyncNow(true); });
+
     // 네트워크
     window.addEventListener('online', function () {
       flushPending();
       fetchAll(true);
+      if (chActive() && state.challenge.pending && Object.keys(state.challenge.pending).length) chFlushPending();
     });
     window.addEventListener('offline', function () {
       if (state.esOpen === 0) setConn('off');
@@ -4354,6 +4738,7 @@
         var k = todayKey();
         if (k !== state.today) { handleRollover(k); return; }
         if (Object.keys(state.pending).length) flushPending();
+        if (chActive() && state.challenge.pending && Object.keys(state.challenge.pending).length) chFlushPending();
         if (push.supported) { push.permission = Notification.permission; renderPush(); }
         if (timer.running) {
           requestWakeLock();
@@ -4381,6 +4766,7 @@
     $('#todayLabel').textContent = fmtKoreanDate(state.today);
     state.pending = loadPending();
     state.mealPending = loadMealPending();
+    chLoadState();
 
     timer.totalMs = ropeTotalMs();
     timer.remainingMs = timer.totalMs;
@@ -4402,6 +4788,8 @@
     // 저장 못 한 기록(retry outbox)은 주기적으로 다시 보낸다
     setInterval(function () {
       if (Object.keys(state.pending).length || Object.keys(state.mealPending).length) flushPending();
+      var c = state.challenge;
+      if (chActive() && c.pending && Object.keys(c.pending).length && !c.busy && Date.now() - c.lastAttemptAt > 15000) chFlushPending();
     }, 8000);
 
     startSync();
@@ -4409,7 +4797,7 @@
     renderPush();
     if ('serviceWorker' in navigator) {
       var registerSW = function () {
-        navigator.serviceWorker.register('./sw.js?v=20261222a').then(function () {
+        navigator.serviceWorker.register('./sw.js?v=20261222b').then(function () {
           return navigator.serviceWorker.ready;
         }).then(function () {
           refreshPush();
