@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오운완 챌린지" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261222a" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261222a" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261222a" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261222a" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261222b" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261222b" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261222b" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261222b" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -419,6 +419,58 @@
     @keyframes cheerPop { 0% { transform: scale(1); } 45% { transform: scale(1.14); } 100% { transform: scale(1); } }
     .cheer-chip { color: var(--muted); }
 
+    /* ---------- 월간 챌린지 그래프 ---------- */
+    .mc-card { padding: 12px 12px 10px; }
+    .mc-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .mc-head h3 { margin: 0; font-size: 14.5px; font-weight: 900; letter-spacing: -0.3px; white-space: nowrap; }
+    .mc-nav { display: flex; align-items: center; gap: 2px; flex: 0 0 auto; }
+    .mc-nav b { font-size: 12px; font-weight: 900; min-width: 74px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .mc-nav-btn {
+      width: 30px; height: 30px; border-radius: 10px; border: 1.5px solid var(--line);
+      background: var(--card2); color: var(--ink); font-size: 15px; font-weight: 900; line-height: 1;
+      display: grid; place-items: center; padding: 0;
+    }
+    .mc-nav-btn:active:not(:disabled) { transform: scale(0.94); }
+    .mc-nav-btn:disabled { opacity: 0.32; }
+    .mc-svg { display: block; width: 100%; height: auto; margin-top: 6px; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+    .mc-band-today { fill: var(--brand); opacity: 0.10; }
+    .mc-band-sel { fill: var(--violet); opacity: 0.13; }
+    .mc-grid-v { stroke: var(--line); stroke-width: 0.7; stroke-dasharray: 1 3; }
+    .mc-grid-h { stroke: var(--line); stroke-width: 1; stroke-dasharray: 3 3; }
+    .mc-tick { stroke: var(--line); stroke-width: 1; }
+    .mc-axis-t { font-size: 9.5px; font-weight: 700; fill: var(--muted); font-variant-numeric: tabular-nums; }
+    .mc-today-line { stroke: var(--brand); stroke-width: 1; stroke-dasharray: 3 2; opacity: 0.6; }
+    .mc-today-tag { font-size: 8px; font-weight: 900; fill: var(--brand-deep); }
+    .mc-series { fill: none; stroke-linecap: round; stroke-linejoin: round; transition: opacity 0.18s; }
+    .mc-series.dim { opacity: 0.12; }
+    .mc-series.focus { stroke-width: 2.8; }
+    .mc-dot { transition: opacity 0.18s; }
+    .mc-dot.dim { opacity: 0.12; }
+    .mc-tip {
+      display: block; margin-top: 4px; min-height: 30px; padding: 6px 9px; border-radius: 12px;
+      background: var(--card2); border: 1px solid var(--line); color: var(--muted);
+      font-size: 11px; font-weight: 700; line-height: 1.75;
+    }
+    .mc-tip b { color: var(--ink); font-weight: 900; }
+    .mc-tip-m { display: inline-block; white-space: nowrap; }
+    .mc-tip-m i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 3px; vertical-align: middle; position: relative; top: -1px; }
+    .mc-tip-m b { font-variant-numeric: tabular-nums; }
+    .mc-tip-m.me b { color: var(--brand-deep); }
+    .mc-tip-dot { color: var(--line); font-weight: 900; }
+    .mc-legend { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    .mc-chip {
+      display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-height: 32px; padding: 4px 8px;
+      border: 1.5px solid var(--line); border-radius: 999px; background: var(--card2); color: var(--ink);
+      font-size: 11.5px; font-weight: 800; line-height: 1; min-width: 0; white-space: nowrap;
+    }
+    .mc-chip i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: 0 0 auto; }
+    .mc-chip-av { font-size: 13px; line-height: 1; }
+    .mc-chip-me { font-style: normal; font-size: 9.5px; font-weight: 800; background: var(--brand); color: #fff; padding: 2px 5px; border-radius: 999px; }
+    .mc-chip.dim { opacity: 0.45; }
+    .mc-chip.on { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(255, 106, 43, 0.2); opacity: 1; }
+    .mc-chip:active { transform: scale(0.96); }
+    .mc-hint { margin: 7px 2px 0; font-size: 10.5px; color: var(--muted); font-weight: 600; line-height: 1.45; }
+
     /* ---------- 랭킹 ---------- */
     .rank-hero {
       margin-top: 0; border: 0; color: #fff; padding: 16px 16px 14px;
@@ -531,7 +583,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261222a" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261222b" alt="" />
       <div>
         <h1 id="appTitle">오운완 챌린지</h1>
         <p id="todayLabel">오늘</p>
@@ -742,6 +794,22 @@
 
         <div class="remote-warn" id="remoteWarn" hidden></div>
 
+        <!-- 월간 챌린지 그래프 -->
+        <div class="card mc-card" id="mcCard">
+          <div class="mc-head">
+            <h3>📈 월간 챌린지 그래프</h3>
+            <div class="mc-nav">
+              <button class="mc-nav-btn" id="mcPrev" type="button" aria-label="이전 달">&lt;</button>
+              <b id="mcLabel">2026년 12월</b>
+              <button class="mc-nav-btn" id="mcNext" type="button" aria-label="다음 달">&gt;</button>
+            </div>
+          </div>
+          <svg class="mc-svg" id="mcSvg" viewBox="0 0 336 194" role="img" aria-label="월간 챌린지 그래프"></svg>
+          <div class="mc-tip" id="mcTip" aria-live="polite"></div>
+          <div class="mc-legend" id="mcLegend"></div>
+          <p class="mc-hint">날짜 탭 → 그날 세트 수 · 범례 탭 → 한 명만 강조</p>
+        </div>
+
         <div class="sec-head">
           <h3>오늘의 도장 현황</h3>
           <span id="challengeDate"></span>
@@ -818,7 +886,7 @@
         <button class="btn-danger" id="resetBtn" type="button">내 데이터 초기화</button>
       </div>
 
-      <p class="footnote center" id="appInfo">오운완 챌린지 · v20261222a</p>
+      <p class="footnote center" id="appInfo">오운완 챌린지 · v20261222b</p>
     </section>
   </main>
 
@@ -863,7 +931,7 @@
      새 무료 Firebase RTDB 주소를 넣으면 같은 어댑터로 실시간 동기화 모드가 됩니다.
      ===================================================================== */
   var APP_NAME = '오운완 챌린지';
-  var APP_VERSION = '20261222a';
+  var APP_VERSION = '20261222b';
   var FIREBASE_RTDB_URL = '';
   // Web Push 공개키(VAPID applicationServerKey, base64url) — 새 Firebase 프로젝트의 웹 푸시 인증서에서 발급.
   // FIREBASE_RTDB_URL 과 둘 다 채워야 [운동 알림 받기]가 활성화됩니다.
@@ -910,6 +978,9 @@
     today: '',
     tab: 'today',
     exTab: 'rope',
+    chartMonth: '',
+    chartDay: 0,
+    chartFocus: '',
     profile: { id: '', nickname: '도전자', avatar: '🐯' },
     roomCode: '',
     days: {},
@@ -1199,7 +1270,7 @@
   }
   function sampleDaysMap(idx) {
     var out = {};
-    for (var i = -34; i <= 0; i++) {
+    for (var i = -70; i <= 0; i++) {
       var k = addDays(state.today, i);
       var rec = sampleRecordFor(idx, k);
       if (rec) out[k] = rec;
@@ -2572,6 +2643,223 @@
     $('#memberList').innerHTML = html;
 
     $('#sampleNote').hidden = isRemote();
+    renderMonthlyChart();
+  }
+
+  /* ================= 렌더: 월간 챌린지 그래프 ================= */
+  var MC_W = 336, MC_LEFT = 27, MC_RIGHT = 326, MC_TOP = 16, MC_BOTTOM = 170;
+  var MC_ME_COLOR = '#ff6a2b';
+  var MC_PALETTE = ['#6a5cff', '#0ea5e9', '#16a34a', '#d946ef', '#ca8a04', '#14b8a6', '#ef4444', '#7c3aed'];
+
+  function mcMonthInfo(ym) {
+    var y = parseInt(ym.slice(0, 4), 10);
+    var m = parseInt(ym.slice(5, 7), 10);
+    var n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    return { year: y, month: m, days: n };
+  }
+
+  function mcShiftYm(ym, delta) {
+    var y = parseInt(ym.slice(0, 4), 10);
+    var m = parseInt(ym.slice(5, 7), 10) - 1 + delta;
+    y += Math.floor(m / 12);
+    m = ((m % 12) + 12) % 12;
+    return y + '-' + pad2(m + 1);
+  }
+
+  function mcDayKey(ym, day) { return ym + '-' + pad2(day); }
+
+  function mcSetsOn(member, key) {
+    var raw = (member && member.days) ? member.days[key] : null;
+    if (!raw) return 0;
+    var r = normalizeRecord(raw, key);
+    return r.jumpRopeSets + r.squatSets + r.kickbackSets;
+  }
+
+  // 범례·선 순서: 나 먼저, 그다음 닉네임 순. 내 색은 브랜드 오렌지 고정, 다른 멤버는 서로 다른 색.
+  function mcMembers() {
+    var members = getMembers();
+    var meId = state.profile.id;
+    var ids = Object.keys(members);
+    var others = ids.filter(function (id) { return id !== meId; });
+    others.sort(function (a, b) {
+      return String(members[a].nickname).localeCompare(String(members[b].nickname));
+    });
+    var hasMe = !!members[meId];
+    var ordered = (hasMe ? [meId] : []).concat(others);
+    return ordered.map(function (id, idx) {
+      var m = members[id];
+      var isMe = id === meId;
+      return {
+        id: id, nickname: m.nickname, avatar: m.avatar, isMe: isMe, isSample: !!m.isSample,
+        days: m.days || {},
+        color: isMe ? MC_ME_COLOR : MC_PALETTE[(idx - (hasMe ? 1 : 0)) % MC_PALETTE.length]
+      };
+    });
+  }
+
+  function mcBuildSvg(list, ym, todayYm, todayDay) {
+    var info = mcMonthInfo(ym);
+    var n = info.days;
+    var step = (MC_RIGHT - MC_LEFT) / (n - 1);
+    var plotH = MC_BOTTOM - MC_TOP;
+    var isCur = ym === todayYm;
+    var lastDay = isCur ? Math.min(todayDay, n) : n;
+    var focus = state.chartFocus;
+    var sel = state.chartDay;
+    function xOf(d) { return MC_LEFT + (d - 1) * step; }
+    function yOf(v) { return MC_BOTTOM - (v / TOTAL_SETS) * plotH; }
+    function f1(v) { return (Math.round(v * 10) / 10).toFixed(1); }
+    var s = '';
+    var d, v;
+
+    // 선택한 날 강조띠 · 오늘 강조띠 (맨 아래)
+    if (sel >= 1 && sel <= n) {
+      var sw = Math.max(step * 0.96, 6);
+      s += '<rect class="mc-band-sel" x="' + f1(xOf(sel) - sw / 2) + '" y="' + (MC_TOP - 4) + '" width="' + f1(sw) + '" height="' + (plotH + 8) + '" rx="3"/>';
+    }
+    if (isCur) {
+      var bw = Math.max(step * 0.96, 6);
+      s += '<rect class="mc-band-today" x="' + f1(xOf(todayDay) - bw / 2) + '" y="' + (MC_TOP - 4) + '" width="' + f1(bw) + '" height="' + (plotH + 8) + '" rx="3"/>';
+    }
+
+    // 세로 칸 격자 — 1일~말일 전체
+    for (d = 1; d <= n; d++) {
+      s += '<line class="mc-grid-v" x1="' + f1(xOf(d)) + '" y1="' + MC_TOP + '" x2="' + f1(xOf(d)) + '" y2="' + MC_BOTTOM + '"/>';
+    }
+    // 가로 격자 + Y축 눈금 (0, 2, 4, 6, 8세트)
+    for (v = 0; v <= TOTAL_SETS; v += 2) {
+      var gy = yOf(v);
+      s += '<line class="mc-grid-h" x1="' + MC_LEFT + '" y1="' + f1(gy) + '" x2="' + MC_RIGHT + '" y2="' + f1(gy) + '"/>';
+      s += '<text class="mc-axis-t" x="' + (MC_LEFT - 5) + '" y="' + f1(gy + 3.2) + '" text-anchor="end">' + v + '</text>';
+    }
+    s += '<text class="mc-axis-t" x="0" y="' + (MC_TOP - 5) + '" text-anchor="start">세트</text>';
+    // X축 눈금 (1, 5, 10, 15, 20, 25, 말일)
+    var ticks = [1, 5, 10, 15, 20, 25, n];
+    ticks.forEach(function (t, i) {
+      if (i > 0 && t === ticks[i - 1]) return;
+      s += '<line class="mc-tick" x1="' + f1(xOf(t)) + '" y1="' + MC_BOTTOM + '" x2="' + f1(xOf(t)) + '" y2="' + (MC_BOTTOM + 3.5) + '"/>';
+      s += '<text class="mc-axis-t" x="' + f1(xOf(t)) + '" y="' + (MC_BOTTOM + 14) + '" text-anchor="middle">' + t + '</text>';
+    });
+    // 오늘 점선 + '오늘' 꼬리표
+    if (isCur) {
+      var tx = xOf(todayDay);
+      s += '<line class="mc-today-line" x1="' + f1(tx) + '" y1="' + (MC_TOP - 3) + '" x2="' + f1(tx) + '" y2="' + MC_BOTTOM + '"/>';
+      var tagX = Math.max(MC_LEFT + 9, Math.min(MC_RIGHT - 9, tx));
+      s += '<text class="mc-today-tag" x="' + f1(tagX) + '" y="' + (MC_TOP - 6) + '" text-anchor="middle">오늘</text>';
+    }
+
+    // 멤버별 꺾은선 — 다른 멤버 먼저, 내 선은 맨 위(z-order)
+    var ordered = list.slice().sort(function (a, b) { return (a.isMe ? 1 : 0) - (b.isMe ? 1 : 0); });
+    ordered.forEach(function (m) {
+      var dim = !!(focus && focus !== m.id);
+      var pts = [];
+      for (var dd = 1; dd <= lastDay; dd++) {
+        pts.push([xOf(dd), yOf(mcSetsOn(m, mcDayKey(ym, dd)))]);
+      }
+      if (!pts.length) return;
+      var path = pts.map(function (p, i) { return (i ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1]); }).join(' ');
+      s += '<path class="mc-series' + (dim ? ' dim' : '') + (m.isMe ? ' me' : '') + (focus === m.id ? ' focus' : '') +
+        '" d="' + path + '" stroke="' + m.color + '" stroke-width="' + (m.isMe ? 2.8 : 1.8) + '"/>';
+      pts.forEach(function (p) {
+        if (m.isMe) {
+          s += '<circle class="mc-dot mc-dot-me' + (dim ? ' dim' : '') + '" cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="2.9" fill="' + m.color + '" stroke="#ffffff" stroke-width="1.2"/>';
+        } else {
+          s += '<circle class="mc-dot' + (dim ? ' dim' : '') + '" cx="' + f1(p[0]) + '" cy="' + f1(p[1]) + '" r="1.8" fill="' + m.color + '"/>';
+        }
+      });
+    });
+    return s;
+  }
+
+  function mcBuildTip(list, ym, day) {
+    var info = mcMonthInfo(ym);
+    if (!day || day < 1 || day > info.days) {
+      return '<span>날짜를 탭하면 그날 멤버별 세트 수가 보여요</span>';
+    }
+    var key = mcDayKey(ym, day);
+    var sep = ' <span class="mc-tip-dot">·</span> ';
+    var html = '<b>' + info.month + '월 ' + day + '일</b>';
+    if (key > state.today) {
+      return html + sep + '<span>아직 오지 않은 날이에요</span>';
+    }
+    list.forEach(function (m) {
+      html += sep + '<span class="mc-tip-m' + (m.isMe ? ' me' : '') + '"><i style="background:' + m.color + '"></i>' +
+        (m.isMe ? '나' : esc(m.nickname)) + ' <b>' + mcSetsOn(m, key) + '</b>/' + TOTAL_SETS + '</span>';
+    });
+    return html;
+  }
+
+  function renderMonthlyChart() {
+    var card = $('#mcCard');
+    if (!card) return;
+    var todayYm = state.today.slice(0, 7);
+    var todayDay = parseInt(state.today.slice(8, 10), 10) || 1;
+    if (!/^\d{4}-\d{2}$/.test(state.chartMonth || '')) state.chartMonth = todayYm;
+    if (state.chartMonth > todayYm) state.chartMonth = todayYm;
+    var info = mcMonthInfo(state.chartMonth);
+    if (state.chartDay > info.days) state.chartDay = 0;
+    var list = mcMembers();
+    var svg = $('#mcSvg');
+    if (svg) {
+      svg.innerHTML = mcBuildSvg(list, state.chartMonth, todayYm, todayDay);
+      svg.setAttribute('aria-label', info.year + '년 ' + info.month + '월 멤버별 일별 운동 세트 그래프 — ' +
+        list.map(function (m) { return m.isMe ? ('나(' + m.nickname + ')') : m.nickname; }).join(', '));
+    }
+    var lbl = $('#mcLabel');
+    if (lbl) lbl.textContent = info.year + '년 ' + info.month + '월';
+    var nextBtn = $('#mcNext');
+    if (nextBtn) nextBtn.disabled = state.chartMonth >= todayYm;
+    var tip = $('#mcTip');
+    if (tip) tip.innerHTML = mcBuildTip(list, state.chartMonth, state.chartDay);
+    var lg = '';
+    list.forEach(function (m) {
+      var on = state.chartFocus === m.id;
+      var cls = 'mc-chip' + (on ? ' on' : '') + (state.chartFocus && !on ? ' dim' : '');
+      lg += '<button type="button" class="' + cls + '" data-mc-member="' + esc(m.id) + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<i style="background:' + m.color + '"></i><span class="mc-chip-av">' + esc(m.avatar || '🙂') + '</span>' +
+        esc(m.nickname) + (m.isMe ? '<em class="mc-chip-me">나</em>' : '') + '</button>';
+    });
+    var legend = $('#mcLegend');
+    if (legend) legend.innerHTML = lg;
+  }
+
+  function mcShiftMonth(delta) {
+    var todayYm = state.today.slice(0, 7);
+    var next = mcShiftYm(state.chartMonth || todayYm, delta);
+    if (next > todayYm) return;
+    state.chartMonth = next;
+    state.chartDay = (next === todayYm) ? (parseInt(state.today.slice(8, 10), 10) || 0) : 0;
+    renderMonthlyChart();
+  }
+
+  function onMonthlyChartClick(e) {
+    var t = e.target;
+    var chip = t.closest ? t.closest('[data-mc-member]') : null;
+    if (chip) {
+      var id = chip.getAttribute('data-mc-member');
+      state.chartFocus = (state.chartFocus === id) ? '' : id;
+      renderMonthlyChart();
+      return;
+    }
+    var btn = t.closest ? t.closest('#mcPrev, #mcNext') : null;
+    if (btn) {
+      if (btn.id === 'mcPrev') mcShiftMonth(-1);
+      else if (!btn.disabled) mcShiftMonth(1);
+      return;
+    }
+    var svg = $('#mcSvg');
+    if (!svg || !(t === svg || (t.closest && t.closest('#mcSvg')))) return;
+    var rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    var info = mcMonthInfo(state.chartMonth);
+    var step = (MC_RIGHT - MC_LEFT) / (info.days - 1);
+    var x = (e.clientX - rect.left) / rect.width * MC_W;
+    var day = Math.round((x - MC_LEFT) / step) + 1;
+    if (day < 1) day = 1;
+    if (day > info.days) day = info.days;
+    if (day === state.chartDay) return;
+    state.chartDay = day;
+    renderMonthlyChart();
   }
 
   function bumpCheer(targetId, type) {
@@ -2755,6 +3043,9 @@
     saveRoomLocal();
     state.room = { members: {}, cheers: {} };
     state.roomError = '';
+    state.chartFocus = '';
+    state.chartMonth = state.today.slice(0, 7);
+    state.chartDay = parseInt(state.today.slice(8, 10), 10) || 0;
     if (isRemote()) {
       if (opts.created) writeRemoteMeta(code);
       state.roomLoading = false;
@@ -3208,11 +3499,15 @@
         state.room = { members: {}, cheers: {} };
         state.roomError = '';
         state.roomLoading = false;
+        state.chartFocus = '';
+        state.chartMonth = state.today.slice(0, 7);
+        state.chartDay = parseInt(state.today.slice(8, 10), 10) || 0;
         renderAll();
         toast('방에서 나왔어요.');
       });
     });
     $('#memberList').addEventListener('click', onCheerClick);
+    $('#mcCard').addEventListener('click', onMonthlyChartClick);
 
     // ----- 설정 -----
     $('#profileSaveBtn').addEventListener('click', saveNickname);
@@ -3297,6 +3592,8 @@
   function handleRollover(newKey) {
     state.today = newKey;
     state.localChangedAt = {};
+    state.chartMonth = newKey.slice(0, 7);
+    state.chartDay = parseInt(newKey.slice(8, 10), 10) || 0;
     $('#todayLabel').textContent = fmtKoreanDate(newKey);
     pauseTimer();
     timer.totalMs = ropeTotalMs();
@@ -3321,6 +3618,8 @@
   /* ================= 시작 ================= */
   function init() {
     state.today = todayKey();
+    state.chartMonth = state.today.slice(0, 7);
+    state.chartDay = parseInt(state.today.slice(8, 10), 10) || 0;
     state.profile = loadProfile();
     state.days = loadDaysLocal();
     state.pending = loadPendingLocal();
