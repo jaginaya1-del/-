@@ -16,43 +16,34 @@
 | 📊 랭킹 | 이번 주(월~일) 총 세트 수 → 완료일수 순위표, 내 순위 강조 |
 | ⚙️ 설정 | 닉네임·아바타 이모지(🐯🐰🐱🐶🐻🦊… 14종), 하루 목표 안내, 🔔 운동 알림 받기(Web Push), 홈 화면 추가(PWA), 데이터 초기화 |
 
-## 지금 상태 — 로컬 체험 모드
+## 지금 상태 — 실시간 동기화 모드
 
-`index.html` 상단의 두 상수가 비어 있으면 **로컬 체험 모드**로 동작합니다.
+`index.html` 상단의 두 상수가 채워져 **실시간 동기화 모드**로 동작합니다.
 
 ```js
-var FIREBASE_RTDB_URL = '';   // 새 무료 Firebase Realtime Database 주소
-var VAPID_PUBLIC_KEY = '';    // Web Push 공개키(VAPID applicationServerKey)
+var FIREBASE_RTDB_URL = 'https://owunwan-challenge-default-rtdb.asia-southeast1.firebasedatabase.app';
+var VAPID_PUBLIC_KEY = 'BNmrgSfK5JK7Ttqbc5cNIHMjVo_hchiRRZzVFcDTo0_MwybFtnHd1j29wBuvC8SNw6EjlamwWfFaENg5miu2VDY'; // 공개키 — 개인키는 저장소에 없음
 ```
 
-- 내 기록·프로필·방 코드는 이 기기 `localStorage`(`oc.*`)에 저장됩니다.
-- 방에 들어가면 체험용 샘플 멤버 3명(민지 🐰 · 현우 🐻 · 서아 🦊)이 가상 기록으로 함께 보여서
-  도장 현황·랭킹·응원 버튼을 바로 써 볼 수 있습니다. 상단에는 `로컬 체험 모드 · 실시간 동기화 준비 전` 배지가 표시됩니다.
-- 이 상태에서 [운동 알림 받기]를 누르면 에러 없이 `곧 실시간 알림 서버 연결 후 활성화돼요 (지금은 로컬 체험 모드)` 안내만 뜹니다.
+- 새 무료 Firebase Realtime Database(`owunwan-challenge-default-rtdb`, asia-southeast1)를 씁니다.
+  - ⚠️ 기존 `heung-office-default-rtdb` 는 무료 다운로드 한도 초과 상태라 **재사용하지 않습니다.**
+  - 규칙은 테스트 모드(공개 읽기/쓰기, 2027-01-21까지)입니다.
+- 방을 만들면 `/rooms/{roomCode}` 에 저장되고, 멤버·기록·응원이 RTDB REST 로 실시간 동기화됩니다.
+  - 로컬 체험 모드의 샘플 멤버 3명(민지·현우·서아)은 나오지 않고, 상단 배지가 `실시간 동기화 모드 · 방을 만들어 보세요` / `● 실시간 동기화 중 · 방 {코드}` 로 표시됩니다.
+  - 내 기록은 `oc.days.v1` 에도 함께 남고, 저장에 실패하면 `oc.pending.v1` 대기열에 남아 다음 새로고침/저장 때 다시 보냅니다.
+- [운동 알림 받기]는 `VAPID_PUBLIC_KEY` 가 채워져 활성화됩니다. 실제 발송에는 GitHub Actions Secrets(`CHALLENGE_FIREBASE_URL`, `CHALLENGE_VAPID_PRIVATE_KEY`, `CHALLENGE_VAPID_PUBLIC_KEY`, `CHALLENGE_VAPID_SUBJECT`) 등록과 워크플로 실행이 필요합니다.
+- 개인 운동 앱 `../workout/` 의 **🔥 오운완 챌린지 자동 연동** 카드에서 같은 방 코드를 입력하면,
+  운동 세트 도장(완료·취소·수정) 때마다 이 방의 같은 `memberId` 아래로 **운동 세트 수만** `PUT` 됩니다(식단은 보내지 않음).
 
-## 실시간 동기화 모드 연결 순서 (다음 단계)
+### 설정 메모 (이미 반영됨 · 남은 작업)
 
-1. **새 무료 Firebase 프로젝트** 생성 → Realtime Database 만들기 (지역: asia-southeast1 등, 규칙은 테스트용으로 시작)
-   → 주소(예: `https://내프로젝트-default-rtdb.asia-southeast1.firebasedatabase.app`)를 `FIREBASE_RTDB_URL` 에 넣습니다.
-   - ⚠️ 기존 `heung-office-default-rtdb` 는 무료 다운로드 한도 초과(31.64GB) 상태라 **절대 재사용하지 않습니다.**
-2. **웹 푸시 인증서(VAPID 키 쌍) 발급** — Firebase 콘솔 → 프로젝트 설정 → 클라우드 메시징 → 웹 푸시 인증서, 또는
-   `npx web-push generate-vapid-keys` / 아래 파이썬으로 발급:
-   ```bash
-   python3 - <<'EOF'
-   import base64
-   from cryptography.hazmat.primitives.asymmetric import ec
-   from cryptography.hazmat.primitives import serialization
-   k = ec.generate_private_key(ec.SECP256R1())
-   b64u = lambda b: base64.urlsafe_b64encode(b).rstrip(b'=').decode()
-   print('private(base64url):', b64u(k.private_numbers().private_value.to_bytes(32, 'big')))
-   print('public (base64url):', b64u(k.public_key().public_bytes(serialization.Encoding.X962, serialization.PublicFormat.UncompressedPoint)))
-   EOF
-   ```
-   공개키는 `index.html` 의 `VAPID_PUBLIC_KEY` 에 넣습니다.
+1. ~~새 무료 Firebase 프로젝트 생성 → Realtime Database 만들기~~ 완료 (`owunwan-challenge-default-rtdb`, asia-southeast1).
+2. ~~웹 푸시 VAPID 키 쌍 발급 → 공개키를 `VAPID_PUBLIC_KEY` 에 반영~~ 완료 (개인키는 저장소·Git에 두지 않음).
 3. **GitHub Secrets 등록** (저장소 Settings → Secrets and variables → Actions):
    `CHALLENGE_FIREBASE_URL`, `CHALLENGE_VAPID_PRIVATE_KEY`, `CHALLENGE_VAPID_PUBLIC_KEY`, `CHALLENGE_VAPID_SUBJECT`(`mailto:...`)
-4. 커밋·배포 후 **Actions 탭 → `오운완 챌린지 운동 알림 (Web Push)` → Run workflow** 로 수동 실행해 확인합니다.
+4. **Actions 탭 → `오운완 챌린지 운동 알림 (Web Push)` → Run workflow** 로 수동 실행해 확인합니다.
    Secrets 가 비어 있는 동안에는 안내 로그만 남기고 `exit 0` 으로 끝나 빨간불이 되지 않습니다.
+   (워크플로 파일 푸시는 GitHub App 권한 제한으로 막혀 `scripts/workout-challenge-push.yml` 원본을 보관 중)
 
 ### 동기화 데이터 모양 (RTDB REST)
 
@@ -65,7 +56,7 @@ var VAPID_PUBLIC_KEY = '';    // Web Push 공개키(VAPID applicationServerKey)
 ```
 
 - 호출은 **초기 로드 · 기록 저장 시 · 수동 새로고침 버튼 · 탭 전환(챌린지/랭킹) · 온라인 복귀** 때만 일어납니다(주기 폴링 없음 — 무료 한도 보호).
-- 저장 실패는 `oc.pending.v1` 대기열에 남아 다음 새로고침/저장 때 다시 보냅니다.
+- 개인 운동 앱 `../workout/` 은 이 중 `members/{memberId}/profile` 과 `members/{memberId}/days/{YYYY-MM-DD}` 만 `PUT` 합니다(식단 `meals` 미포함).
 
 ### 운동 알림 시간표 (KST) — GitHub Actions `workout-challenge-push.yml`
 
