@@ -1,11 +1,11 @@
 // 오운완 챌린지 — 앱 껍데기 캐시 + Web Push 알림 서비스 워커
 // 데이터(Firebase 등 외부 요청)는 항상 네트워크로 보내고, 인터넷이 끊겼을 때만 마지막 화면을 보여 줍니다.
-const VERSION = '20261222a';
+const VERSION = '20261222b';
 const CACHE = 'workout-challenge-' + VERSION;
 const DEFAULT_NOTIFY_TITLE = '오운완 챌린지';
 const DEFAULT_NOTIFY_BODY = '오늘의 8세트, 지금 시작해요! 💪';
-const NOTIFY_ICON = './icon-192.png?v=20261222a';
-const NOTIFY_BADGE = './favicon-32.png?v=20261222a';
+const NOTIFY_ICON = './icon-192.png?v=20261222b';
+const NOTIFY_BADGE = './favicon-32.png?v=20261222b';
 const SHELL = [
   './',
   './index.html',
