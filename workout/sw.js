@@ -1,11 +1,11 @@
 // 오늘의 운동(줄넘기·스쿼트·킥백) — 앱 껍데기만 살짝 캐시하는 서비스 워커
 // 데이터(Firebase)는 항상 네트워크에서 받고, 인터넷이 끊겼을 때만 마지막 화면을 보여 줍니다.
-const VERSION = '20261222b';
+const VERSION = '20261225a';
 const CACHE = 'workout-' + VERSION;
 const DEFAULT_NOTIFY_TITLE = '오늘의 운동';
 const DEFAULT_NOTIFY_BODY = '줄넘기·스쿼트·킥백 할 시간이에요! 지금 바로 시작해요 💪';
-const NOTIFY_ICON = './icon-192.png?v=20261222b';
-const NOTIFY_BADGE = './favicon-32.png?v=20261222b';
+const NOTIFY_ICON = './icon-192.png?v=20261225a';
+const NOTIFY_BADGE = './favicon-32.png?v=20261225a';
 const SHELL = [
   './',
   './index.html',
