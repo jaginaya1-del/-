@@ -10,10 +10,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="오늘의 운동" />
-  <link rel="manifest" href="./manifest.webmanifest?v=20261225a" />
-  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261225a" />
-  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261225a" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261225a" />
+  <link rel="manifest" href="./manifest.webmanifest?v=20261225b" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png?v=20261225b" />
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261225b" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261225b" />
   <style>
     :root {
       --bg: #fff6ef;
@@ -855,7 +855,7 @@
   <!-- 상단 -->
   <header class="topbar">
     <div class="brand">
-      <img class="brand-logo" src="./icon-192.png?v=20261225a" alt="" />
+      <img class="brand-logo" src="./icon-192.png?v=20261225b" alt="" />
       <div>
         <h1>오늘의 운동</h1>
         <p id="todayLabel">오늘</p>
@@ -1056,10 +1056,8 @@
         </div>
         <div id="kbAutoControls" hidden>
           <div class="tempo-seg" id="kbTempoSeg" aria-label="킥백 자동 간격">
-            <button type="button" data-tempo="0.5">0.5초</button>
-            <button type="button" data-tempo="1" class="on">1초</button>
             <button type="button" data-tempo="1.5">1.5초</button>
-            <button type="button" data-tempo="2">2초</button>
+            <button type="button" data-tempo="2" class="on">2초</button>
           </div>
           <button class="btn-main" id="kbAutoToggle" type="button">▶ 자동 시작</button>
         </div>
@@ -1251,8 +1249,6 @@
     <div class="sheet-row">
       <div class="sheet-lbl">🍑 스탠딩 킥백 자동 템포 간격</div>
       <div class="quick violet" id="kbTempoQuick">
-        <button type="button" data-tempo="0.5">0.5초</button>
-        <button type="button" data-tempo="1">1초</button>
         <button type="button" data-tempo="1.5">1.5초</button>
         <button type="button" data-tempo="2">2초</button>
       </div>
@@ -1360,7 +1356,7 @@
   var LS_KB_TEMPO = 'workout.kickbackTempo.v1'; // 스탠딩 킥백 전용 자동 템포(스쿼트 workout.settings.v1 과 분리)
   var LS_ROPE_COUNT = 'workout.ropeCount.v1'; // 줄넘기 100개씩 모드(모드·목표·오늘 센 개수)
   var LS_PENDING = 'workout.pending.v1';
-  var KB_TEMPO_DEFAULT = 1; // 0.5 · 1 · 1.5 · 2초
+  var KB_TEMPO_DEFAULT = 2; // 1.5 · 2초 (0.5·1초는 너무 빨라 제거)
   var ROPE_COUNT_STEP = 100; // 100개씩 묶음
   var ROPE_GOALS = [300, 500, 1000];
   var ROPE_GOAL_DEFAULT = 1000;
@@ -1552,8 +1548,13 @@
   }
   function loadKbTempo() {
     try {
-      var v = Number(localStorage.getItem(LS_KB_TEMPO));
-      if (v === 0.5 || v === 1 || v === 1.5 || v === 2) return v;
+      var raw = localStorage.getItem(LS_KB_TEMPO);
+      if (raw !== null) {
+        var v = Number(raw);
+        if (v === 1.5 || v === 2) return v;
+        // 예전 0.5·1초 값은 제거된 선택지라 기본값으로 안전하게 초기화
+        try { localStorage.removeItem(LS_KB_TEMPO); } catch (e) {}
+      }
     } catch (e) {}
     return KB_TEMPO_DEFAULT;
   }
@@ -4179,7 +4180,7 @@
   }
   function setKbTempo(v) {
     v = Number(v);
-    if (v !== 0.5 && v !== 1 && v !== 1.5 && v !== 2) v = KB_TEMPO_DEFAULT;
+    if (v !== 1.5 && v !== 2) v = KB_TEMPO_DEFAULT;
     if (v === state.kbTempoSec) return;
     state.kbTempoSec = v;
     saveKbTempo(v);
@@ -4799,7 +4800,7 @@
     renderPush();
     if ('serviceWorker' in navigator) {
       var registerSW = function () {
-        navigator.serviceWorker.register('./sw.js?v=20261225a').then(function () {
+        navigator.serviceWorker.register('./sw.js?v=20261225b').then(function () {
           return navigator.serviceWorker.ready;
         }).then(function () {
           refreshPush();
