@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="흥장군 썸네일">
-<link rel="manifest" href="./manifest.webmanifest?v=20261227a">
-<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261227a">
-<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261227a">
-<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=20261227a">
-<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261227a">
+<link rel="manifest" href="./manifest.webmanifest?v=20261227b">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png?v=20261227b">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=20261227b">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=20261227b">
+<link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png?v=20261227b">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -99,6 +99,7 @@ input[type=file]{width:100%;font-size:13px}
 <div class="divider"></div>
 <h3>사진 보정</h3>
 <div class="group"><label for="exposure">노출</label><div class="range"><input id="exposure" type="range" min="-100" max="100" step="1" value="0"><output id="exposureOut">0</output></div><small class="accent">왼쪽은 어둡게, 오른쪽은 밝게</small></div>
+<div class="group"><label for="contrast">대비 (콘트라스트)</label><div class="range"><input id="contrast" type="range" min="-100" max="100" step="1" value="0"><output id="contrastOut">0</output></div><small class="accent">왼쪽은 부드럽게, 오른쪽은 또렷하게</small></div>
 <div class="group"><label for="wb">화이트밸런스</label><div class="range"><input id="wb" type="range" min="-100" max="100" step="1" value="0"><output id="wbOut">0</output></div><small class="accent">왼쪽은 차갑게(파란 기운), 오른쪽은 따뜻하게(노란 기운)</small></div>
 <div class="group"><label for="sharpness">선명도</label><div class="range"><input id="sharpness" type="range" min="0" max="100" step="1" value="0"><output id="sharpnessOut">0</output></div></div>
 <div class="group"><button type="button" class="btn secondary" id="corrReset" style="width:100%">보정 초기화</button></div>
@@ -148,7 +149,7 @@ function fitStage(){
 function cover(){if(!img)return;const scale=Math.max(c.width/img.width,c.height/img.height)*zoom;return {w:img.width*scale,h:img.height*scale,x:(c.width-img.width*scale)/2+ox,y:(c.height-img.height*scale)/2+oy}}
 function addBox(key,x,y,width,height){textBoxes[key]={x,y,width,height}}
 
-/* ── 사진 보정(노출·화이트밸런스·선명도) ─────────────────────────────
+/* ── 사진 보정(노출·대비·화이트밸런스·선명도) ─────────────────────────────
    사진 레이어에만 적용한다. iOS Safari 등에서 ctx.filter 가 불안정하므로
    캔버스 픽셀(ImageData)을 직접 처리하고, 파라미터 키로 결과를 캐시해
    슬라이더를 끌 때 빠르게 반영한다. 미리보기·저장 모두 같은 결과를 쓴다. */
@@ -156,17 +157,20 @@ const photoCanvas=document.createElement('canvas');photoCanvas.width=CANVAS_W;ph
 const pctx=photoCanvas.getContext('2d',{willReadFrequently:true});
 let baseCache={key:'',data:null},toneCache={key:'',data:null},toneOut=null,outImg=null,photoKeyCache='';
 let lumBuf=null,blurHBuf=null;
-/* 노출(e -100~100)·화이트밸런스(wb -100~100)를 채널별 256단계 룩업 테이블로 만든다.
+/* 노출(e -100~100)·화이트밸런스(wb -100~100)·대비(ct -100~100)를 채널별 256단계 룩업 테이블로 만든다.
    노출 +: 하이라이트가 찢어지지 않게 소프트 롤오프 곡선, 노출 -: 단순 배수.
-   화이트밸런스: +면 따뜻하게(R↑ B↓), -면 차갑게(R↓ B↑). */
-function buildLuts(e,wb){
+   화이트밸런스: +면 따뜻하게(R↑ B↓), -면 차갑게(R↓ B↑).
+   대비: 중간값(0.5=128) 기준 표준 사진 대비 공식. -100≈0.33(부드럽게), 0=1(변화 없음), +100≈2.97(또렷하게). */
+function buildLuts(e,wb,ct){
   const m=Math.pow(2,(e/100)*1.2),w=wb/100,rm=1+w*.28,bm=1-w*.28;
+  const C=(ct||0)*1.28,cf=(259*(C+255))/(255*(259-C));
   const r=new Uint8Array(256),g=new Uint8Array(256),b=new Uint8Array(256);
   const curve=e>=0?(v=>{v=v>1?1:v;return(v*m)/(1+(m-1)*v)}):(v=>v*m);
+  const con=ct? (v=>{v=cf*(v-.5)+.5;return Math.min(1,Math.max(0,v))}) : (v=>Math.min(1,Math.max(0,v)));
   for(let i=0;i<256;i++){const x=i/255;
-    r[i]=Math.round(Math.min(1,Math.max(0,curve(x*rm)))*255);
-    g[i]=Math.round(Math.min(1,Math.max(0,curve(x)))*255);
-    b[i]=Math.round(Math.min(1,Math.max(0,curve(x*bm)))*255);
+    r[i]=Math.round(con(curve(x*rm))*255);
+    g[i]=Math.round(con(curve(x))*255);
+    b[i]=Math.round(con(curve(x*bm))*255);
   }
   return[r,g,b];
 }
@@ -196,7 +200,7 @@ function applySharpen(src,dst,W,H,amount){
 }
 /* 현재 사진(위치·확대·보정값)을 1080×1080 오프스크린 캔버스에 렌더해 반환 */
 function getPhotoCanvas(){
-  const e=Number($('#exposure').value),wb=Number($('#wb').value),sh=Number($('#sharpness').value);
+  const e=Number($('#exposure').value),ct=Number($('#contrast').value),wb=Number($('#wb').value),sh=Number($('#sharpness').value);
   const W=CANVAS_W,H=CANVAS_H;
   const geomKey=`${imgId}|${zoom.toFixed(4)}|${ox.toFixed(2)}|${oy.toFixed(2)}`;
   if(baseCache.key!==geomKey){
@@ -206,17 +210,17 @@ function getPhotoCanvas(){
     baseCache={key:geomKey,data:pctx.getImageData(0,0,W,H)};
     toneCache.key='';
   }
-  const fullKey=`${geomKey}|${e}|${wb}|${sh}`;
+  const fullKey=`${geomKey}|${e}|${ct}|${wb}|${sh}`;
   if(photoKeyCache===fullKey)return photoCanvas;
-  const toneKey=`${geomKey}|${e}|${wb}`;
+  const toneKey=`${geomKey}|${e}|${ct}|${wb}`;
   let tone;
   if(toneCache.key===toneKey&&toneCache.data){tone=toneCache.data}
   else{
     const base=baseCache.data;
-    if(e===0&&wb===0){tone=base}
+    if(e===0&&ct===0&&wb===0){tone=base}
     else{
       if(!toneOut)toneOut=pctx.createImageData(W,H);
-      const src=base.data,dst=toneOut.data,[rL,gL,bL]=buildLuts(e,wb);
+      const src=base.data,dst=toneOut.data,[rL,gL,bL]=buildLuts(e,wb,ct);
       for(let j=0;j<src.length;j+=4){dst[j]=rL[src[j]];dst[j+1]=gL[src[j+1]];dst[j+2]=bL[src[j+2]];dst[j+3]=src[j+3]}
       tone=toneOut;
     }
@@ -388,8 +392,9 @@ function syncOutputs(){
   $('#bandOOut').value=$('#bandO').value+'%';
   $('#bandYOut').value=$('#bandY').value+'%';
   $('#bandCtl').hidden=!$('#band').checked;
-  const ev=Number($('#exposure').value),wv=Number($('#wb').value),sv=Number($('#sharpness').value);
+  const ev=Number($('#exposure').value),cv=Number($('#contrast').value),wv=Number($('#wb').value),sv=Number($('#sharpness').value);
   $('#exposureOut').value=(ev>0?'+':'')+ev;
+  $('#contrastOut').value=(cv>0?'+':'')+cv;
   $('#wbOut').value=(wv>0?'+':'')+wv;
   $('#sharpnessOut').value=sv;
 }
@@ -397,8 +402,8 @@ function syncOutputs(){
 /* 사진 보정 슬라이더는 requestAnimationFrame으로 한 프레임에 한 번만 그려 드래그가 끊기지 않게 한다 */
 let rafDraw=0;
 function scheduleDraw(){if(rafDraw)return;rafDraw=requestAnimationFrame(()=>{rafDraw=0;draw()})}
-['exposure','wb','sharpness'].forEach(id=>$('#'+id).addEventListener('input',()=>{syncOutputs();scheduleDraw()}));
-$('#corrReset').onclick=()=>{$('#exposure').value=0;$('#wb').value=0;$('#sharpness').value=0;syncOutputs();draw()};
+['exposure','contrast','wb','sharpness'].forEach(id=>$('#'+id).addEventListener('input',()=>{syncOutputs();scheduleDraw()}));
+$('#corrReset').onclick=()=>{$('#exposure').value=0;$('#contrast').value=0;$('#wb').value=0;$('#sharpness').value=0;syncOutputs();draw()};
 /* 큰 제목 글씨 상자에 맞춰 시스루 박스 위치·크기 맞추기 */
 $('#bandFit').onclick=()=>{
   const b=textBoxes.title;
@@ -417,7 +422,7 @@ stage.addEventListener('pointerdown',e=>{stage.setPointerCapture(e.pointerId);co
 stage.addEventListener('pointermove',e=>{if(!drag)return;if(drag.type==='text'){const p=pointOnCanvas(e);layers[drag.key].x=Math.max(.02,Math.min(.98,drag.startX+(p.x-drag.x)/c.width));layers[drag.key].y=Math.max(.04,Math.min(.96,drag.startY+(p.y-drag.y)/c.height))}else{const r=c.getBoundingClientRect();ox=drag.ox+(e.clientX-drag.x)*c.width/r.width;oy=drag.oy+(e.clientY-drag.y)*c.height/r.height}scheduleDraw()});
 function stopDrag(){drag=null}stage.addEventListener('pointerup',stopDrag);stage.addEventListener('pointercancel',stopDrag);
 stage.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(1,Math.min(3,zoom+(e.deltaY<0?.05:-.05)));$('#zoom').value=zoom;$('#zoomOut').value=zoom.toFixed(2)+'×';draw()},{passive:false});
-$('#reset').onclick=()=>{img=null;ox=oy=0;zoom=1;layers=baseLayers();selectedText=null;$('#file').value='';$('#zoom').value=1;$('#zoomOut').value='1.00×';$('#brand').value='흥장군의 일상들';$('#eyebrow').value='오늘의 달콤한 기록';$('#title').value='라망도르의 하루';$('#bottom').value='카페와 산책, 달콤한 일상';$('#shade').value=30;$('#shadeOut').value='30%';$('#outline').value=4;$('#outlineOut').value='4.0px';$('#titlescale').value=100;$('#titlescaleOut').value='100%';$('#frame').checked=true;$('#vignette').value=30;$('#band').checked=false;$('#bandW').value=100;$('#bandH').value=30;$('#bandO').value=50;$('#bandY').value=74;$('#exposure').value=0;$('#wb').value=0;$('#sharpness').value=0;syncOutputs();draw()};
+$('#reset').onclick=()=>{img=null;ox=oy=0;zoom=1;layers=baseLayers();selectedText=null;$('#file').value='';$('#zoom').value=1;$('#zoomOut').value='1.00×';$('#brand').value='흥장군의 일상들';$('#eyebrow').value='오늘의 달콤한 기록';$('#title').value='라망도르의 하루';$('#bottom').value='카페와 산책, 달콤한 일상';$('#shade').value=30;$('#shadeOut').value='30%';$('#outline').value=4;$('#outlineOut').value='4.0px';$('#titlescale').value=100;$('#titlescaleOut').value='100%';$('#frame').checked=true;$('#vignette').value=30;$('#band').checked=false;$('#bandW').value=100;$('#bandH').value=30;$('#bandO').value=50;$('#bandY').value=74;$('#exposure').value=0;$('#contrast').value=0;$('#wb').value=0;$('#sharpness').value=0;syncOutputs();draw()};
 $('#download').onclick=()=>{draw(true);const a=document.createElement('a');a.download='흥장군_블로그_썸네일.png';a.href=c.toDataURL('image/png');a.click();draw()};
 stage.style.aspectRatio='1080 / 1080';
 fitStage();
@@ -430,6 +435,6 @@ if(window.ResizeObserver){const ro=new ResizeObserver(()=>queueFit());ro.observe
 document.fonts.load('900 100px "Noto Sans KR"').then(()=>{fitStage();draw()}).catch(()=>{fitStage();draw()});
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{fitStage();draw()});
 draw();
-if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=20261227a').catch(()=>{});}
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js?v=20261227b').catch(()=>{});}
 </script>
 </body></html>
