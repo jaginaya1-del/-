@@ -1,0 +1,2029 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>인물사진 보정 스튜디오</title>
+<meta name="theme-color" content="#111214">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="인물 보정">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root {
+  --ground: #F6F7F9;
+  --stage: #121316;
+  --card: #FFFFFF;
+  --fill: #F1F3F5;
+  --fill-hover: #E6E9ED;
+  --text: #111214;
+  --quiet: #6B7078;
+  --faint: #9AA0A8;
+  --key: #111214;
+  --on-key: #FFFFFF;
+  --accent-red: #E5484D;
+  --accent-green: #2B9A66;
+  --radius-card: 20px;
+  --radius-part: 12px;
+  --sheet-shadow: 0 8px 28px rgb(0 0 0 / .14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #101114;
+    --stage: #090A0C;
+    --card: #1B1D22;
+    --fill: rgb(255 255 255 / .08);
+    --fill-hover: rgb(255 255 255 / .13);
+    --text: #F4F5F7;
+    --quiet: #B6BAC4;
+    --faint: #7E8490;
+    --key: #F4F5F7;
+    --on-key: #111214;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--ground);
+  color: var(--text);
+  font-family: Pretendard, system-ui, -apple-system, sans-serif;
+  font-variant-numeric: tabular-nums;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  overscroll-behavior: none;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+}
+
+/* Header */
+.topbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 14px;
+  background: var(--card);
+}
+.topbar-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.topbar-title h1 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.icon-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  height: 40px;
+  min-width: 40px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 120ms ease-out, background 120ms ease-out;
+}
+.icon-btn:active { transform: scale(.96); }
+.icon-btn:disabled { opacity: 0.35; pointer-events: none; }
+.icon-btn.primary {
+  background: var(--key);
+  color: var(--on-key);
+  padding: 0 14px;
+}
+.glyph {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Main workspace */
+.workspace {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Stage (canvas area) */
+.stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 220px;
+  background: var(--stage);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 28px;
+  text-align: center;
+  color: #F4F5F7;
+  max-width: 340px;
+}
+.empty-state img {
+  width: 68px;
+  height: 68px;
+  object-fit: contain;
+  border-radius: 17px;
+  box-shadow: 0 8px 22px rgb(0 0 0 / .45);
+}
+.empty-state h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+.empty-state p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: rgb(255 255 255 / .72);
+}
+.pick-btn {
+  appearance: none;
+  border: 0;
+  background: #FFFFFF;
+  color: #111214;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: transform 120ms ease-out;
+}
+.pick-btn:active { transform: scale(.96); }
+.privacy-note {
+  font-size: 12px;
+  color: rgb(255 255 255 / .56);
+}
+
+.canvas-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+.canvas-holder {
+  position: relative;
+  transform-origin: center center;
+  will-change: transform;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+#displayCanvas {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 2px;
+  box-shadow: 0 10px 30px rgb(0 0 0 / .45);
+}
+
+/* Brush preview circle */
+#brushCursor {
+  position: fixed;
+  pointer-events: none;
+  border: 2px solid rgb(255 255 255 / .95);
+  background: rgb(255 255 255 / .12);
+  box-shadow: 0 0 0 1px rgb(0 0 0 / .45);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  display: none;
+  z-index: 30;
+}
+
+/* Floating stage badges */
+.stage-overlay {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 10;
+}
+.stage-overlay-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+.pill-float {
+  appearance: none;
+  border: 0;
+  background: rgb(17 18 20 / .72);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #FFFFFF;
+  height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out;
+}
+.pill-float:active { transform: scale(.95); }
+.pill-float.active {
+  background: #FFFFFF;
+  color: #111214;
+}
+
+.mode-banner {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgb(17 18 20 / .78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #FFFFFF;
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
+  z-index: 10;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 150ms ease-out;
+}
+.mode-banner.show { opacity: 1; }
+
+/* Control panel */
+.panel {
+  flex: 0 0 auto;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: env(safe-area-inset-bottom);
+  max-height: 46dvh;
+}
+.panel.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Tool body */
+.panel-body {
+  padding: 12px 16px 8px;
+  overflow-y: auto;
+  min-height: 158px;
+  max-height: 250px;
+}
+.tool-pane {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+.tool-pane.active { display: flex; }
+
+/* Preset chips */
+.chip-row {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+  min-width: 0;
+}
+.chip-row::-webkit-scrollbar { display: none; }
+.chip {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+}
+.chip:active { transform: scale(.96); }
+.chip.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+/* Sliders */
+.slider-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 13px;
+}
+.slider-label {
+  font-weight: 600;
+  color: var(--text);
+}
+.slider-val {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--quiet);
+  min-width: 34px;
+  text-align: right;
+  cursor: pointer;
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  margin: 0;
+  cursor: pointer;
+}
+input[type="range"]:focus { outline: none; }
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 999px;
+  background: var(--fill-hover);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--key);
+  margin-top: -8.5px;
+  box-shadow: 0 2px 6px rgb(0 0 0 / .22);
+  transition: transform 120ms ease-out;
+}
+input[type="range"]:active::-webkit-slider-thumb {
+  transform: scale(1.12);
+}
+
+/* Tool mode sub-buttons */
+.seg-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.seg-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  height: 44px;
+  border-radius: var(--radius-part);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  transition: transform 120ms ease-out, background 120ms ease-out, color 120ms ease-out;
+}
+.seg-btn span.sub {
+  font-size: 11px;
+  font-weight: 400;
+  opacity: 0.72;
+}
+.seg-btn:active { transform: scale(.96); }
+.seg-btn.active {
+  background: var(--key);
+  color: var(--on-key);
+}
+
+.hint-box {
+  background: var(--fill);
+  border-radius: var(--radius-part);
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--quiet);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.hint-box .glyph {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+}
+.sub-btn {
+  appearance: none;
+  border: 0;
+  background: var(--fill);
+  color: var(--text);
+  height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-part);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform 120ms ease-out;
+}
+.sub-btn:active { transform: scale(.97); }
+.sub-btn:disabled { opacity: 0.35; pointer-events: none; }
+.sub-btn.danger { color: var(--accent-red); }
+
+/* Bottom Tab Bar */
+.tabs {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  padding: 6px 10px 8px;
+  background: var(--card);
+}
+.tab-btn {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--quiet);
+  height: 52px;
+  border-radius: var(--radius-part);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  transition: background 120ms ease-out, color 120ms ease-out, transform 120ms ease-out;
+}
+.tab-btn:active { transform: scale(.96); }
+.tab-btn.active {
+  background: var(--fill);
+  color: var(--text);
+}
+
+/* Toast & Confirm Bar */
+.toast {
+  position: fixed;
+  top: calc(64px + env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  background: rgb(17 18 20 / .88);
+  color: #FFFFFF;
+  padding: 10px 16px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: var(--sheet-shadow);
+  opacity: 0;
+  pointer-events: none;
+  z-index: 60;
+  transition: opacity 160ms ease-out, transform 160ms ease-out;
+  white-space: nowrap;
+}
+.toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+.confirm-bar {
+  position: fixed;
+  left: 14px;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  background: var(--card);
+  color: var(--text);
+  border-radius: var(--radius-card);
+  box-shadow: var(--sheet-shadow);
+  padding: 14px 16px;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  z-index: 70;
+}
+.confirm-bar.show { display: flex; }
+.confirm-bar p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+.confirm-btns {
+  display: flex;
+  gap: 8px;
+  flex-shrink: 0;
+}
+.confirm-btns button {
+  appearance: none;
+  border: 0;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.btn-cancel { background: var(--fill); color: var(--text); }
+.btn-confirm-red { background: var(--accent-red); color: #FFFFFF; }
+
+/* Save sheet */
+.save-sheet {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / .72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 80;
+}
+.save-sheet.show { display: flex; }
+.save-card {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card);
+  color: var(--text);
+  border-radius: var(--radius-card);
+  box-shadow: var(--sheet-shadow);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 86dvh;
+}
+.save-card h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.save-card img {
+  width: 100%;
+  max-height: 46dvh;
+  object-fit: contain;
+  border-radius: var(--radius-part);
+  background: var(--stage);
+}
+.save-card p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--quiet);
+}
+.save-actions {
+  display: flex;
+  gap: 8px;
+}
+.save-actions a,
+.save-actions button {
+  appearance: none;
+  border: 0;
+  text-decoration: none;
+  height: 44px;
+  border-radius: var(--radius-part);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.save-link-btn {
+  flex: 1.4;
+  background: var(--key);
+  color: var(--on-key);
+}
+.save-close-btn {
+  flex: 0.7;
+  background: var(--fill);
+  color: var(--text);
+}
+
+#fileInput { display: none; }
+
+/* Wide layout (tablet / desktop view) */
+@media (min-width: 860px) {
+  .workspace {
+    flex-direction: row;
+  }
+  .stage {
+    flex: 1 1 auto;
+    height: 100%;
+  }
+  .panel {
+    flex: 0 0 340px;
+    max-height: none;
+    height: 100%;
+    justify-content: space-between;
+  }
+  .panel-body {
+    max-height: none;
+    flex: 1 1 auto;
+    padding: 18px;
+  }
+  .tabs {
+    padding: 10px 14px 14px;
+  }
+}
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="glyph-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
+  <symbol id="glyph-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+  <symbol id="glyph-droplet" viewBox="0 0 24 24"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></symbol>
+  <symbol id="glyph-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+  <symbol id="glyph-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="glyph-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+  <symbol id="glyph-rotate-ccw" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
+  <symbol id="glyph-eye" viewBox="0 0 24 24"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="glyph-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></symbol>
+  <symbol id="glyph-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></symbol>
+  <symbol id="glyph-trash" viewBox="0 0 24 24"><path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="topbar">
+    <div class="topbar-title">
+      <h1>인물 보정</h1>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" id="openBtn" type="button" aria-label="사진 불러오기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-upload"></use></svg>
+        <span>사진</span>
+      </button>
+      <button class="icon-btn" id="undoBtn" type="button" disabled aria-label="되돌리기">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+      </button>
+      <button class="icon-btn primary" id="saveBtn" type="button" disabled>
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>
+        <span>저장</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <section class="stage" id="stage">
+      <div class="empty-state" id="emptyState">
+        <img src="icon-192.png" alt="">
+        <h2>졸업식·인물 사진<br>바로 예쁘게 보정해 보세요</h2>
+        <p>노출 · 피부 매끄럽게 · 잡티 톡톡 제거 · 얼굴윤곽·몸매 보정까지, 사진은 휴대폰 안에서만 처리돼요.</p>
+        <button class="pick-btn" id="pickHeroBtn" type="button">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-image"></use></svg>
+          <span>사진 고르기</span>
+        </button>
+        <span class="privacy-note">외부 서버로 전송되지 않아 안심하고 쓰실 수 있어요</span>
+      </div>
+
+      <div class="canvas-viewport" id="canvasViewport" style="display:none;">
+        <div class="canvas-holder" id="canvasHolder">
+          <canvas id="displayCanvas"></canvas>
+        </div>
+      </div>
+
+      <div class="mode-banner" id="modeBanner"></div>
+
+      <div class="stage-overlay" id="stageOverlay" style="display:none;">
+        <div class="stage-overlay-group">
+          <button class="pill-float" id="zoomResetBtn" type="button" style="display:none;">100% 맞춤</button>
+        </div>
+        <div class="stage-overlay-group">
+          <button class="pill-float" id="compareBtn" type="button">
+            <svg class="glyph" style="width:15px;height:15px" aria-hidden="true"><use href="#glyph-eye"></use></svg>
+            <span>원본 비교</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="panel disabled" id="panel">
+      <div class="panel-body">
+        <!-- Tab 1: 빛·색감 -->
+        <div class="tool-pane active" data-pane="light">
+          <div class="chip-row" id="presetRow">
+            <button class="chip active" type="button" data-preset="none">기본</button>
+            <button class="chip" type="button" data-preset="natural">자연 화사</button>
+            <button class="chip" type="button" data-preset="outdoor">졸업식 야외</button>
+            <button class="chip" type="button" data-preset="indoor">실내 톤업</button>
+            <button class="chip" type="button" data-preset="soft">부드러운 필름</button>
+          </div>
+
+          <div class="slider-list">
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">노출</span><span class="slider-val" data-reset="exposure">0</span></div>
+              <input type="range" id="exposure" min="-100" max="100" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">어두운 영역 밝기</span><span class="slider-val" data-reset="shadows">0</span></div>
+              <input type="range" id="shadows" min="-100" max="100" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">대비</span><span class="slider-val" data-reset="contrast">0</span></div>
+              <input type="range" id="contrast" min="-100" max="100" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">따뜻함</span><span class="slider-val" data-reset="warmth">0</span></div>
+              <input type="range" id="warmth" min="-100" max="100" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">화사함 (채도)</span><span class="slider-val" data-reset="saturation">0</span></div>
+              <input type="range" id="saturation" min="-100" max="100" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">선명도</span><span class="slider-val" data-reset="sharpness">0</span></div>
+              <input type="range" id="sharpness" min="0" max="100" value="0">
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 2: 피부 보정 -->
+        <div class="tool-pane" data-pane="skin">
+          <div class="slider-list">
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">피부 매끄럽게</span><span class="slider-val" data-reset="skinSmooth">0</span></div>
+              <input type="range" id="skinSmooth" min="0" max="100" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">피부 톤 밝게</span><span class="slider-val" data-reset="skinBright">0</span></div>
+              <input type="range" id="skinBright" min="0" max="100" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">생기 (복숭아빛)</span><span class="slider-val" data-reset="skinRosy">0</span></div>
+              <input type="range" id="skinRosy" min="0" max="100" value="0">
+            </div>
+          </div>
+          <div class="hint-box">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-info"></use></svg>
+            <span>눈·눈썹·머리카락 경계는 살리고 피부 영역만 골라 자연스럽게 매끄럽게 만들어요. 숫자를 누르면 0으로 돌아가요.</span>
+          </div>
+        </div>
+
+        <!-- Tab 3: 잡티 제거 -->
+        <div class="tool-pane" data-pane="heal">
+          <div class="action-row">
+            <button class="sub-btn" id="autoHealBtn" type="button" style="background:var(--key);color:var(--on-key);flex:1.4;">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-target"></use></svg>
+              <span>자동 잡티 정리</span>
+            </button>
+            <button class="sub-btn" id="autoHealOffBtn" type="button" style="flex:0.7;">
+              <span>끄기</span>
+            </button>
+          </div>
+          <div class="slider-list">
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">자동 잡티 정리 강도</span><span class="slider-val" data-reset="autoHeal">0</span></div>
+              <input type="range" id="autoHeal" min="0" max="100" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">수동 터치 크기</span><span class="slider-val" id="healSizeVal">18</span></div>
+              <input type="range" id="healSize" min="8" max="60" value="18">
+            </div>
+          </div>
+          <div class="hint-box">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-info"></use></svg>
+            <span>위 <b>자동 잡티 정리</b>를 누르면 눈·눈썹·입술은 피하고 피부 위 잔잡티·붉은기만 알아서 옅게 만들어요. 남은 큰 점만 톡 탭해서 지워 주세요.</span>
+          </div>
+          <div class="action-row">
+            <button class="sub-btn" id="healUndoBtn" type="button" disabled>
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+              <span>방금 터치 취소</span>
+            </button>
+            <button class="sub-btn danger" id="resetAllBtn" type="button">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>
+              <span>전체 초기화</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tab 4: 윤곽·몸매 -->
+        <div class="tool-pane" data-pane="liquify">
+          <div class="seg-row" id="liquifyModeRow">
+            <button class="seg-btn active" type="button" data-mode="push">
+              <span>밀기</span>
+              <span class="sub">턱선·허리</span>
+            </button>
+            <button class="seg-btn" type="button" data-mode="pinch">
+              <span>축소</span>
+              <span class="sub">갸름하게</span>
+            </button>
+            <button class="seg-btn" type="button" data-mode="bloat">
+              <span>확대</span>
+              <span class="sub">볼륨·눈</span>
+            </button>
+          </div>
+
+          <div class="slider-list">
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">영역 크기</span><span class="slider-val" id="liqSizeVal">68</span></div>
+              <input type="range" id="liqSize" min="24" max="150" value="68">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">강도</span><span class="slider-val" id="liqStrVal">35</span></div>
+              <input type="range" id="liqStr" min="10" max="80" value="35">
+            </div>
+          </div>
+
+          <div class="hint-box">
+            <svg class="glyph" aria-hidden="true"><use href="#glyph-info"></use></svg>
+            <span>사진 위에서 손가락으로 살짝 밀거나(턱선·팔·허리) 톡 눌러 줄여 보세요. 과하지 않게 여러 번 나누어 밀면 티가 안 나요.</span>
+          </div>
+
+          <div class="action-row">
+            <button class="sub-btn" id="liqUndoBtn" type="button" disabled>
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-rotate-ccw"></use></svg>
+              <span>방금 밀기 취소</span>
+            </button>
+            <button class="sub-btn danger" id="resetAllBtn2" type="button">
+              <svg class="glyph" aria-hidden="true"><use href="#glyph-trash"></use></svg>
+              <span>전체 초기화</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="보정 도구">
+        <button class="tab-btn active" type="button" data-tab="light">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-sun"></use></svg>
+          <span>빛·색감</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="skin">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-droplet"></use></svg>
+          <span>피부</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="heal">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-target"></use></svg>
+          <span>잡티</span>
+        </button>
+        <button class="tab-btn" type="button" data-tab="liquify">
+          <svg class="glyph" aria-hidden="true"><use href="#glyph-user"></use></svg>
+          <span>윤곽·몸매</span>
+        </button>
+      </nav>
+    </aside>
+  </main>
+</div>
+
+<input type="file" id="fileInput" accept="image/*">
+<div id="brushCursor"></div>
+<div class="toast" id="toast"></div>
+<div class="confirm-bar" id="confirmBar">
+  <p>모든 보정을 지우고 원본으로 되돌릴까요?</p>
+  <div class="confirm-btns">
+    <button class="btn-cancel" id="confirmCancel" type="button">취소</button>
+    <button class="btn-confirm-red" id="confirmOk" type="button">초기화</button>
+  </div>
+</div>
+
+<div class="save-sheet" id="saveSheet">
+  <div class="save-card">
+    <h3>보정 사진 저장</h3>
+    <img id="savePreviewImg" alt="보정된 사진 미리보기">
+    <p><b>Download</b> 폴더에 저장했어요. 갤러리에서 바로 보이거나, 안 보일 때는 아래 버튼으로 다시 저장/공유할 수 있어요.</p>
+    <div class="save-actions">
+      <button class="save-close-btn" id="saveCloseBtn" type="button">닫기</button>
+      <a class="save-link-btn" id="saveDownloadLink" download="portrait.jpg">공유 / 저장</a>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const MAX_DIM = 1280;
+  const MAX_UNDO = 18;
+
+  const $ = id => document.getElementById(id);
+  const displayCanvas = $('displayCanvas');
+  const dCtx = displayCanvas.getContext('2d', { willReadFrequently: true });
+
+  // Offscreen canvases
+  const origCanvas = document.createElement('canvas');
+  const oCtx = origCanvas.getContext('2d', { willReadFrequently: true });
+  const baseCanvas = document.createElement('canvas'); // orig + heals + liquify warps
+  const bCtx = baseCanvas.getContext('2d', { willReadFrequently: true });
+
+  let imgW = 0, imgH = 0;
+  let origImageData = null;
+  let baseImageData = null;
+  let smoothCache = null; // blurred base RGB for skin smooth & sharpness
+  let smoothCacheDirty = true;
+
+  let activeTab = 'light';
+  let liquifyMode = 'push';
+  let healSize = 18;
+  let liqSize = 68;
+  let liqStrength = 35;
+
+  const MIN_ZOOM = 1;
+  const MAX_ZOOM = 6;
+  let zoom = 1;
+  let panX = 0, panY = 0;
+  let comparing = false;
+  let hasImage = false;
+  let undoStack = []; // { type: 'heal'|'liquify', x, y, w, h, before: Uint8ClampedArray }
+
+  const params = {
+    exposure: 0,
+    shadows: 0,
+    contrast: 0,
+    warmth: 0,
+    saturation: 0,
+    sharpness: 0,
+    skinSmooth: 0,
+    skinBright: 0,
+    skinRosy: 0,
+    autoHeal: 0
+  };
+
+  const PRESETS = {
+    none:     { exposure: 0,  shadows: 0,  contrast: 0,  warmth: 0,  saturation: 0,  sharpness: 0,  skinSmooth: 0,  skinBright: 0,  skinRosy: 0,  autoHeal: 0 },
+    natural:  { exposure: 12, shadows: 18, contrast: 8,  warmth: 6,  saturation: 8,  sharpness: 12, skinSmooth: 28, skinBright: 16, skinRosy: 12, autoHeal: 45 },
+    outdoor:  { exposure: 8,  shadows: 26, contrast: 12, warmth: 10, saturation: 14, sharpness: 16, skinSmooth: 22, skinBright: 14, skinRosy: 10, autoHeal: 40 },
+    indoor:   { exposure: 24, shadows: 22, contrast: 6,  warmth: 12, saturation: 6,  sharpness: 10, skinSmooth: 34, skinBright: 24, skinRosy: 14, autoHeal: 55 },
+    soft:     { exposure: 14, shadows: 28, contrast: -10, warmth: 14, saturation: -4, sharpness: 0, skinSmooth: 38, skinBright: 18, skinRosy: 16, autoHeal: 50 }
+  };
+
+  let renderPending = false;
+  let lastRenderFast = false;
+  let toastTimer = null;
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function showBanner(msg) {
+    const b = $('modeBanner');
+    if (!msg) {
+      b.classList.remove('show');
+      return;
+    }
+    b.textContent = msg;
+    b.classList.add('show');
+  }
+
+  function updateUndoButtons() {
+    const has = undoStack.length > 0;
+    $('undoBtn').disabled = !has;
+    $('healUndoBtn').disabled = !has;
+    $('liqUndoBtn').disabled = !has;
+  }
+
+  function clampPan() {
+    if (zoom <= 1) { panX = 0; panY = 0; return; }
+    const vp = $('canvasViewport').getBoundingClientRect();
+    const dw = displayCanvas.clientWidth || vp.width;
+    const dh = displayCanvas.clientHeight || vp.height;
+    const maxX = Math.max(0, (dw * zoom - vp.width) * 0.5 + vp.width * 0.35);
+    const maxY = Math.max(0, (dh * zoom - vp.height) * 0.5 + vp.height * 0.35);
+    panX = Math.max(-maxX, Math.min(maxX, panX));
+    panY = Math.max(-maxY, Math.min(maxY, panY));
+  }
+
+  function applyTransform() {
+    clampPan();
+    const holder = $('canvasHolder');
+    holder.style.transform = `translate(${panX}px, ${panY}px) scale(${zoom})`;
+    const zBtn = $('zoomResetBtn');
+    if (zoom > 1.04) {
+      zBtn.style.display = 'inline-flex';
+      zBtn.textContent = `${Math.round(zoom * 100)}% · 맞춤`;
+    } else {
+      zBtn.style.display = 'none';
+    }
+  }
+
+  function fitCanvasToViewport() {
+    if (!hasImage) return;
+    const vp = $('canvasViewport');
+    const rect = vp.getBoundingClientRect();
+    const maxW = Math.max(100, rect.width - 16);
+    const maxH = Math.max(100, rect.height - 16);
+    const scale = Math.min(maxW / imgW, maxH / imgH);
+    displayCanvas.style.width = `${Math.round(imgW * scale)}px`;
+    displayCanvas.style.height = `${Math.round(imgH * scale)}px`;
+  }
+
+  window.addEventListener('resize', () => {
+    fitCanvasToViewport();
+    if (zoom === 1) { panX = 0; panY = 0; applyTransform(); }
+  });
+
+  // Load image
+  function loadFile(file) {
+    if (!file) return;
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      let w = img.naturalWidth || img.width;
+      let h = img.naturalHeight || img.height;
+      const ratio = Math.min(1, MAX_DIM / Math.max(w, h));
+      imgW = Math.max(1, Math.round(w * ratio));
+      imgH = Math.max(1, Math.round(h * ratio));
+
+      origCanvas.width = baseCanvas.width = displayCanvas.width = imgW;
+      origCanvas.height = baseCanvas.height = displayCanvas.height = imgH;
+
+      oCtx.drawImage(img, 0, 0, imgW, imgH);
+      bCtx.drawImage(img, 0, 0, imgW, imgH);
+
+      origImageData = oCtx.getImageData(0, 0, imgW, imgH);
+      baseImageData = bCtx.getImageData(0, 0, imgW, imgH);
+      smoothCache = null;
+      smoothCacheDirty = true;
+      undoStack = [];
+      zoom = 1; panX = 0; panY = 0;
+      hasImage = true;
+
+      resetParams(false);
+      $('emptyState').style.display = 'none';
+      $('canvasViewport').style.display = 'flex';
+      $('stageOverlay').style.display = 'flex';
+      $('panel').classList.remove('disabled');
+      $('saveBtn').disabled = false;
+      updateUndoButtons();
+      fitCanvasToViewport();
+      applyTransform();
+      scheduleRender(false);
+      showToast('사진을 불러왔어요!');
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      showToast('사진을 열지 못했어요. 다른 파일로 시도해 보세요.');
+    };
+    img.src = url;
+  }
+
+  $('pickHeroBtn').addEventListener('click', () => $('fileInput').click());
+  $('openBtn').addEventListener('click', () => $('fileInput').click());
+  $('fileInput').addEventListener('change', e => {
+    const f = e.target.files && e.target.files[0];
+    if (f) loadFile(f);
+    e.target.value = '';
+  });
+
+  // Tabs
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      activeTab = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+      document.querySelectorAll('.tool-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === activeTab));
+      if (activeTab === 'heal') {
+        showBanner('자동 잡티 정리를 눌러 보세요!');
+      } else if (activeTab === 'liquify') {
+        const label = liquifyMode === 'push' ? '손가락으로 살짝 밀어 보세요' : (liquifyMode === 'pinch' ? '줄일 곳을 톡 누르거나 문지르세요' : '키울 곳을 톡 누르세요');
+        showBanner(label);
+      } else {
+        showBanner('');
+      }
+      setTimeout(() => { if (!comparing) showBanner(''); }, 2200);
+    });
+  });
+
+  // Presets
+  document.querySelectorAll('#presetRow .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const p = PRESETS[chip.dataset.preset];
+      if (!p) return;
+      document.querySelectorAll('#presetRow .chip').forEach(c => c.classList.toggle('active', c === chip));
+      Object.keys(p).forEach(k => {
+        params[k] = p[k];
+        const el = $(k);
+        if (el) el.value = p[k];
+        const valEl = document.querySelector(`[data-reset="${k}"]`);
+        if (valEl) valEl.textContent = p[k] > 0 && el.min < 0 ? `+${p[k]}` : `${p[k]}`;
+      });
+      scheduleRender(false);
+    });
+  });
+
+  // Sliders binding
+  Object.keys(params).forEach(k => {
+    const el = $(k);
+    if (!el) return;
+    const valEl = document.querySelector(`[data-reset="${k}"]`);
+    const syncLabel = () => {
+      const v = Number(el.value);
+      params[k] = v;
+      if (valEl) valEl.textContent = (v > 0 && Number(el.min) < 0) ? `+${v}` : `${v}`;
+    };
+    el.addEventListener('input', () => {
+      syncLabel();
+      document.querySelectorAll('#presetRow .chip').forEach(c => c.classList.remove('active'));
+      scheduleRender(true);
+    });
+    el.addEventListener('change', () => {
+      syncLabel();
+      scheduleRender(false);
+    });
+    if (valEl) {
+      valEl.addEventListener('click', () => {
+        el.value = 0;
+        syncLabel();
+        scheduleRender(false);
+      });
+    }
+  });
+
+  $('autoHealBtn').addEventListener('click', () => {
+    if (!hasImage) return;
+    params.autoHeal = 68;
+    $('autoHeal').value = 68;
+    const valEl = document.querySelector('[data-reset="autoHeal"]');
+    if (valEl) valEl.textContent = '68';
+    // Pair gently with tiny skin smoothing if completely untouched
+    if (params.skinSmooth === 0) {
+      params.skinSmooth = 24;
+      $('skinSmooth').value = 24;
+      const sv = document.querySelector('[data-reset="skinSmooth"]');
+      if (sv) sv.textContent = '24';
+    }
+    smoothCacheDirty = true;
+    scheduleRender(false);
+    showToast('피부 영역 잡티를 자동으로 정리했어요!');
+  });
+  $('autoHealOffBtn').addEventListener('click', () => {
+    if (!hasImage) return;
+    params.autoHeal = 0;
+    $('autoHeal').value = 0;
+    const valEl = document.querySelector('[data-reset="autoHeal"]');
+    if (valEl) valEl.textContent = '0';
+    scheduleRender(false);
+    showToast('자동 잡티 정리를 껐어요.');
+  });
+
+  $('healSize').addEventListener('input', e => {
+    healSize = Number(e.target.value);
+    $('healSizeVal').textContent = `${healSize}`;
+  });
+  $('liqSize').addEventListener('input', e => {
+    liqSize = Number(e.target.value);
+    $('liqSizeVal').textContent = `${liqSize}`;
+  });
+  $('liqStr').addEventListener('input', e => {
+    liqStrength = Number(e.target.value);
+    $('liqStrVal').textContent = `${liqStrength}`;
+  });
+
+  document.querySelectorAll('#liquifyModeRow .seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      liquifyMode = btn.dataset.mode;
+      document.querySelectorAll('#liquifyModeRow .seg-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  function resetParams(rerender = true) {
+    Object.keys(params).forEach(k => {
+      params[k] = 0;
+      const el = $(k);
+      if (el) el.value = 0;
+      const valEl = document.querySelector(`[data-reset="${k}"]`);
+      if (valEl) valEl.textContent = '0';
+    });
+    document.querySelectorAll('#presetRow .chip').forEach(c => c.classList.toggle('active', c.dataset.preset === 'none'));
+    if (rerender && hasImage) scheduleRender(false);
+  }
+
+  // Compare original (hold or click)
+  const compareBtn = $('compareBtn');
+  const startCompare = (e) => {
+    e.preventDefault();
+    if (!hasImage) return;
+    comparing = true;
+    compareBtn.classList.add('active');
+    showBanner('원본 사진');
+    dCtx.putImageData(origImageData, 0, 0);
+  };
+  const endCompare = () => {
+    if (!comparing) return;
+    comparing = false;
+    compareBtn.classList.remove('active');
+    showBanner('');
+    scheduleRender(false);
+  };
+  compareBtn.addEventListener('pointerdown', startCompare);
+  compareBtn.addEventListener('pointerup', endCompare);
+  compareBtn.addEventListener('pointerleave', endCompare);
+  compareBtn.addEventListener('pointercancel', endCompare);
+
+  // Tap zoom pill only when zoomed in to snap back to 100% fit
+  $('zoomResetBtn').addEventListener('click', () => {
+    if (!hasImage) return;
+    zoom = 1; panX = 0; panY = 0;
+    applyTransform();
+  });
+
+  // Reset all confirm
+  const openConfirm = () => { if (hasImage) $('confirmBar').classList.add('show'); };
+  $('resetAllBtn').addEventListener('click', openConfirm);
+  $('resetAllBtn2').addEventListener('click', openConfirm);
+  $('confirmCancel').addEventListener('click', () => $('confirmBar').classList.remove('show'));
+  $('confirmOk').addEventListener('click', () => {
+    $('confirmBar').classList.remove('show');
+    if (!hasImage) return;
+    baseImageData.data.set(origImageData.data);
+    bCtx.putImageData(baseImageData, 0, 0);
+    smoothCacheDirty = true;
+    undoStack = [];
+    updateUndoButtons();
+    resetParams(true);
+    showToast('원본으로 복원했어요.');
+  });
+
+  // Undo
+  function performUndo() {
+    if (!undoStack.length) return;
+    const item = undoStack.pop();
+    const dst = baseImageData.data;
+    const { x, y, w, h, before } = item;
+    for (let row = 0; row < h; row++) {
+      const dstOff = ((y + row) * imgW + x) * 4;
+      const srcOff = row * w * 4;
+      dst.set(before.subarray(srcOff, srcOff + w * 4), dstOff);
+    }
+    bCtx.putImageData(baseImageData, 0, 0);
+    smoothCacheDirty = true;
+    updateUndoButtons();
+    scheduleRender(false);
+    showToast(item.type === 'heal' ? '잡티 터치를 취소했어요.' : '윤곽 보정을 취소했어요.');
+  }
+  $('undoBtn').addEventListener('click', performUndo);
+  $('healUndoBtn').addEventListener('click', performUndo);
+  $('liqUndoBtn').addEventListener('click', performUndo);
+
+  // Fast separable box blur on RGB (radius scaled to image size)
+  function computeBlurBuffer(srcData, w, h, radius) {
+    const r = Math.max(2, Math.round(radius));
+    const len = w * h * 3;
+    const tmp = new Float32Array(len);
+    const out = new Uint8ClampedArray(len);
+    const win = r * 2 + 1;
+
+    // Horizontal pass
+    for (let y = 0; y < h; y++) {
+      const rowBase = y * w;
+      let sr = 0, sg = 0, sb = 0;
+      const i0 = rowBase * 4;
+      sr = srcData[i0] * r;
+      sg = srcData[i0 + 1] * r;
+      sb = srcData[i0 + 2] * r;
+      for (let k = 0; k <= r; k++) {
+        const idx = (rowBase + Math.min(w - 1, k)) * 4;
+        sr += srcData[idx]; sg += srcData[idx + 1]; sb += srcData[idx + 2];
+      }
+      for (let x = 0; x < w; x++) {
+        const ti = (rowBase + x) * 3;
+        tmp[ti] = sr / win;
+        tmp[ti + 1] = sg / win;
+        tmp[ti + 2] = sb / win;
+        const xAdd = Math.min(w - 1, x + r + 1);
+        const xSub = Math.max(0, x - r);
+        const iAdd = (rowBase + xAdd) * 4;
+        const iSub = (rowBase + xSub) * 4;
+        sr += srcData[iAdd] - srcData[iSub];
+        sg += srcData[iAdd + 1] - srcData[iSub + 1];
+        sb += srcData[iAdd + 2] - srcData[iSub + 2];
+      }
+    }
+
+    // Vertical pass
+    for (let x = 0; x < w; x++) {
+      let sr = 0, sg = 0, sb = 0;
+      const i0 = x * 3;
+      sr = tmp[i0] * r;
+      sg = tmp[i0 + 1] * r;
+      sb = tmp[i0 + 2] * r;
+      for (let k = 0; k <= r; k++) {
+        const ti = (Math.min(h - 1, k) * w + x) * 3;
+        sr += tmp[ti]; sg += tmp[ti + 1]; sb += tmp[ti + 2];
+      }
+      for (let y = 0; y < h; y++) {
+        const oi = (y * w + x) * 3;
+        out[oi] = sr / win;
+        out[oi + 1] = sg / win;
+        out[oi + 2] = sb / win;
+        const yAdd = Math.min(h - 1, y + r + 1);
+        const ySub = Math.max(0, y - r);
+        const iAdd = (yAdd * w + x) * 3;
+        const iSub = (ySub * w + x) * 3;
+        sr += tmp[iAdd] - tmp[iSub];
+        sg += tmp[iAdd + 1] - tmp[iSub + 1];
+        sb += tmp[iAdd + 2] - tmp[iSub + 2];
+      }
+    }
+    return out;
+  }
+
+  function clamp255(v) {
+    return v < 0 ? 0 : (v > 255 ? 255 : v);
+  }
+
+  // Smooth skin mask in YCbCr (0..1)
+  function skinProbability(r, g, b) {
+    const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
+    const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
+    // Soft bell around Asian/global skin range
+    const dCb = (cb - 103) / 22;
+    const dCr = (cr - 151) / 20;
+    const dist2 = dCb * dCb + dCr * dCr;
+    if (dist2 >= 2.2) return 0;
+    const y = 0.299 * r + 0.587 * g + 0.114 * b;
+    if (y < 38) return 0;
+    const lumaGate = y < 75 ? (y - 38) / 37 : 1;
+    const t = Math.max(0, 1 - dist2 / 2.2);
+    return t * t * (3 - 2 * t) * lumaGate;
+  }
+
+  function scheduleRender(fast) {
+    lastRenderFast = fast;
+    if (renderPending) return;
+    renderPending = true;
+    requestAnimationFrame(() => {
+      renderPending = false;
+      if (!hasImage || comparing) return;
+      renderPipeline(lastRenderFast);
+    });
+  }
+
+  function renderPipeline(fast) {
+    const src = baseImageData.data;
+    const out = dCtx.createImageData(imgW, imgH);
+    const dst = out.data;
+
+    const needSkin = params.skinSmooth > 0 || params.skinBright > 0 || params.skinRosy > 0 || params.autoHeal > 0;
+    const needBlur = (params.skinSmooth > 0 || params.sharpness > 0 || params.autoHeal > 0) && !fast;
+
+    if (needBlur && smoothCacheDirty) {
+      const blurR = Math.max(4, Math.round(Math.min(imgW, imgH) * 0.011));
+      smoothCache = computeBlurBuffer(src, imgW, imgH, blurR);
+      smoothCacheDirty = false;
+    }
+
+    const useBlur = needBlur && smoothCache;
+    const skinAmt = params.skinSmooth / 100;
+    const skinBrightAmt = params.skinBright / 100;
+    const skinRosyAmt = params.skinRosy / 100;
+    const autoHealAmt = params.autoHeal / 100;
+
+    // Precompute exposure gamma & contrast factor
+    const expMul = Math.pow(2, (params.exposure / 100) * 1.15);
+    const shadowAmt = params.shadows / 100;
+    const contrastFactor = (259 * ((params.contrast * 1.4) + 255)) / (255 * (259 - (params.contrast * 1.4)));
+    const warmR = params.warmth * 0.36;
+    const warmB = -params.warmth * 0.36;
+    const satMul = 1 + (params.saturation / 100) * 0.75;
+    const sharpAmt = (params.sharpness / 100) * 0.9;
+
+    const total = imgW * imgH;
+    for (let i = 0; i < total; i++) {
+      const p4 = i * 4;
+      const p3 = i * 3;
+      let r = src[p4];
+      let g = src[p4 + 1];
+      let b = src[p4 + 2];
+
+      // 1) Auto blemish healing + skin smoothing (edge-preserving blend with cached blur) & tone
+      if (needSkin) {
+        const sm = skinProbability(r, g, b);
+        if (sm > 0.02) {
+          if (useBlur && (autoHealAmt > 0 || skinAmt > 0)) {
+            const br = smoothCache[p3];
+            const bg = smoothCache[p3 + 1];
+            const bb = smoothCache[p3 + 2];
+
+            // Auto blemish spot suppression: lift localized dark spots & calm localized redness on skin
+            // Strictly skip very dark areas (eyes, brows, nostrils, hair strands)
+            if (autoHealAmt > 0) {
+              const pixLum = 0.299 * r + 0.587 * g + 0.114 * b;
+              const locLum = 0.299 * br + 0.587 * bg + 0.114 * bb;
+              const lumDrop = locLum - pixLum;
+              const pixRed = r - g;
+              const locRed = br - bg;
+              const redExcess = pixRed - locRed;
+
+              // Only treat mild-to-medium local spots (not crisp dark eyes/brows or wide shadows)
+              if (locLum > 85 && lumDrop > 4 && lumDrop < 58 && pixLum > locLum * 0.66) {
+                const spotStrength = Math.min(1, (lumDrop - 4) / 26) * (1 - Math.max(0, (lumDrop - 38) / 20));
+                const hBlend = Math.min(0.92, sm * autoHealAmt * spotStrength * 0.96);
+                r = r + (br - r) * hBlend;
+                g = g + (bg - g) * hBlend;
+                b = b + (bb - b) * hBlend;
+              } else if (locLum > 85 && redExcess > 5 && redExcess < 36) {
+                // Calm localized redness (acne/irritation)
+                const rBlend = Math.min(0.75, sm * autoHealAmt * ((redExcess - 5) / 25) * 0.8);
+                r = r + (br - r) * rBlend;
+                g = g + (bg - g) * rBlend;
+                b = b + (bb - b) * rBlend;
+              }
+            }
+
+            if (skinAmt > 0) {
+              const diff = Math.abs(r - br) + Math.abs(g - bg) + Math.abs(b - bb);
+              // Preserve crisp edges (eyes, brows, lashes, hair)
+              const edgeWeight = Math.exp(-(diff * diff) / 1450);
+              const blend = sm * skinAmt * 0.82 * edgeWeight;
+              r = r + (br - r) * blend;
+              g = g + (bg - g) * blend;
+              b = b + (bb - b) * blend;
+            }
+          }
+          if (skinBrightAmt > 0) {
+            const lift = sm * skinBrightAmt * 22;
+            r = r + lift * (1 - r / 290);
+            g = g + lift * (1 - g / 290);
+            b = b + lift * 1.04 * (1 - b / 290);
+          }
+          if (skinRosyAmt > 0) {
+            const rosy = sm * skinRosyAmt;
+            r = r + rosy * 11;
+            g = g - rosy * 2;
+            b = b + rosy * 4;
+          }
+        }
+      }
+
+      // 2) Sharpening (subtle unsharp mask)
+      if (useBlur && sharpAmt > 0) {
+        r = r + (r - smoothCache[p3]) * sharpAmt * 0.6;
+        g = g + (g - smoothCache[p3 + 1]) * sharpAmt * 0.6;
+        b = b + (b - smoothCache[p3 + 2]) * sharpAmt * 0.6;
+      }
+
+      // 3) Exposure
+      if (params.exposure !== 0) {
+        r *= expMul;
+        g *= expMul;
+        b *= expMul;
+      }
+
+      // 4) Shadows fill
+      if (shadowAmt !== 0) {
+        const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        const w = Math.max(0, 1 - Math.max(0, lum));
+        const boost = shadowAmt * w * w * 68;
+        r += boost; g += boost; b += boost;
+      }
+
+      // 5) Contrast
+      if (params.contrast !== 0) {
+        r = contrastFactor * (r - 128) + 128;
+        g = contrastFactor * (g - 128) + 128;
+        b = contrastFactor * (b - 128) + 128;
+      }
+
+      // 6) Warmth
+      if (params.warmth !== 0) {
+        r += warmR;
+        b += warmB;
+      }
+
+      // 7) Saturation
+      if (params.saturation !== 0) {
+        const l = 0.299 * r + 0.587 * g + 0.114 * b;
+        r = l + (r - l) * satMul;
+        g = l + (g - l) * satMul;
+        b = l + (b - l) * satMul;
+      }
+
+      dst[p4] = clamp255(r);
+      dst[p4 + 1] = clamp255(g);
+      dst[p4 + 2] = clamp255(b);
+      dst[p4 + 3] = 255;
+    }
+
+    dCtx.putImageData(out, 0, 0);
+  }
+
+  // Coordinate mapping (client -> canvas pixel)
+  function clientToCanvas(clientX, clientY) {
+    const rect = displayCanvas.getBoundingClientRect();
+    const x = ((clientX - rect.left) / rect.width) * imgW;
+    const y = ((clientY - rect.top) / rect.height) * imgH;
+    return { x, y, scale: imgW / rect.width };
+  }
+
+  function snapshotRect(x0, y0, x1, y1, type) {
+    const cx0 = Math.max(0, Math.floor(x0));
+    const cy0 = Math.max(0, Math.floor(y0));
+    const cx1 = Math.min(imgW, Math.ceil(x1));
+    const cy1 = Math.min(imgH, Math.ceil(y1));
+    const w = cx1 - cx0;
+    const h = cy1 - cy0;
+    if (w <= 0 || h <= 0) return null;
+    const before = new Uint8ClampedArray(w * h * 4);
+    const src = baseImageData.data;
+    for (let row = 0; row < h; row++) {
+      const off = ((cy0 + row) * imgW + cx0) * 4;
+      before.set(src.subarray(off, off + w * 4), row * w * 4);
+    }
+    return { type, x: cx0, y: cy0, w, h, before };
+  }
+
+  function pushUndo(snap) {
+    if (!snap) return;
+    undoStack.push(snap);
+    if (undoStack.length > MAX_UNDO) undoStack.shift();
+    updateUndoButtons();
+  }
+
+  // Blemish Heal (skin-biased bright ring median + guaranteed opaque alpha — never leaves black dots)
+  function applyHeal(cx, cy, radius) {
+    const r = Math.max(6, Math.round(radius));
+    const outer = Math.round(r * 1.75);
+    const inner = Math.round(r * 1.15);
+    const x0 = Math.max(0, Math.floor(cx - outer));
+    const y0 = Math.max(0, Math.floor(cy - outer));
+    const x1 = Math.min(imgW - 1, Math.ceil(cx + outer));
+    const y1 = Math.min(imgH - 1, Math.ceil(cy + outer));
+
+    const data = baseImageData.data;
+    const allSamples = [];
+    const skinSamples = [];
+
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const dx = x - cx, dy = y - cy;
+        const d = Math.hypot(dx, dy);
+        if (d >= inner && d <= outer) {
+          const i = (y * imgW + x) * 4;
+          const sr = data[i], sg = data[i + 1], sb = data[i + 2];
+          if (sr < 20 && sg < 20 && sb < 20) continue; // skip pure black/shadow/hair
+          const lum = 0.299 * sr + 0.587 * sg + 0.114 * sb;
+          allSamples.push([sr, sg, sb, lum]);
+          if (skinProbability(sr, sg, sb) > 0.15) {
+            skinSamples.push([sr, sg, sb, lum]);
+          }
+        }
+      }
+    }
+    const samples = skinSamples.length >= 6 ? skinSamples : allSamples;
+    if (samples.length < 3) return;
+
+    // Pick brighter-middle skin tones (45%~85%) so dark spots/hair never darken the heal
+    samples.sort((a, b) => a[3] - b[3]);
+    const lo = Math.floor(samples.length * 0.45);
+    const hi = Math.max(lo + 1, Math.ceil(samples.length * 0.85));
+    let sumR = 0, sumG = 0, sumB = 0, count = 0;
+    for (let k = lo; k < hi; k++) {
+      sumR += samples[k][0]; sumG += samples[k][1]; sumB += samples[k][2];
+      count++;
+    }
+    const avgR = sumR / count;
+    const avgG = sumG / count;
+    const avgB = sumB / count;
+
+    const snap = snapshotRect(cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2, 'heal');
+    pushUndo(snap);
+
+    const bx0 = Math.max(0, Math.floor(cx - r));
+    const by0 = Math.max(0, Math.floor(cy - r));
+    const bx1 = Math.min(imgW - 1, Math.ceil(cx + r));
+    const by1 = Math.min(imgH - 1, Math.ceil(cy + r));
+
+    for (let y = by0; y <= by1; y++) {
+      for (let x = bx0; x <= bx1; x++) {
+        const dx = x - cx, dy = y - cy;
+        const d = Math.hypot(dx, dy);
+        if (d > r) continue;
+        const t = d / r;
+        const alpha = Math.min(0.88, (1 - t * t) * (1 - t * t));
+        const i = (y * imgW + x) * 4;
+        const grain = ((((x * 374761393 + y * 668265263) >>> 0) % 7) - 3) * 0.35;
+        const tr = avgR + grain;
+        const tg = avgG + grain;
+        const tb = avgB + grain;
+        data[i] = clamp255(data[i] + (tr - data[i]) * alpha);
+        data[i + 1] = clamp255(data[i + 1] + (tg - data[i + 1]) * alpha);
+        data[i + 2] = clamp255(data[i + 2] + (tb - data[i + 2]) * alpha);
+        data[i + 3] = 255;
+      }
+    }
+
+    bCtx.putImageData(baseImageData, 0, 0);
+    smoothCacheDirty = true;
+    scheduleRender(false);
+  }
+
+  // Bilinear sample helper
+  function sampleBilinear(src, w, h, sx, sy, ch) {
+    if (sx < 0) sx = 0; if (sx > w - 1) sx = w - 1;
+    if (sy < 0) sy = 0; if (sy > h - 1) sy = h - 1;
+    const x0 = Math.floor(sx), y0 = Math.floor(sy);
+    const x1 = Math.min(w - 1, x0 + 1), y1 = Math.min(h - 1, y0 + 1);
+    const fx = sx - x0, fy = sy - y0;
+    const i00 = (y0 * w + x0) * 4 + ch;
+    const i10 = (y0 * w + x1) * 4 + ch;
+    const i01 = (y1 * w + x0) * 4 + ch;
+    const i11 = (y1 * w + x1) * 4 + ch;
+    const top = src[i00] + (src[i10] - src[i00]) * fx;
+    const bot = src[i01] + (src[i11] - src[i01]) * fx;
+    return top + (bot - top) * fy;
+  }
+
+  // Liquify warp (push / pinch / bloat) on bounding box only (super fast)
+  function applyLiquifyStep(cx, cy, dx, dy, radius, strength, mode) {
+    const r = Math.max(18, radius);
+    const r2 = r * r;
+    const x0 = Math.max(0, Math.floor(cx - r));
+    const y0 = Math.max(0, Math.floor(cy - r));
+    const x1 = Math.min(imgW - 1, Math.ceil(cx + r));
+    const y1 = Math.min(imgH - 1, Math.ceil(cy + r));
+    const bw = x1 - x0 + 1;
+    const bh = y1 - y0 + 1;
+    if (bw <= 1 || bh <= 1) return;
+
+    const dst = baseImageData.data;
+    // Copy only the active bounding box (with small margin for push displacement)
+    const pad = mode === 'push' ? Math.ceil(Math.hypot(dx, dy)) + 2 : 2;
+    const sx0 = Math.max(0, x0 - pad);
+    const sy0 = Math.max(0, y0 - pad);
+    const sx1 = Math.min(imgW - 1, x1 + pad);
+    const sy1 = Math.min(imgH - 1, y1 + pad);
+    const sw = sx1 - sx0 + 1;
+    const sh = sy1 - sy0 + 1;
+    const src = new Uint8ClampedArray(sw * sh * 4);
+    for (let row = 0; row < sh; row++) {
+      const off = ((sy0 + row) * imgW + sx0) * 4;
+      src.set(dst.subarray(off, off + sw * 4), row * sw * 4);
+    }
+
+    const sFactor = strength / 100;
+
+    for (let y = y0; y <= y1; y++) {
+      const py = y - cy;
+      for (let x = x0; x <= x1; x++) {
+        const px = x - cx;
+        const d2 = px * px + py * py;
+        if (d2 >= r2) continue;
+        const dNorm = Math.sqrt(d2) / r;
+        const fall = (1 - dNorm * dNorm);
+        const w = fall * fall;
+
+        let sx = x, sy = y;
+        if (mode === 'push') {
+          const pull = w * (0.45 + sFactor * 0.65);
+          sx = x - dx * pull;
+          sy = y - dy * pull;
+        } else if (mode === 'pinch') {
+          const amt = w * sFactor * 0.22;
+          sx = x + px * amt;
+          sy = y + py * amt;
+        } else if (mode === 'bloat') {
+          const amt = w * sFactor * 0.22;
+          sx = x - px * amt;
+          sy = y - py * amt;
+        }
+
+        const di = (y * imgW + x) * 4;
+        const lsx = sx - sx0;
+        const lsy = sy - sy0;
+        dst[di]     = sampleBilinear(src, sw, sh, lsx, lsy, 0);
+        dst[di + 1] = sampleBilinear(src, sw, sh, lsx, lsy, 1);
+        dst[di + 2] = sampleBilinear(src, sw, sh, lsx, lsy, 2);
+      }
+    }
+
+    bCtx.putImageData(baseImageData, 0, 0, x0, y0, bw, bh);
+    smoothCacheDirty = true;
+  }
+
+  // Stage pointer handling: natural pinch-to-zoom & two-finger pan everywhere,
+  // one-finger pan in Light/Skin (when zoomed), tap heal in Heal, drag warp in Liquify.
+  const stage = $('stage');
+  const canvasViewport = $('canvasViewport');
+  const brushCursor = $('brushCursor');
+  const pointers = new Map(); // pointerId -> { x, y }
+  let gestureMode = 'none'; // 'none' | 'pinch' | 'pan' | 'heal' | 'liquify'
+  let pinchState = null; // { startDist, startZoom, startMidX, startMidY, startPanX, startPanY }
+  let lastPt = null;
+  let panLast = null;
+  let liqStrokeSnap = null;
+  let healTapPos = null;
+  let healMoved = false;
+
+  function showCursor(clientX, clientY, radiusPx) {
+    brushCursor.style.left = `${clientX}px`;
+    brushCursor.style.top = `${clientY}px`;
+    brushCursor.style.width = `${radiusPx * 2}px`;
+    brushCursor.style.height = `${radiusPx * 2}px`;
+    brushCursor.style.display = 'block';
+  }
+  function hideCursor() { brushCursor.style.display = 'none'; }
+
+  function cancelPendingSingleGesture() {
+    hideCursor();
+    if (gestureMode === 'liquify' && liqStrokeSnap) {
+      // Revert in-progress single-finger liquify warp when user starts a pinch
+      const dst = baseImageData.data;
+      dst.set(liqStrokeSnap.before);
+      bCtx.putImageData(baseImageData, 0, 0);
+      smoothCacheDirty = true;
+      liqStrokeSnap = null;
+      lastPt = null;
+      scheduleRender(true);
+    }
+    healTapPos = null;
+    healMoved = false;
+    panLast = null;
+  }
+
+  function startPinch() {
+    cancelPendingSingleGesture();
+    const pts = Array.from(pointers.values());
+    if (pts.length < 2) return;
+    const dx = pts[1].x - pts[0].x;
+    const dy = pts[1].y - pts[0].y;
+    const vp = canvasViewport.getBoundingClientRect();
+    const cx = vp.left + vp.width / 2;
+    const cy = vp.top + vp.height / 2;
+    gestureMode = 'pinch';
+    pinchState = {
+      startDist: Math.max(10, Math.hypot(dx, dy)),
+      startZoom: zoom,
+      startMidX: (pts[0].x + pts[1].x) / 2 - cx,
+      startMidY: (pts[0].y + pts[1].y) / 2 - cy,
+      startPanX: panX,
+      startPanY: panY
+    };
+  }
+
+  stage.addEventListener('pointerdown', e => {
+    if (!hasImage || comparing) return;
+    // Ignore taps on floating buttons inside stage
+    if (e.target.closest('.stage-overlay')) return;
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (pointers.size === 2) {
+      startPinch();
+      return;
+    }
+    if (pointers.size > 2) return;
+
+    // Single finger
+    const pt = clientToCanvas(e.clientX, e.clientY);
+    if (activeTab === 'heal') {
+      gestureMode = 'heal';
+      healTapPos = { clientX: e.clientX, clientY: e.clientY, pt };
+      healMoved = false;
+      const rCanvas = healSize * 0.75 * (imgW / 600);
+      showCursor(e.clientX, e.clientY, Math.max(10, rCanvas / pt.scale));
+    } else if (activeTab === 'liquify') {
+      gestureMode = 'liquify';
+      const rCanvas = liqSize * (imgW / 560);
+      showCursor(e.clientX, e.clientY, Math.max(16, rCanvas / pt.scale));
+      lastPt = pt;
+      liqStrokeSnap = snapshotRect(0, 0, imgW, imgH, 'liquify');
+      if (liquifyMode === 'pinch' || liquifyMode === 'bloat') {
+        applyLiquifyStep(pt.x, pt.y, 0, 0, rCanvas, liqStrength, liquifyMode);
+        scheduleRender(true);
+      }
+    } else {
+      gestureMode = 'pan';
+      panLast = { x: e.clientX, y: e.clientY };
+    }
+  });
+
+  stage.addEventListener('pointermove', e => {
+    if (!hasImage || !pointers.has(e.pointerId)) return;
+    pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (gestureMode === 'pinch' && pointers.size >= 2 && pinchState) {
+      const pts = Array.from(pointers.values());
+      const dist = Math.max(10, Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y));
+      const vp = canvasViewport.getBoundingClientRect();
+      const cx = vp.left + vp.width / 2;
+      const cy = vp.top + vp.height / 2;
+      const midX = (pts[0].x + pts[1].x) / 2 - cx;
+      const midY = (pts[0].y + pts[1].y) / 2 - cy;
+
+      const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, pinchState.startZoom * (dist / pinchState.startDist)));
+      const scaleRatio = nextZoom / pinchState.startZoom;
+
+      // Anchor zoom naturally under the user's fingers + allow simultaneous pan
+      panX = midX - (pinchState.startMidX - pinchState.startPanX) * scaleRatio;
+      panY = midY - (pinchState.startMidY - pinchState.startPanY) * scaleRatio;
+      zoom = nextZoom;
+      applyTransform();
+      return;
+    }
+
+    if (pointers.size !== 1) return;
+    const pt = clientToCanvas(e.clientX, e.clientY);
+
+    if (gestureMode === 'heal' && healTapPos) {
+      const moved = Math.hypot(e.clientX - healTapPos.clientX, e.clientY - healTapPos.clientY);
+      if (moved > 8) healMoved = true;
+      const rCanvas = healSize * 0.75 * (imgW / 600);
+      showCursor(e.clientX, e.clientY, Math.max(10, rCanvas / pt.scale));
+      // If user drags while in heal mode and zoomed in, let them gently reposition
+      if (healMoved && zoom > 1.04) {
+        panX += e.clientX - healTapPos.clientX;
+        panY += e.clientY - healTapPos.clientY;
+        healTapPos.clientX = e.clientX;
+        healTapPos.clientY = e.clientY;
+        applyTransform();
+      }
+    } else if (gestureMode === 'liquify' && lastPt) {
+      const rCanvas = liqSize * (imgW / 560);
+      showCursor(e.clientX, e.clientY, Math.max(16, rCanvas / pt.scale));
+      const dx = pt.x - lastPt.x;
+      const dy = pt.y - lastPt.y;
+      if (liquifyMode === 'push' && Math.hypot(dx, dy) > 1.2) {
+        applyLiquifyStep(lastPt.x, lastPt.y, dx, dy, rCanvas, liqStrength, 'push');
+        lastPt = pt;
+        scheduleRender(true);
+      } else if (liquifyMode === 'pinch' || liquifyMode === 'bloat') {
+        applyLiquifyStep(pt.x, pt.y, 0, 0, rCanvas, liqStrength * 0.45, liquifyMode);
+        lastPt = pt;
+        scheduleRender(true);
+      }
+    } else if (gestureMode === 'pan' && panLast && zoom > 1.01) {
+      panX += e.clientX - panLast.x;
+      panY += e.clientY - panLast.y;
+      panLast = { x: e.clientX, y: e.clientY };
+      applyTransform();
+    }
+  });
+
+  const endPointer = (e) => {
+    if (!pointers.has(e.pointerId)) return;
+    pointers.delete(e.pointerId);
+
+    if (gestureMode === 'heal' && healTapPos && !healMoved && pointers.size === 0) {
+      const rCanvas = healSize * 0.75 * (imgW / 600);
+      applyHeal(healTapPos.pt.x, healTapPos.pt.y, rCanvas);
+    }
+
+    if (gestureMode === 'liquify' && liqStrokeSnap && pointers.size === 0) {
+      pushUndo(liqStrokeSnap);
+      liqStrokeSnap = null;
+      lastPt = null;
+      scheduleRender(false);
+    }
+
+    if (pointers.size === 0) {
+      hideCursor();
+      gestureMode = 'none';
+      pinchState = null;
+      healTapPos = null;
+      healMoved = false;
+      panLast = null;
+      if (zoom < 1.03) { zoom = 1; panX = 0; panY = 0; applyTransform(); }
+    } else if (pointers.size === 1 && gestureMode === 'pinch') {
+      // Transition cleanly to single-finger pan after lifting one finger from a pinch
+      const rem = Array.from(pointers.values())[0];
+      gestureMode = 'pan';
+      pinchState = null;
+      panLast = { x: rem.x, y: rem.y };
+    }
+  };
+  stage.addEventListener('pointerup', endPointer);
+  stage.addEventListener('pointercancel', endPointer);
+
+  // Desktop mouse wheel zoom support (for view-only / PC)
+  stage.addEventListener('wheel', e => {
+    if (!hasImage) return;
+    e.preventDefault();
+    const vp = canvasViewport.getBoundingClientRect();
+    const cx = vp.left + vp.width / 2;
+    const cy = vp.top + vp.height / 2;
+    const mx = e.clientX - cx;
+    const my = e.clientY - cy;
+    const factor = e.deltaY < 0 ? 1.15 : 0.87;
+    const nextZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, zoom * factor));
+    const ratio = nextZoom / zoom;
+    panX = mx - (mx - panX) * ratio;
+    panY = my - (my - panY) * ratio;
+    zoom = nextZoom;
+    if (zoom < 1.02) { zoom = 1; panX = 0; panY = 0; }
+    applyTransform();
+  }, { passive: false });
+
+  // Save / Share (synchronous data: URL inside user tap so Android share sheet opens reliably)
+  $('saveBtn').addEventListener('click', () => {
+    if (!hasImage) return;
+    renderPipeline(false);
+    try {
+      const dataUrl = displayCanvas.toDataURL('image/jpeg', 0.94);
+      const stamp = new Date().toISOString().slice(0, 19).replace(/[-:T]/g, '');
+      const fname = `portrait-${stamp}.jpg`;
+      const link = $('saveDownloadLink');
+      link.href = dataUrl;
+      link.setAttribute('download', fname);
+      $('savePreviewImg').src = dataUrl;
+      $('saveSheet').classList.add('show');
+      // Immediately trigger share/download synchronously within the tap handler
+      link.click();
+    } catch (err) {
+      showToast('저장에 실패했어요. 다시 시도해 주세요.');
+    }
+  });
+  $('saveCloseBtn').addEventListener('click', () => $('saveSheet').classList.remove('show'));
+  $('saveSheet').addEventListener('click', e => {
+    if (e.target === $('saveSheet')) $('saveSheet').classList.remove('show');
+  });
+})();
+</script>
+<script>
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body>
+</html>
