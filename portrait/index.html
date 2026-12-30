@@ -759,7 +759,7 @@ input[type="range"]:active::-webkit-slider-thumb {
       <div class="empty-state" id="emptyState">
         <img src="icon-192.png" alt="">
         <h2>졸업식·인물 사진<br>바로 예쁘게 보정해 보세요</h2>
-        <p>노출 · 피부 매끄럽게 · 잡티 톡톡 제거 · 얼굴윤곽·몸매 보정까지, 사진은 휴대폰 안에서만 처리돼요.</p>
+        <p>노출 · 주파수 분리 피부 보정 · 이보토 스타일 잡티 정리 · 얼굴윤곽·몸매 보정까지, 사진은 휴대폰 안에서만 처리돼요.</p>
         <button class="pick-btn" id="pickHeroBtn" type="button">
           <svg class="glyph" aria-hidden="true"><use href="#glyph-image"></use></svg>
           <span>사진 고르기</span>
@@ -832,30 +832,38 @@ input[type="range"]:active::-webkit-slider-thumb {
         <div class="tool-pane" data-pane="skin">
           <div class="slider-list">
             <div class="slider-row">
-              <div class="slider-head"><span class="slider-label">피부 매끄럽게</span><span class="slider-val" data-reset="skinSmooth">0</span></div>
-              <input type="range" id="skinSmooth" min="0" max="100" value="0">
+              <div class="slider-head"><span class="slider-label">주파수 분리 · 톤 정돈</span><span class="slider-val" data-reset="freqTone">0</span></div>
+              <input type="range" id="freqTone" min="0" max="100" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">피부결 유지 (Texture)</span><span class="slider-val" data-reset="skinTexture">70</span></div>
+              <input type="range" id="skinTexture" min="0" max="100" value="70">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">유분기·광택 억제</span><span class="slider-val" data-reset="oilControl">0</span></div>
+              <input type="range" id="oilControl" min="0" max="100" value="0">
             </div>
             <div class="slider-row">
               <div class="slider-head"><span class="slider-label">피부 톤 밝게</span><span class="slider-val" data-reset="skinBright">0</span></div>
               <input type="range" id="skinBright" min="0" max="100" value="0">
             </div>
             <div class="slider-row">
-              <div class="slider-head"><span class="slider-label">생기 (복숭아빛)</span><span class="slider-val" data-reset="skinRosy">0</span></div>
+              <div class="slider-head"><span class="slider-label">맑은 생기</span><span class="slider-val" data-reset="skinRosy">0</span></div>
               <input type="range" id="skinRosy" min="0" max="100" value="0">
             </div>
           </div>
           <div class="hint-box">
             <svg class="glyph" aria-hidden="true"><use href="#glyph-info"></use></svg>
-            <span>눈·눈썹·머리카락 경계는 살리고 피부 영역만 골라 자연스럽게 매끄럽게 만들어요. 숫자를 누르면 0으로 돌아가요.</span>
+            <span><b>주파수 분리</b>는 피부의 색·톤(저주파)만 정돈하고 모공·피부결(고주파)은 살려 둬요. <b>피부결 유지</b>가 높을수록 모공이 또렷하고 낮을수록 매끈해지며, 유분기는 번들거리는 하이라이트만 부드럽게 눌러 줘요. 숫자를 누르면 기본값으로 돌아가요.</span>
           </div>
         </div>
 
         <!-- Tab 3: 잡티 제거 -->
         <div class="tool-pane" data-pane="heal">
           <div class="action-row">
-            <button class="sub-btn" id="autoHealBtn" type="button" style="background:var(--key);color:var(--on-key);flex:1.4;">
+            <button class="sub-btn" id="autoHealBtn" type="button" style="background:var(--key);color:var(--on-key);flex:1.4;white-space:nowrap;padding:0 10px;">
               <svg class="glyph" aria-hidden="true"><use href="#glyph-target"></use></svg>
-              <span>자동 잡티 정리</span>
+              <span>이보토 스타일 자동 정리</span>
             </button>
             <button class="sub-btn" id="autoHealOffBtn" type="button" style="flex:0.7;">
               <span>끄기</span>
@@ -863,8 +871,16 @@ input[type="range"]:active::-webkit-slider-thumb {
           </div>
           <div class="slider-list">
             <div class="slider-row">
-              <div class="slider-head"><span class="slider-label">자동 잡티 정리 강도</span><span class="slider-val" data-reset="autoHeal">0</span></div>
-              <input type="range" id="autoHeal" min="0" max="100" value="0">
+              <div class="slider-head"><span class="slider-label">기미·잡티·점 제거</span><span class="slider-val" data-reset="spotFix">0</span></div>
+              <input type="range" id="spotFix" min="0" max="100" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">트러블·붉은기 제거</span><span class="slider-val" data-reset="redFix">0</span></div>
+              <input type="range" id="redFix" min="0" max="100" value="0">
+            </div>
+            <div class="slider-row">
+              <div class="slider-head"><span class="slider-label">도지&amp;번 톤 평탄화</span><span class="slider-val" data-reset="dnb">0</span></div>
+              <input type="range" id="dnb" min="0" max="100" value="0">
             </div>
             <div class="slider-row">
               <div class="slider-head"><span class="slider-label">수동 터치 크기</span><span class="slider-val" id="healSizeVal">18</span></div>
@@ -873,7 +889,7 @@ input[type="range"]:active::-webkit-slider-thumb {
           </div>
           <div class="hint-box">
             <svg class="glyph" aria-hidden="true"><use href="#glyph-info"></use></svg>
-            <span>위 <b>자동 잡티 정리</b>를 누르면 눈·눈썹·입술은 피하고 피부 위 잔잡티·붉은기만 알아서 옅게 만들어요. 남은 큰 점만 톡 탭해서 지워 주세요.</span>
+            <span>위 <b>이보토 스타일 자동 정리</b>를 누르면 피부의 어두운 점·기미, 트러블 붉은기, 울퉁불퉁한 톤을 한 번에 정돈해요. 눈·눈썹·입술·머리카락은 피하고 모공 결은 살려 둬요. 남은 큰 점은 톡 탭하면 주변 피부톤으로 채우고 피부결은 그대로 남겨요.</span>
           </div>
           <div class="action-row">
             <button class="sub-btn" id="healUndoBtn" type="button" disabled>
@@ -998,8 +1014,8 @@ input[type="range"]:active::-webkit-slider-thumb {
   let imgW = 0, imgH = 0;
   let origImageData = null;
   let baseImageData = null;
-  let smoothCache = null; // blurred base RGB for skin smooth & sharpness
-  let smoothCacheDirty = true;
+  let analysis = null;    // Evoto-style multi-scale skin analysis of the base image
+  let analysisDirty = true;
 
   let activeTab = 'light';
   let liquifyMode = 'push';
@@ -1015,25 +1031,19 @@ input[type="range"]:active::-webkit-slider-thumb {
   let hasImage = false;
   let undoStack = []; // { type: 'heal'|'liquify', x, y, w, h, before: Uint8ClampedArray }
 
-  const params = {
-    exposure: 0,
-    shadows: 0,
-    contrast: 0,
-    warmth: 0,
-    saturation: 0,
-    sharpness: 0,
-    skinSmooth: 0,
-    skinBright: 0,
-    skinRosy: 0,
-    autoHeal: 0
+  const PARAM_DEFAULTS = {
+    exposure: 0, shadows: 0, contrast: 0, warmth: 0, saturation: 0, sharpness: 0,
+    freqTone: 0, skinTexture: 70, oilControl: 0, skinBright: 0, skinRosy: 0,
+    spotFix: 0, redFix: 0, dnb: 0
   };
+  const params = Object.assign({}, PARAM_DEFAULTS);
 
   const PRESETS = {
-    none:     { exposure: 0,  shadows: 0,  contrast: 0,  warmth: 0,  saturation: 0,  sharpness: 0,  skinSmooth: 0,  skinBright: 0,  skinRosy: 0,  autoHeal: 0 },
-    natural:  { exposure: 12, shadows: 18, contrast: 8,  warmth: 6,  saturation: 8,  sharpness: 12, skinSmooth: 28, skinBright: 16, skinRosy: 12, autoHeal: 45 },
-    outdoor:  { exposure: 8,  shadows: 26, contrast: 12, warmth: 10, saturation: 14, sharpness: 16, skinSmooth: 22, skinBright: 14, skinRosy: 10, autoHeal: 40 },
-    indoor:   { exposure: 24, shadows: 22, contrast: 6,  warmth: 12, saturation: 6,  sharpness: 10, skinSmooth: 34, skinBright: 24, skinRosy: 14, autoHeal: 55 },
-    soft:     { exposure: 14, shadows: 28, contrast: -10, warmth: 14, saturation: -4, sharpness: 0, skinSmooth: 38, skinBright: 18, skinRosy: 16, autoHeal: 50 }
+    none:     Object.assign({}, PARAM_DEFAULTS),
+    natural:  { exposure: 12, shadows: 16, contrast: 8,  warmth: 6,  saturation: 8,  sharpness: 12, freqTone: 38, skinTexture: 72, oilControl: 22, skinBright: 14, skinRosy: 12, spotFix: 42, redFix: 40, dnb: 42 },
+    outdoor:  { exposure: 8,  shadows: 24, contrast: 12, warmth: 10, saturation: 14, sharpness: 16, freqTone: 34, skinTexture: 75, oilControl: 30, skinBright: 12, skinRosy: 10, spotFix: 40, redFix: 45, dnb: 38 },
+    indoor:   { exposure: 22, shadows: 20, contrast: 6,  warmth: 12, saturation: 6,  sharpness: 10, freqTone: 44, skinTexture: 70, oilControl: 18, skinBright: 22, skinRosy: 14, spotFix: 48, redFix: 42, dnb: 48 },
+    soft:     { exposure: 14, shadows: 26, contrast: -8, warmth: 14, saturation: -4, sharpness: 0,  freqTone: 50, skinTexture: 62, oilControl: 16, skinBright: 16, skinRosy: 16, spotFix: 45, redFix: 40, dnb: 48 }
   };
 
   let renderPending = false;
@@ -1126,8 +1136,8 @@ input[type="range"]:active::-webkit-slider-thumb {
 
       origImageData = oCtx.getImageData(0, 0, imgW, imgH);
       baseImageData = bCtx.getImageData(0, 0, imgW, imgH);
-      smoothCache = null;
-      smoothCacheDirty = true;
+      analysis = null;
+      analysisDirty = true;
       undoStack = [];
       zoom = 1; panX = 0; panY = 0;
       hasImage = true;
@@ -1166,7 +1176,7 @@ input[type="range"]:active::-webkit-slider-thumb {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
       document.querySelectorAll('.tool-pane').forEach(p => p.classList.toggle('active', p.dataset.pane === activeTab));
       if (activeTab === 'heal') {
-        showBanner('자동 잡티 정리를 눌러 보세요!');
+        showBanner('이보토 스타일 자동 정리를 눌러 보세요!');
       } else if (activeTab === 'liquify') {
         const label = liquifyMode === 'push' ? '손가락으로 살짝 밀어 보세요' : (liquifyMode === 'pinch' ? '줄일 곳을 톡 누르거나 문지르세요' : '키울 곳을 톡 누르세요');
         showBanner(label);
@@ -1177,19 +1187,24 @@ input[type="range"]:active::-webkit-slider-thumb {
     });
   });
 
+  function setParam(k, v) {
+    params[k] = v;
+    const el = $(k);
+    if (el) el.value = v;
+    const valEl = document.querySelector(`[data-reset="${k}"]`);
+    if (valEl) valEl.textContent = (v > 0 && el && Number(el.min) < 0) ? `+${v}` : `${v}`;
+  }
+  function applyParamSet(p) {
+    Object.keys(PARAM_DEFAULTS).forEach(k => setParam(k, p[k] !== undefined ? p[k] : PARAM_DEFAULTS[k]));
+  }
+
   // Presets
   document.querySelectorAll('#presetRow .chip').forEach(chip => {
     chip.addEventListener('click', () => {
       const p = PRESETS[chip.dataset.preset];
       if (!p) return;
       document.querySelectorAll('#presetRow .chip').forEach(c => c.classList.toggle('active', c === chip));
-      Object.keys(p).forEach(k => {
-        params[k] = p[k];
-        const el = $(k);
-        if (el) el.value = p[k];
-        const valEl = document.querySelector(`[data-reset="${k}"]`);
-        if (valEl) valEl.textContent = p[k] > 0 && el.min < 0 ? `+${p[k]}` : `${p[k]}`;
-      });
+      applyParamSet(p);
       scheduleRender(false);
     });
   });
@@ -1215,7 +1230,7 @@ input[type="range"]:active::-webkit-slider-thumb {
     });
     if (valEl) {
       valEl.addEventListener('click', () => {
-        el.value = 0;
+        el.value = PARAM_DEFAULTS[k] !== undefined ? PARAM_DEFAULTS[k] : 0;
         syncLabel();
         scheduleRender(false);
       });
@@ -1224,27 +1239,21 @@ input[type="range"]:active::-webkit-slider-thumb {
 
   $('autoHealBtn').addEventListener('click', () => {
     if (!hasImage) return;
-    params.autoHeal = 68;
-    $('autoHeal').value = 68;
-    const valEl = document.querySelector('[data-reset="autoHeal"]');
-    if (valEl) valEl.textContent = '68';
-    // Pair gently with tiny skin smoothing if completely untouched
-    if (params.skinSmooth === 0) {
-      params.skinSmooth = 24;
-      $('skinSmooth').value = 24;
-      const sv = document.querySelector('[data-reset="skinSmooth"]');
-      if (sv) sv.textContent = '24';
-    }
-    smoothCacheDirty = true;
+    // Evoto-style one-tap: spots + redness + dodge&burn, with a light frequency-separation base
+    setParam('spotFix', 62);
+    setParam('redFix', 55);
+    setParam('dnb', 52);
+    if (params.freqTone < 25) setParam('freqTone', 34);
+    if (params.oilControl < 15) setParam('oilControl', 20);
+    document.querySelectorAll('#presetRow .chip').forEach(c => c.classList.remove('active'));
     scheduleRender(false);
-    showToast('피부 영역 잡티를 자동으로 정리했어요!');
+    showToast('이보토 스타일로 잡티·붉은기·톤을 정리했어요!');
   });
   $('autoHealOffBtn').addEventListener('click', () => {
     if (!hasImage) return;
-    params.autoHeal = 0;
-    $('autoHeal').value = 0;
-    const valEl = document.querySelector('[data-reset="autoHeal"]');
-    if (valEl) valEl.textContent = '0';
+    setParam('spotFix', 0);
+    setParam('redFix', 0);
+    setParam('dnb', 0);
     scheduleRender(false);
     showToast('자동 잡티 정리를 껐어요.');
   });
@@ -1270,13 +1279,7 @@ input[type="range"]:active::-webkit-slider-thumb {
   });
 
   function resetParams(rerender = true) {
-    Object.keys(params).forEach(k => {
-      params[k] = 0;
-      const el = $(k);
-      if (el) el.value = 0;
-      const valEl = document.querySelector(`[data-reset="${k}"]`);
-      if (valEl) valEl.textContent = '0';
-    });
+    applyParamSet(PARAM_DEFAULTS);
     document.querySelectorAll('#presetRow .chip').forEach(c => c.classList.toggle('active', c.dataset.preset === 'none'));
     if (rerender && hasImage) scheduleRender(false);
   }
@@ -1320,7 +1323,7 @@ input[type="range"]:active::-webkit-slider-thumb {
     if (!hasImage) return;
     baseImageData.data.set(origImageData.data);
     bCtx.putImageData(baseImageData, 0, 0);
-    smoothCacheDirty = true;
+    analysisDirty = true;
     undoStack = [];
     updateUndoButtons();
     resetParams(true);
@@ -1339,7 +1342,7 @@ input[type="range"]:active::-webkit-slider-thumb {
       dst.set(before.subarray(srcOff, srcOff + w * 4), dstOff);
     }
     bCtx.putImageData(baseImageData, 0, 0);
-    smoothCacheDirty = true;
+    analysisDirty = true;
     updateUndoButtons();
     scheduleRender(false);
     showToast(item.type === 'heal' ? '잡티 터치를 취소했어요.' : '윤곽 보정을 취소했어요.');
@@ -1348,87 +1351,272 @@ input[type="range"]:active::-webkit-slider-thumb {
   $('healUndoBtn').addEventListener('click', performUndo);
   $('liqUndoBtn').addEventListener('click', performUndo);
 
-  // Fast separable box blur on RGB (radius scaled to image size)
-  function computeBlurBuffer(srcData, w, h, radius) {
-    const r = Math.max(2, Math.round(radius));
-    const len = w * h * 3;
-    const tmp = new Float32Array(len);
-    const out = new Uint8ClampedArray(len);
-    const win = r * 2 + 1;
-
-    // Horizontal pass
-    for (let y = 0; y < h; y++) {
-      const rowBase = y * w;
-      let sr = 0, sg = 0, sb = 0;
-      const i0 = rowBase * 4;
-      sr = srcData[i0] * r;
-      sg = srcData[i0 + 1] * r;
-      sb = srcData[i0 + 2] * r;
-      for (let k = 0; k <= r; k++) {
-        const idx = (rowBase + Math.min(w - 1, k)) * 4;
-        sr += srcData[idx]; sg += srcData[idx + 1]; sb += srcData[idx + 2];
-      }
-      for (let x = 0; x < w; x++) {
-        const ti = (rowBase + x) * 3;
-        tmp[ti] = sr / win;
-        tmp[ti + 1] = sg / win;
-        tmp[ti + 2] = sb / win;
-        const xAdd = Math.min(w - 1, x + r + 1);
-        const xSub = Math.max(0, x - r);
-        const iAdd = (rowBase + xAdd) * 4;
-        const iSub = (rowBase + xSub) * 4;
-        sr += srcData[iAdd] - srcData[iSub];
-        sg += srcData[iAdd + 1] - srcData[iSub + 1];
-        sb += srcData[iAdd + 2] - srcData[iSub + 2];
-      }
-    }
-
-    // Vertical pass
-    for (let x = 0; x < w; x++) {
-      let sr = 0, sg = 0, sb = 0;
-      const i0 = x * 3;
-      sr = tmp[i0] * r;
-      sg = tmp[i0 + 1] * r;
-      sb = tmp[i0 + 2] * r;
-      for (let k = 0; k <= r; k++) {
-        const ti = (Math.min(h - 1, k) * w + x) * 3;
-        sr += tmp[ti]; sg += tmp[ti + 1]; sb += tmp[ti + 2];
-      }
-      for (let y = 0; y < h; y++) {
-        const oi = (y * w + x) * 3;
-        out[oi] = sr / win;
-        out[oi + 1] = sg / win;
-        out[oi + 2] = sb / win;
-        const yAdd = Math.min(h - 1, y + r + 1);
-        const ySub = Math.max(0, y - r);
-        const iAdd = (yAdd * w + x) * 3;
-        const iSub = (ySub * w + x) * 3;
-        sr += tmp[iAdd] - tmp[iSub];
-        sg += tmp[iAdd + 1] - tmp[iSub + 1];
-        sb += tmp[iAdd + 2] - tmp[iSub + 2];
-      }
-    }
-    return out;
-  }
+  // ---------------------------------------------------------------------------
+  // Evoto-style skin engine (100% on-device Canvas)
+  //   · Fast separable box blur (2 passes ≈ Gaussian) for multi-scale layers
+  //   · Soft skin confidence mask (YCbCr chroma + red-friendly extension + luma floor + lip guard + edge guard)
+  //   · Frequency separation: low-frequency tone evened, high-frequency pores kept
+  //   · Auto blemish (dark spots), redness (acne), dodge & burn, shine control
+  // ---------------------------------------------------------------------------
 
   function clamp255(v) {
     return v < 0 ? 0 : (v > 255 ? 255 : v);
   }
 
-  // Smooth skin mask in YCbCr (0..1)
-  function skinProbability(r, g, b) {
+  // Soft skin confidence from color alone (0..1)
+  function rawSkinMask(r, g, b, y) {
     const cb = 128 - 0.168736 * r - 0.331264 * g + 0.5 * b;
     const cr = 128 + 0.5 * r - 0.418688 * g - 0.081312 * b;
-    // Soft bell around Asian/global skin range
-    const dCb = (cb - 103) / 22;
-    const dCr = (cr - 151) / 20;
-    const dist2 = dCb * dCb + dCr * dCr;
-    if (dist2 >= 2.2) return 0;
-    const y = 0.299 * r + 0.587 * g + 0.114 * b;
-    if (y < 38) return 0;
-    const lumaGate = y < 75 ? (y - 38) / 37 : 1;
-    const t = Math.max(0, 1 - dist2 / 2.2);
-    return t * t * (3 - 2 * t) * lumaGate;
+    const dcb = (cb - 105) / 22;
+    const dcr = (cr - 150) / 19;
+    const d2 = dcb * dcb + dcr * dcr;
+    let gate = d2 >= 2.4 ? 0 : (1 - d2 / 2.4);
+    // Red-friendly extension for acne / flushed / irritated skin. Eye whites and teeth
+    // stay out because their Cr is near neutral (≈128), not red.
+    if (cr > 148 && y > 115 && y < 235) {
+      const dcbR = (cb - 105) / 26;
+      const dcrR = (cr - 150) / 36;
+      const d2R = dcbR * dcbR + dcrR * dcrR;
+      if (d2R < 2.4) {
+        const g2 = 1 - d2R / 2.4;
+        if (g2 > gate) gate = g2;
+      }
+    }
+    if (gate <= 0) return 0;
+    gate = gate * gate * (3 - 2 * gate);
+    if (y < 55) return 0;
+    const lumaGate = y < 95 ? (y - 55) / 40 : 1;
+    // Lip guard: deep saturated red that is also darker than skin (lip interior).
+    // Bright red acne spots (y > 165) are NOT treated as lips.
+    let lip = 1;
+    if (cr > 156) {
+      const redG = Math.min(1, (cr - 156) / 12);
+      const darkG = Math.min(1, Math.max(0, (165 - y) / 25));
+      lip = 1 - redG * darkG;
+    }
+    return gate * lumaGate * lip;
+  }
+
+  // 2-pass separable box blur on RGB (source RGBA bytes) → blurred RGB bytes (w*h*3)
+  function boxBlurRGB(data, w, h, r, passes) {
+    const total = w * h;
+    const win = r * 2 + 1;
+    const a = new Float32Array(total * 3);
+    const b = new Float32Array(total * 3);
+    for (let i = 0, p = 0; i < total; i++, p += 4) {
+      const q = i * 3;
+      a[q] = data[p]; a[q + 1] = data[p + 1]; a[q + 2] = data[p + 2];
+    }
+    for (let pass = 0; pass < passes; pass++) {
+      // horizontal: a -> b
+      for (let y = 0; y < h; y++) {
+        const row = y * w * 3;
+        let sr = 0, sg = 0, sb = 0;
+        for (let k = -r; k <= r; k++) {
+          const xx = k < 0 ? 0 : (k >= w ? w - 1 : k);
+          const q = row + xx * 3;
+          sr += a[q]; sg += a[q + 1]; sb += a[q + 2];
+        }
+        for (let x = 0; x < w; x++) {
+          const q = row + x * 3;
+          b[q] = sr / win; b[q + 1] = sg / win; b[q + 2] = sb / win;
+          const xa = x + r + 1; const xs = x - r;
+          const qa = row + (xa >= w ? w - 1 : xa) * 3;
+          const qs = row + (xs < 0 ? 0 : xs) * 3;
+          sr += a[qa] - a[qs]; sg += a[qa + 1] - a[qs + 1]; sb += a[qa + 2] - a[qs + 2];
+        }
+      }
+      // vertical: b -> a
+      for (let x = 0; x < w; x++) {
+        let sr = 0, sg = 0, sb = 0;
+        for (let k = -r; k <= r; k++) {
+          const yy = k < 0 ? 0 : (k >= h ? h - 1 : k);
+          const q = (yy * w + x) * 3;
+          sr += b[q]; sg += b[q + 1]; sb += b[q + 2];
+        }
+        for (let y = 0; y < h; y++) {
+          const q = (y * w + x) * 3;
+          a[q] = sr / win; a[q + 1] = sg / win; a[q + 2] = sb / win;
+          const ya = y + r + 1; const ys = y - r;
+          const qa = ((ya >= h ? h - 1 : ya) * w + x) * 3;
+          const qs = ((ys < 0 ? 0 : ys) * w + x) * 3;
+          sr += b[qa] - b[qs]; sg += b[qa + 1] - b[qs + 1]; sb += b[qa + 2] - b[qs + 2];
+        }
+      }
+    }
+    const out = new Uint8ClampedArray(total * 3);
+    for (let i = 0, n = total * 3; i < n; i++) out[i] = a[i];
+    return out;
+  }
+
+  // 2-pass separable box blur on one float channel
+  function boxBlurScalar(src, w, h, r, passes) {
+    const n = w * h;
+    const win = r * 2 + 1;
+    const a = Float32Array.from(src);
+    const b = new Float32Array(n);
+    for (let pass = 0; pass < passes; pass++) {
+      // horizontal: a -> b
+      for (let y = 0; y < h; y++) {
+        const row = y * w;
+        let sum = 0;
+        for (let k = -r; k <= r; k++) {
+          const xx = k < 0 ? 0 : (k >= w ? w - 1 : k);
+          sum += a[row + xx];
+        }
+        for (let x = 0; x < w; x++) {
+          b[row + x] = sum / win;
+          const xa = x + r + 1; const xs = x - r;
+          sum += a[row + (xa >= w ? w - 1 : xa)] - a[row + (xs < 0 ? 0 : xs)];
+        }
+      }
+      // vertical: b -> a
+      for (let x = 0; x < w; x++) {
+        let sum = 0;
+        for (let k = -r; k <= r; k++) {
+          const yy = k < 0 ? 0 : (k >= h ? h - 1 : k);
+          sum += b[yy * w + x];
+        }
+        for (let y = 0; y < h; y++) {
+          a[y * w + x] = sum / win;
+          const ya = y + r + 1; const ys = y - r;
+          sum += b[(ya >= h ? h - 1 : ya) * w + x] - b[(ys < 0 ? 0 : ys) * w + x];
+        }
+      }
+    }
+    return a;
+  }
+
+  // Per-pixel field layout in F (stride 8)
+  //  0: yMid   skin-only neighborhood luma (mid radius)
+  //  1: aMid   skin-only neighborhood redness (R-G, mid radius)
+  //  2: yBroad skin-only broad luma (broad radius)
+  //  3: aBroad skin-only broad redness
+  //  4: skin   soft skin confidence (0..1) incl. edge protection
+  //  5: surr   share of skin pixels in the mid neighborhood (shine on desaturated highlights)
+  //  6: yHuge  skin-only very broad luma (for oily sheen detection)
+  function buildAnalysis(data, w, h) {
+    const total = w * h;
+    const minDim = Math.min(w, h);
+    const rMicro = Math.max(2, Math.min(6, Math.round(minDim * 0.004)));
+    const rMid = Math.max(7, Math.min(22, Math.round(minDim * 0.018)));
+    const rBroad = Math.max(14, Math.min(50, Math.round(minDim * 0.038)));
+    const rHuge = Math.max(28, Math.min(110, Math.round(minDim * 0.085)));
+
+    // 1) Per-pixel luma, redness and raw skin confidence
+    const Y = new Float32Array(total);
+    const A = new Float32Array(total);
+    const rawMask = new Float32Array(total);
+    for (let i = 0, p = 0; i < total; i++, p += 4) {
+      const r = data[p], g = data[p + 1], b = data[p + 2];
+      const y = 0.299 * r + 0.587 * g + 0.114 * b;
+      Y[i] = y;
+      A[i] = r - g;
+      rawMask[i] = rawSkinMask(r, g, b, y);
+    }
+
+    // 2) Half-resolution skin-only neighborhood statistics (normalized convolution so
+    //    eyes, brows and hair never drag a skin baseline)
+    const w2 = (w + 1) >> 1, h2 = (h + 1) >> 1;
+    const n2 = w2 * h2;
+    const m2 = new Float32Array(n2);
+    const ym2 = new Float32Array(n2);
+    const am2 = new Float32Array(n2);
+    for (let y2 = 0; y2 < h2; y2++) {
+      const ya = y2 * 2, yb = Math.min(h - 1, ya + 1);
+      for (let x2 = 0; x2 < w2; x2++) {
+        const xa = x2 * 2, xb = Math.min(w - 1, xa + 1);
+        const i00 = ya * w + xa, i01 = ya * w + xb, i10 = yb * w + xa, i11 = yb * w + xb;
+        let sm = 0, sy = 0, sa = 0, mm;
+        mm = rawMask[i00]; sm += mm; sy += Y[i00] * mm; sa += A[i00] * mm;
+        mm = rawMask[i01]; sm += mm; sy += Y[i01] * mm; sa += A[i01] * mm;
+        mm = rawMask[i10]; sm += mm; sy += Y[i10] * mm; sa += A[i10] * mm;
+        mm = rawMask[i11]; sm += mm; sy += Y[i11] * mm; sa += A[i11] * mm;
+        const k = y2 * w2 + x2;
+        m2[k] = sm * 0.25; ym2[k] = sy * 0.25; am2[k] = sa * 0.25;
+      }
+    }
+    const rMid2 = Math.max(2, Math.round(rMid / 2));
+    const rBroad2 = Math.max(4, Math.round(rBroad / 2));
+    const rHuge2 = Math.max(8, Math.round(rHuge / 2));
+    const denM = boxBlurScalar(m2, w2, h2, rMid2, 2);
+    const denB = boxBlurScalar(m2, w2, h2, rBroad2, 2);
+    const denH = boxBlurScalar(m2, w2, h2, rHuge2, 2);
+    const numYM = boxBlurScalar(ym2, w2, h2, rMid2, 2);
+    const numYB = boxBlurScalar(ym2, w2, h2, rBroad2, 2);
+    const numYH = boxBlurScalar(ym2, w2, h2, rHuge2, 2);
+    const numAM = boxBlurScalar(am2, w2, h2, rMid2, 2);
+    const numAB = boxBlurScalar(am2, w2, h2, rBroad2, 2);
+
+    // 3) Micro low-frequency layer (frequency separation: pores live above this blur)
+    const lf = boxBlurRGB(data, w, h, rMicro, 2);
+
+    // 4) Upsample baseline fields to full resolution into interleaved F (stride 8)
+    const F = new Float32Array(total * 8);
+    function upField(num, den, slot, normalize) {
+      for (let y = 0; y < h; y++) {
+        let v = y * 0.5 - 0.25;
+        if (v < 0) v = 0; else if (v > h2 - 1) v = h2 - 1;
+        const y0 = Math.floor(v), fy = v - y0;
+        const y1 = y0 + 1 < h2 ? y0 + 1 : y0;
+        const r0 = y0 * w2, r1 = y1 * w2;
+        let fi = y * w * 8 + slot;
+        for (let x = 0; x < w; x++) {
+          let u = x * 0.5 - 0.25;
+          if (u < 0) u = 0; else if (u > w2 - 1) u = w2 - 1;
+          const x0 = Math.floor(u), fx = u - x0;
+          const x1 = x0 + 1 < w2 ? x0 + 1 : x0;
+          const w00 = (1 - fx) * (1 - fy), w10 = fx * (1 - fy), w01 = (1 - fx) * fy, w11 = fx * fy;
+          let n = num[r0 + x0] * w00 + num[r0 + x1] * w10 + num[r1 + x0] * w01 + num[r1 + x1] * w11;
+          if (normalize) {
+            let dd = den[r0 + x0] * w00 + den[r0 + x1] * w10 + den[r1 + x0] * w01 + den[r1 + x1] * w11;
+            if (dd < 0.05) dd = 0.05;
+            n = n / dd;
+          }
+          F[fi] = n;
+          fi += 8;
+        }
+      }
+    }
+    upField(numYM, denM, 0, true);
+    upField(numAM, denM, 1, true);
+    upField(numYB, denB, 2, true);
+    upField(numAB, denB, 3, true);
+    upField(denM, denM, 5, false);
+    upField(numYH, denH, 6, true);
+
+    // 5) Edge protection from the micro-blurred luma (texture-free, so only real edges count)
+    for (let i = 0, p = 0; i < total; i++, p += 3) {
+      Y[i] = 0.299 * lf[p] + 0.587 * lf[p + 1] + 0.114 * lf[p + 2];
+    }
+    const EDGE_G0 = 15;
+    for (let y = 0; y < h; y++) {
+      const ym1 = y > 0 ? y - 1 : 0;
+      const yp1 = y < h - 1 ? y + 1 : h - 1;
+      const r0 = ym1 * w, r1 = y * w, r2 = yp1 * w;
+      for (let x = 0; x < w; x++) {
+        const i = r1 + x;
+        let gx = 0, gy = 0;
+        if (x > 0 && x < w - 1) {
+          const xm = x - 1, xp = x + 1;
+          gx = (Y[r0 + xp] + 2 * Y[r1 + xp] + Y[r2 + xp]) - (Y[r0 + xm] + 2 * Y[r1 + xm] + Y[r2 + xm]);
+          gy = (Y[r2 + xm] + 2 * Y[r2 + x] + Y[r2 + xp]) - (Y[r0 + xm] + 2 * Y[r0 + x] + Y[r0 + xp]);
+        }
+        const g = Math.sqrt(gx * gx + gy * gy) * 0.125; // luma levels per pixel
+        const e = 1 / (1 + (g * g) / (EDGE_G0 * EDGE_G0));
+        F[i * 8 + 4] = rawMask[i] * e;
+      }
+    }
+    return { lf, F, w, h, rMicro, rMid, rBroad, rHuge };
+  }
+
+  function ensureAnalysis() {
+    if (!imgW || !imgH || !baseImageData) return null;
+    if (!analysis || analysisDirty) {
+      analysis = buildAnalysis(baseImageData.data, imgW, imgH);
+      analysisDirty = false;
+    }
+    return analysis;
   }
 
   function scheduleRender(fast) {
@@ -1446,114 +1634,198 @@ input[type="range"]:active::-webkit-slider-thumb {
     const src = baseImageData.data;
     const out = dCtx.createImageData(imgW, imgH);
     const dst = out.data;
+    const total = imgW * imgH;
 
-    const needSkin = params.skinSmooth > 0 || params.skinBright > 0 || params.skinRosy > 0 || params.autoHeal > 0;
-    const needBlur = (params.skinSmooth > 0 || params.sharpness > 0 || params.autoHeal > 0) && !fast;
-
-    if (needBlur && smoothCacheDirty) {
-      const blurR = Math.max(4, Math.round(Math.min(imgW, imgH) * 0.011));
-      smoothCache = computeBlurBuffer(src, imgW, imgH, blurR);
-      smoothCacheDirty = false;
+    const p = params;
+    const wantSkin = p.freqTone > 0 || p.oilControl > 0 || p.skinBright > 0 || p.skinRosy > 0 ||
+                     p.spotFix > 0 || p.redFix > 0 || p.dnb > 0 || p.sharpness > 0;
+    let AN = null;
+    if (wantSkin) {
+      if (!fast) {
+        AN = ensureAnalysis();
+      } else if (analysis && !analysisDirty) {
+        AN = analysis;
+      }
+      // in fast (drag) mode a stale or missing analysis is skipped — never block a drag frame
     }
+    const useAN = !!AN;
+    const lf = useAN ? AN.lf : null;
+    const F = useAN ? AN.F : null;
 
-    const useBlur = needBlur && smoothCache;
-    const skinAmt = params.skinSmooth / 100;
-    const skinBrightAmt = params.skinBright / 100;
-    const skinRosyAmt = params.skinRosy / 100;
-    const autoHealAmt = params.autoHeal / 100;
+    const fsAmt = p.freqTone / 100;
+    const texF = 0.30 + 0.85 * (p.skinTexture / 100);   // 70 → 0.895, 100 → 1.15
+    const texBlend = Math.min(1, fsAmt * 1.25);
+    const spotAmt = p.spotFix / 100;
+    const redAmt = p.redFix / 100;
+    const dnbAmt = p.dnb / 100;
+    const oilAmt = p.oilControl / 100;
+    const brightAmt = p.skinBright / 100;
+    const rosyAmt = p.skinRosy / 100;
 
     // Precompute exposure gamma & contrast factor
-    const expMul = Math.pow(2, (params.exposure / 100) * 1.15);
-    const shadowAmt = params.shadows / 100;
-    const contrastFactor = (259 * ((params.contrast * 1.4) + 255)) / (255 * (259 - (params.contrast * 1.4)));
-    const warmR = params.warmth * 0.36;
-    const warmB = -params.warmth * 0.36;
-    const satMul = 1 + (params.saturation / 100) * 0.75;
-    const sharpAmt = (params.sharpness / 100) * 0.9;
+    const expMul = Math.pow(2, (p.exposure / 100) * 1.15);
+    const shadowAmt = p.shadows / 100;
+    const contrastFactor = (259 * ((p.contrast * 1.4) + 255)) / (255 * (259 - (p.contrast * 1.4)));
+    const warmR = p.warmth * 0.36;
+    const warmB = -p.warmth * 0.36;
+    const satMul = 1 + (p.saturation / 100) * 0.75;
+    const sharpAmt = (p.sharpness / 100) * 0.55;
 
-    const total = imgW * imgH;
-    for (let i = 0; i < total; i++) {
-      const p4 = i * 4;
-      const p3 = i * 3;
-      let r = src[p4];
-      let g = src[p4 + 1];
-      let b = src[p4 + 2];
+    for (let i = 0, p4 = 0; i < total; i++, p4 += 4) {
+      let r = src[p4], g = src[p4 + 1], b = src[p4 + 2];
 
-      // 1) Auto blemish healing + skin smoothing (edge-preserving blend with cached blur) & tone
-      if (needSkin) {
-        const sm = skinProbability(r, g, b);
-        if (sm > 0.02) {
-          if (useBlur && (autoHealAmt > 0 || skinAmt > 0)) {
-            const br = smoothCache[p3];
-            const bg = smoothCache[p3 + 1];
-            const bb = smoothCache[p3 + 2];
+      if (useAN) {
+        const p3 = i * 3;
+        const fi = i * 8;
+        const lfR = lf[p3], lfG = lf[p3 + 1], lfB = lf[p3 + 2];
+        const lfY = 0.299 * lfR + 0.587 * lfG + 0.114 * lfB;
 
-            // Auto blemish spot suppression: lift localized dark spots & calm localized redness on skin
-            // Strictly skip very dark areas (eyes, brows, nostrils, hair strands)
-            if (autoHealAmt > 0) {
-              const pixLum = 0.299 * r + 0.587 * g + 0.114 * b;
-              const locLum = 0.299 * br + 0.587 * bg + 0.114 * bb;
-              const lumDrop = locLum - pixLum;
-              const pixRed = r - g;
-              const locRed = br - bg;
-              const redExcess = pixRed - locRed;
+        // Sharpening (subtle unsharp mask against the micro low-frequency layer)
+        if (sharpAmt > 0) {
+          r += (r - lfR) * sharpAmt;
+          g += (g - lfG) * sharpAmt;
+          b += (b - lfB) * sharpAmt;
+        }
 
-              // Only treat mild-to-medium local spots (not crisp dark eyes/brows or wide shadows)
-              if (locLum > 85 && lumDrop > 4 && lumDrop < 58 && pixLum > locLum * 0.66) {
-                const spotStrength = Math.min(1, (lumDrop - 4) / 26) * (1 - Math.max(0, (lumDrop - 38) / 20));
-                const hBlend = Math.min(0.92, sm * autoHealAmt * spotStrength * 0.96);
-                r = r + (br - r) * hBlend;
-                g = g + (bg - g) * hBlend;
-                b = b + (bb - b) * hBlend;
-              } else if (locLum > 85 && redExcess > 5 && redExcess < 36) {
-                // Calm localized redness (acne/irritation)
-                const rBlend = Math.min(0.75, sm * autoHealAmt * ((redExcess - 5) / 25) * 0.8);
-                r = r + (br - r) * rBlend;
-                g = g + (bg - g) * rBlend;
-                b = b + (bb - b) * rBlend;
+        const sm = F[fi + 4];
+        const y0 = 0.299 * r + 0.587 * g + 0.114 * b;
+
+        if (sm > 0.01) {
+          const yM = F[fi];
+          const aM = F[fi + 1];
+          const yB = F[fi + 2];
+          const aB = F[fi + 3];
+          const yH = F[fi + 6];
+          let luma = lfY;
+
+          // (a) Frequency separation · tone even (low-frequency only → pores untouched)
+          if (fsAmt > 0) luma += (yM - luma) * fsAmt * 0.72;
+
+          // (b) Dark spots / freckles / marks: lift localized dips toward the clean
+          //     neighborhood level (larger of mid/broad baselines is cleanest)
+          let spotGain = 0;
+          if (spotAmt > 0) {
+            const localDip = yM - lfY;
+            if (localDip > 2) {
+              const base = yB > yM ? yB : yM;
+              const dip = base - luma;
+              if (dip > 2) {
+                const ramp = (dip - 3) / 10;
+                spotGain = spotAmt * (ramp >= 1 ? 1 : ramp);
+                luma += dip * spotGain * 0.95;
               }
             }
+          }
 
-            if (skinAmt > 0) {
-              const diff = Math.abs(r - br) + Math.abs(g - bg) + Math.abs(b - bb);
-              // Preserve crisp edges (eyes, brows, lashes, hair)
-              const edgeWeight = Math.exp(-(diff * diff) / 1450);
-              const blend = sm * skinAmt * 0.82 * edgeWeight;
-              r = r + (br - r) * blend;
-              g = g + (bg - g) * blend;
-              b = b + (bb - b) * blend;
+          // (c) Dodge & Burn: lift patchy dark shadows (against a broader skin baseline)
+          //     and gently pull down uneven bright patches
+          if (dnbAmt > 0) {
+            const yD = yB * 0.55 + yH * 0.45;
+            const dk = yD - luma;
+            if (dk > 2) luma += (dk - 2) * dnbAmt * 0.58;
+            const br = yB - luma;
+            if (br < -2) luma += (br + 2) * dnbAmt * 0.32;
+          }
+
+          // (d) Oil / shine suppression: specular hotspots (bright + desaturated sheen)
+          //     pulled back gently toward skin tone without graying the face
+          if (oilAmt > 0 && luma > 140) {
+            const sdB = luma - yB;
+            const sdH = luma - yH;
+            const bright = Math.min(1, (luma - 140) / 45);
+            if (bright > 0) {
+              const desat = Math.max(0, 1 - (lfR - lfG) / Math.max(10, aB));
+              const hotB = sdB > 4 ? Math.min(1, (sdB - 4) / 14) : 0;
+              const hotH = sdH > 8 ? Math.min(1, (sdH - 8) / 32) * Math.min(1, desat * 2.5) : 0;
+              const hot = hotB > hotH ? hotB : hotH;
+              if (hot > 0) {
+                const excess = sdB > sdH * 0.55 ? sdB : sdH * 0.55;
+                if (excess > 1.5) luma -= (excess - 1.5) * oilAmt * sm * hot * bright * 1.15;
+              }
             }
           }
-          if (skinBrightAmt > 0) {
-            const lift = sm * skinBrightAmt * 22;
-            r = r + lift * (1 - r / 290);
-            g = g + lift * (1 - g / 290);
-            b = b + lift * 1.04 * (1 - b / 290);
+
+          let scale = luma / (lfY > 1 ? lfY : 1);
+          if (scale < 0.4) scale = 0.4; else if (scale > 1.9) scale = 1.9;
+          let tr = lfR * scale, tg = lfG * scale, tb = lfB * scale;
+
+          // (e) Redness: even chroma (FS) and neutralize localized red acne / irritation
+          if (fsAmt > 0 || redAmt > 0) {
+            let aT = lfR - lfG;
+            if (fsAmt > 0) {
+              aT += (aM - aT) * fsAmt * 0.5;
+              aT += (aB - aT) * fsAmt * 0.3;
+            }
+            if (redAmt > 0) {
+              const aBase = aB < aM ? aB : aM;
+              const excess = aT - aBase;
+              if (excess > 1.2) {
+                const ramp = (excess - 1.2) / 10;
+                aT -= excess * redAmt * 0.95 * (ramp >= 1 ? 1 : ramp);
+              }
+            }
+            const dA = aT - (tr - tg);
+            if (dA !== 0) { tr += dA * 0.58; tg -= dA * 0.42; tb -= dA * 0.03; }
           }
-          if (skinRosyAmt > 0) {
-            const rosy = sm * skinRosyAmt;
-            r = r + rosy * 11;
-            g = g - rosy * 2;
-            b = b + rosy * 4;
+
+          // Recombine: adjusted low-frequency tone + preserved high-frequency texture
+          let hfR = r - lfR, hfG = g - lfG, hfB = b - lfB;
+          // Inside a strongly healed spot, damp its own dark core/texture a little so the
+          // spot disappears instead of leaving a darkened speck (pores outside spots untouched)
+          const hfKeep = 1 - spotGain * 0.55;
+          const texUse = (1 + (texF - 1) * texBlend) * hfKeep;
+          if (texUse > 1.001) {
+            // only clamp when texture is being amplified, so real edges never over-sharpen
+            const lim = 30 / texUse;
+            if (hfR > lim) hfR = lim; else if (hfR < -lim) hfR = -lim;
+            if (hfG > lim) hfG = lim; else if (hfG < -lim) hfG = -lim;
+            if (hfB > lim) hfB = lim; else if (hfB < -lim) hfB = -lim;
+          }
+          const nr = tr + hfR * texUse, ng = tg + hfG * texUse, nb = tb + hfB * texUse;
+          r += (nr - r) * sm;
+          g += (ng - g) * sm;
+          b += (nb - b) * sm;
+
+          if (brightAmt > 0) {
+            const lift = sm * brightAmt * 20;
+            r += lift * (1 - r / 290);
+            g += lift * (1 - g / 290);
+            b += lift * 1.05 * (1 - b / 290);
+          }
+          if (rosyAmt > 0) {
+            const rosy = sm * rosyAmt;
+            r += rosy * 10; g -= rosy * 2; b += rosy * 4;
+          }
+        } else if (oilAmt > 0 && lfY > 145) {
+          // Desaturated specular highlight inside a skin neighborhood (white-ish shine on forehead/nose)
+          const surr = F[fi + 5];
+          if (surr > 0.25) {
+            const sdB = lfY - F[fi + 2];
+            const sdH = lfY - F[fi + 6];
+            const hotB = sdB > 4 ? Math.min(1, (sdB - 4) / 14) : 0;
+            const hotH = sdH > 8 ? Math.min(1, (sdH - 8) / 32) : 0;
+            const hot = hotB > hotH ? hotB : hotH;
+            if (hot > 0) {
+              const om = Math.min(1, (surr - 0.2) * 1.6) * Math.min(1, (y0 - 135) / 50);
+              const excess = sdB > sdH * 0.55 ? sdB : sdH * 0.55;
+              const reduce = (excess - 1.5) * oilAmt * om * hot * 1.15;
+              if (reduce > 0.2) {
+                const f = (lfY - reduce) / lfY;
+                r *= f; g *= f; b *= f;
+              }
+            }
           }
         }
       }
 
-      // 2) Sharpening (subtle unsharp mask)
-      if (useBlur && sharpAmt > 0) {
-        r = r + (r - smoothCache[p3]) * sharpAmt * 0.6;
-        g = g + (g - smoothCache[p3 + 1]) * sharpAmt * 0.6;
-        b = b + (b - smoothCache[p3 + 2]) * sharpAmt * 0.6;
-      }
-
-      // 3) Exposure
-      if (params.exposure !== 0) {
+      // Exposure
+      if (p.exposure !== 0) {
         r *= expMul;
         g *= expMul;
         b *= expMul;
       }
 
-      // 4) Shadows fill
+      // Shadows fill
       if (shadowAmt !== 0) {
         const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
         const w = Math.max(0, 1 - Math.max(0, lum));
@@ -1561,21 +1833,21 @@ input[type="range"]:active::-webkit-slider-thumb {
         r += boost; g += boost; b += boost;
       }
 
-      // 5) Contrast
-      if (params.contrast !== 0) {
+      // Contrast
+      if (p.contrast !== 0) {
         r = contrastFactor * (r - 128) + 128;
         g = contrastFactor * (g - 128) + 128;
         b = contrastFactor * (b - 128) + 128;
       }
 
-      // 6) Warmth
-      if (params.warmth !== 0) {
+      // Warmth
+      if (p.warmth !== 0) {
         r += warmR;
         b += warmB;
       }
 
-      // 7) Saturation
-      if (params.saturation !== 0) {
+      // Saturation
+      if (p.saturation !== 0) {
         const l = 0.299 * r + 0.587 * g + 0.114 * b;
         r = l + (r - l) * satMul;
         g = l + (g - l) * satMul;
@@ -1623,51 +1895,56 @@ input[type="range"]:active::-webkit-slider-thumb {
     updateUndoButtons();
   }
 
-  // Blemish Heal (skin-biased bright ring median + guaranteed opaque alpha — never leaves black dots)
+  // Texture-preserving spot heal (Evoto-style):
+  //  · reads the clean surrounding skin COLORS from the micro low-frequency layer
+  //    (55th–85th percentile brightest-middle skin samples → never dark dots/hair)
+  //  · replaces only the low-frequency tone inside the brush, keeping the pixel's
+  //    own high-frequency grain/pores so the healed spot never looks like a flat blurry circle
   function applyHeal(cx, cy, radius) {
+    const AN = ensureAnalysis();
+    if (!AN) return;
     const r = Math.max(6, Math.round(radius));
-    const outer = Math.round(r * 1.75);
-    const inner = Math.round(r * 1.15);
+    const outer = Math.round(r * 1.9);
+    const inner = Math.round(r * 1.12);
     const x0 = Math.max(0, Math.floor(cx - outer));
     const y0 = Math.max(0, Math.floor(cy - outer));
     const x1 = Math.min(imgW - 1, Math.ceil(cx + outer));
     const y1 = Math.min(imgH - 1, Math.ceil(cy + outer));
 
     const data = baseImageData.data;
-    const allSamples = [];
-    const skinSamples = [];
+    const lf = AN.lf, F = AN.F;
+    const ring = [];
+    const allRing = [];
 
     for (let y = y0; y <= y1; y++) {
       for (let x = x0; x <= x1; x++) {
         const dx = x - cx, dy = y - cy;
-        const d = Math.hypot(dx, dy);
+        const d = Math.sqrt(dx * dx + dy * dy);
         if (d >= inner && d <= outer) {
-          const i = (y * imgW + x) * 4;
-          const sr = data[i], sg = data[i + 1], sb = data[i + 2];
-          if (sr < 20 && sg < 20 && sb < 20) continue; // skip pure black/shadow/hair
-          const lum = 0.299 * sr + 0.587 * sg + 0.114 * sb;
-          allSamples.push([sr, sg, sb, lum]);
-          if (skinProbability(sr, sg, sb) > 0.15) {
-            skinSamples.push([sr, sg, sb, lum]);
-          }
+          const i = y * imgW + x;
+          const q = i * 3;
+          const lr = lf[q], lg = lf[q + 1], lb = lf[q + 2];
+          const lum = 0.299 * lr + 0.587 * lg + 0.114 * lb;
+          if (lum < 30) continue; // skip pure black/shadow/hair
+          const s = [lr, lg, lb, lum];
+          allRing.push(s);
+          if (F[i * 8 + 4] > 0.08) ring.push(s);
         }
       }
     }
-    const samples = skinSamples.length >= 6 ? skinSamples : allSamples;
-    if (samples.length < 3) return;
+    const samples = ring.length >= 10 ? ring : allRing;
+    if (samples.length < 4) return;
 
-    // Pick brighter-middle skin tones (45%~85%) so dark spots/hair never darken the heal
+    // Pick brighter-middle skin tones (55%~85%) so dark spots/hair never darken the heal
     samples.sort((a, b) => a[3] - b[3]);
-    const lo = Math.floor(samples.length * 0.45);
+    const lo = Math.floor(samples.length * 0.55);
     const hi = Math.max(lo + 1, Math.ceil(samples.length * 0.85));
     let sumR = 0, sumG = 0, sumB = 0, count = 0;
     for (let k = lo; k < hi; k++) {
       sumR += samples[k][0]; sumG += samples[k][1]; sumB += samples[k][2];
       count++;
     }
-    const avgR = sumR / count;
-    const avgG = sumG / count;
-    const avgB = sumB / count;
+    const tR = sumR / count, tG = sumG / count, tB = sumB / count;
 
     const snap = snapshotRect(cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 2, 'heal');
     pushUndo(snap);
@@ -1680,24 +1957,31 @@ input[type="range"]:active::-webkit-slider-thumb {
     for (let y = by0; y <= by1; y++) {
       for (let x = bx0; x <= bx1; x++) {
         const dx = x - cx, dy = y - cy;
-        const d = Math.hypot(dx, dy);
+        const d = Math.sqrt(dx * dx + dy * dy);
         if (d > r) continue;
         const t = d / r;
-        const alpha = Math.min(0.88, (1 - t * t) * (1 - t * t));
-        const i = (y * imgW + x) * 4;
-        const grain = ((((x * 374761393 + y * 668265263) >>> 0) % 7) - 3) * 0.35;
-        const tr = avgR + grain;
-        const tg = avgG + grain;
-        const tb = avgB + grain;
-        data[i] = clamp255(data[i] + (tr - data[i]) * alpha);
-        data[i + 1] = clamp255(data[i + 1] + (tg - data[i + 1]) * alpha);
-        data[i + 2] = clamp255(data[i + 2] + (tb - data[i + 2]) * alpha);
-        data[i + 3] = 255;
+        let alpha = (1 - t * t);
+        alpha = alpha * alpha;
+        if (alpha > 0.96) alpha = 0.96;
+        const i = y * imgW + x;
+        const p4 = i * 4, q = i * 3;
+        // Keep the pixel's own fine grain/pores (clamped so spot edges don't bleed in)
+        let hfR = data[p4] - lf[q], hfG = data[p4 + 1] - lf[q + 1], hfB = data[p4 + 2] - lf[q + 2];
+        if (hfR > 12) hfR = 12; else if (hfR < -12) hfR = -12;
+        if (hfG > 12) hfG = 12; else if (hfG < -12) hfG = -12;
+        if (hfB > 12) hfB = 12; else if (hfB < -12) hfB = -12;
+        const nr = tR + hfR * 0.92;
+        const ng = tG + hfG * 0.92;
+        const nb = tB + hfB * 0.92;
+        data[p4]     = clamp255(data[p4]     + (nr - data[p4])     * alpha);
+        data[p4 + 1] = clamp255(data[p4 + 1] + (ng - data[p4 + 1]) * alpha);
+        data[p4 + 2] = clamp255(data[p4 + 2] + (nb - data[p4 + 2]) * alpha);
+        data[p4 + 3] = 255;
       }
     }
 
     bCtx.putImageData(baseImageData, 0, 0);
-    smoothCacheDirty = true;
+    analysisDirty = true;
     scheduleRender(false);
   }
 
@@ -1781,7 +2065,7 @@ input[type="range"]:active::-webkit-slider-thumb {
     }
 
     bCtx.putImageData(baseImageData, 0, 0, x0, y0, bw, bh);
-    smoothCacheDirty = true;
+    analysisDirty = true;
   }
 
   // Stage pointer handling: natural pinch-to-zoom & two-finger pan everywhere,
@@ -1814,7 +2098,7 @@ input[type="range"]:active::-webkit-slider-thumb {
       const dst = baseImageData.data;
       dst.set(liqStrokeSnap.before);
       bCtx.putImageData(baseImageData, 0, 0);
-      smoothCacheDirty = true;
+      analysisDirty = true;
       liqStrokeSnap = null;
       lastPt = null;
       scheduleRender(true);
