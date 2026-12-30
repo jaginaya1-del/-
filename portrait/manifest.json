@@ -1,0 +1,26 @@
+{
+  "name": "인물사진 보정 스튜디오",
+  "short_name": "인물 보정",
+  "description": "노출·피부 보정·잡티 제거·윤곽/몸매 보정까지 휴대폰 안에서만 처리하는 인물사진 보정 앱",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#121316",
+  "theme_color": "#111214",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
