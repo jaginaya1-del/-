@@ -1,6 +1,6 @@
 // 인물사진 보정 스튜디오 — 앱 껍데기만 캐시하는 서비스 워커
 // 사진 보정은 전부 기기 안에서 처리되고, 인터넷이 끊겼을 때도 마지막 앱 화면을 열어 줍니다.
-const VERSION = '20261230a';
+const VERSION = '20261230b';
 const CACHE = 'portrait-' + VERSION;
 const SHELL = [
   './',
